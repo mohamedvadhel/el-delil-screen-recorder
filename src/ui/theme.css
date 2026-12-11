@@ -1,0 +1,74 @@
+/* Jetons de thème. Chaque thème ne redéfinit que des variables : aucun style ne dépend du nom du thème. */
+:root,
+[data-skin='ardoise'] {
+  color-scheme: dark;
+  --bg: #17231e;
+  --chrome: #0f1714;
+  --raise: #1d2a25;
+  --ink: #eef2ea;
+  --ink2: #c9d6cf;
+  --mute: #93a79c;
+  --line: rgb(238 242 234 / 10%);
+  --soft: rgb(255 255 255 / 6%);
+  --acc: #f4d35e;
+  --acc-ink: #17231e;
+  --ok: #7fd1a3;
+  --warn: #ff8a7a;
+}
+[data-skin='blanc'] {
+  color-scheme: light;
+  --bg: #fbfcfd;
+  --chrome: #f1f4f7;
+  --raise: #fff;
+  --ink: #14202b;
+  --ink2: #2c3a47;
+  --mute: #5d6b78;
+  --line: rgb(20 32 43 / 11%);
+  --soft: rgb(20 32 43 / 5%);
+  --acc: #1d3fbf;
+  --acc-ink: #fff;
+  --ok: #0f8a5f;
+  --warn: #e11d48;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
