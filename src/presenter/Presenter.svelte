@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { formatTime } from '../record/chapters';
   import { prefs } from '../ui/prefs.svelte';
+  import { ArrowRight, ChevronLeft, Pause, Presentation, SkipForward } from '../ui/icons';
   import { CHANNEL, type PresenterState, type ToBoard, type ToPresenter } from './channel';
 
   let st = $state<PresenterState | null>(null);
@@ -45,19 +46,26 @@
   });
 
   const send = (cmd: Extract<ToBoard, { type: 'cmd' }>['cmd']): void => ch?.postMessage({ type: 'cmd', cmd });
+  const pct = $derived(st && st.total ? Math.round(((st.step + 1) / st.total) * 100) : 0);
   const rec = $derived(st && st.recording !== null ? formatTime(st.recording + (now - since)) : '');
 </script>
 
 <main class="pres">
   {#if !st}
-    <p class="wait">En attente du tableau… Garde la fenêtre principale ouverte.</p>
+    <div class="wait">
+      <span class="glyph" aria-hidden="true"><Presentation size={28} strokeWidth={1.6} /></span>
+      <p>En attente du tableau… Garde la fenêtre principale ouverte.</p>
+    </div>
   {:else}
     <header>
+      <span class="mark" aria-hidden="true">∫</span>
       <span class="lesson">{st.lesson}</span>
-      <span>{st.step >= 0 ? `Étape ${st.step + 1} / ${st.total}` : 'Pas encore commencé'}</span>
-      {#if rec}<span class="rec" aria-label="Enregistrement en cours">● {rec}</span>{/if}
+      {#if rec}<span class="rec" aria-label="Enregistrement en cours"><i aria-hidden="true"></i>{rec}</span>{/if}
+      <span class="step">{st.step >= 0 ? `Étape ${st.step + 1} / ${st.total}` : 'Pas encore commencé'}</span>
     </header>
+    <div class="bar" aria-hidden="true"><i style:width={`${pct}%`}></i></div>
     <section class="cur" aria-label="Étape en cours">
+      <p class="eyebrow">En cours</p>
       {#if st.current}
         <h1><b>{st.current.big}</b> {st.current.title}</h1>
         {#if st.current.notes.length}
@@ -77,10 +85,12 @@
       <p>{st.next ? `${st.next.big} ${st.next.title}` : 'Fin de la correction'}</p>
     </section>
     <footer>
-      <button onclick={() => send('back')}>← Précédent</button>
-      <button onclick={() => send('pause')}>Pause</button>
-      <button onclick={() => send('finish')}>Terminer l’étape</button>
-      <button class="main" onclick={() => send('primary')}>Suivant →</button>
+      <button onclick={() => send('back')}><ChevronLeft size={20} />Précédent</button>
+      <button onclick={() => send('pause')}><Pause size={18} />Pause</button>
+      <button onclick={() => send('finish')}><SkipForward size={18} />Terminer l’étape</button>
+      <button class="main" onclick={() => send('primary')} aria-label="Suivant →">
+        Suivant<ArrowRight size={20} />
+      </button>
     </footer>
   {/if}
 </main>
@@ -89,41 +99,128 @@
   .pres {
     height: 100%;
     display: grid;
-    grid-template-rows: auto 1fr auto auto;
-    gap: 14px;
-    padding: 18px 22px;
+    grid-template-rows: auto auto 1fr auto auto;
+    gap: 16px;
+    padding: 18px 24px 22px;
     box-sizing: border-box;
-    background: var(--bg);
+    background: radial-gradient(900px 420px at 20% -10%, var(--glow), transparent 60%), var(--bg);
     color: var(--ink);
   }
   .wait {
     align-self: center;
+    justify-self: center;
+    display: grid;
+    justify-items: center;
+    gap: 14px;
     text-align: center;
     color: var(--mute);
-    font-size: 18px;
+    font-size: 17px;
+    grid-row: 1 / -1;
+  }
+  .wait p {
+    margin: 0;
+  }
+  .glyph {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    background: var(--fill);
+    color: var(--ink2);
   }
   header {
     display: flex;
-    gap: 16px;
-    color: var(--mute);
-    font-size: 15px;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    font:
+      italic 700 18px/1 Georgia,
+      serif;
+    color: var(--acc-ink);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--acc) 82%, #fff), var(--acc));
   }
   .lesson {
     flex: 1;
-    color: var(--ink);
-    font-weight: 700;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .step {
+    padding: 5px 12px;
+    border-radius: 99px;
+    background: var(--fill);
+    color: var(--ink2);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .rec {
-    color: var(--warn);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--rec) 14%, transparent);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
+  .rec i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--rec);
+    animation: blink 1.2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  .bar {
+    height: 4px;
+    border-radius: 9px;
+    background: var(--fill-2);
+    overflow: hidden;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    border-radius: 9px;
+    background: var(--acc);
+    transition: width 0.5s var(--ease);
+  }
   .cur {
     overflow: auto;
+    padding: 22px 26px;
+    border-radius: 20px;
+    background: var(--raise);
+    box-shadow: var(--shadow-1);
+  }
+  .eyebrow,
+  .next h2 {
+    margin: 0 0 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mute);
   }
   h1 {
-    font-size: 28px;
-    margin: 0 0 12px;
+    font-size: 30px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin: 0 0 16px;
   }
   h1 b {
     color: var(--acc);
@@ -131,49 +228,94 @@
   .notes {
     font-size: 24px;
     line-height: 1.45;
-    padding-left: 1.1em;
+    padding: 0;
     margin: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
   }
   .notes li {
-    margin-bottom: 0.4em;
+    position: relative;
+    padding-left: 22px;
+  }
+  .notes li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.6em;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--acc);
   }
   .mute,
   .status {
     color: var(--mute);
   }
+  .status {
+    margin: 18px 0 0;
+    font-size: 14px;
+  }
   .next {
-    border-top: 1px solid var(--line);
-    padding-top: 10px;
+    padding: 14px 20px;
+    border-radius: 16px;
+    background: var(--fill);
   }
   .next h2 {
-    margin: 0;
-    font-size: 13px;
-    color: var(--mute);
-    text-transform: uppercase;
+    margin-bottom: 4px;
   }
   .next p {
-    margin: 4px 0 0;
-    font-size: 18px;
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ink2);
   }
   footer {
     display: flex;
     gap: 10px;
   }
   footer button {
-    min-height: 54px;
-    padding: 0 18px;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-    background: var(--soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: 0 20px;
+    border-radius: 16px;
+    border: 0;
+    background: var(--fill);
+    color: var(--ink);
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 650;
     cursor: pointer;
+    transition:
+      background 0.15s,
+      transform 0.15s var(--ease);
+  }
+  footer button:hover {
+    background: var(--fill-2);
+  }
+  footer button:active {
+    transform: scale(0.97);
   }
   footer .main {
     margin-left: auto;
+    justify-content: center;
     background: var(--acc);
     color: var(--acc-ink);
-    border: 0;
-    min-width: 180px;
+    min-width: 200px;
+    font-size: 18px;
+    font-weight: 700;
+    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--acc) 70%, transparent);
+  }
+  footer .main:hover {
+    background: color-mix(in srgb, var(--acc) 88%, var(--ink));
+  }
+  @media (max-width: 640px) {
+    footer {
+      flex-wrap: wrap;
+    }
+    footer .main {
+      flex-basis: 100%;
+    }
   }
 </style>

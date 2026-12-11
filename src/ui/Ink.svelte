@@ -16,6 +16,7 @@
   } from '../ink/model';
   import { InkStore, type Change } from '../ink/store';
   import { renderSheet, renderSheetToggle } from '../render/dom';
+  import { ChevronLeft, ChevronRight, Plus, X } from './icons';
   import { ink, loadInk, loadInkPrefs, saveInk, saveInkPrefs } from './ink.svelte';
 
   interface Props {
@@ -122,21 +123,24 @@
     loaded = false;
     store = new InkStore();
     sheets = new Map();
+    ink.page = 0;
+    ink.pages = 1;
     sync();
     layer?.refresh();
     const d = await loadInk(k);
     if (current !== k) return; // un autre cours a été ouvert entre-temps
     // ce qui a été fait pendant le chargement (tracé, brouillon ouvert) s'ajoute aux données lues
     const early = store.snapshot();
-    const changed = early.size > 0 || sheets.size > 0;
+    // une page blanche ouverte ou ajoutée pendant le chargement reste à l'écran
+    const changed = early.size > 0 || sheets.size > 0 || ink.pages > d.pages;
     for (const [a, list] of early) d.anchors.set(a, [...(d.anchors.get(a) ?? []), ...list]);
     for (const [id, sh] of sheets) d.sheets.set(id, sh);
     loaded = true;
     store = new InkStore(d.anchors);
     sheets = d.sheets;
+    ink.pages = Math.max(d.pages, ink.pages);
+    ink.page = Math.min(ink.page, ink.pages);
     if (changed) commit();
-    ink.pages = d.pages;
-    ink.page = 0;
     if (ink.zoom) toggleZoom();
     sync();
     layer?.refresh();
@@ -422,13 +426,30 @@
 
 {#if ink.page}
   <div class="pagebar" role="toolbar" aria-label="Pages blanches">
-    <button aria-label="Page précédente" disabled={ink.page <= 1} onclick={() => void showPage(ink.page - 1)}>‹</button>
-    <span>Page {ink.page} / {ink.pages}</span>
-    <button aria-label="Page suivante" disabled={ink.page >= ink.pages} onclick={() => void showPage(ink.page + 1)}>
-      ›
+    <button
+      class="pb-ic"
+      aria-label="Page précédente"
+      disabled={ink.page <= 1}
+      onclick={() => void showPage(ink.page - 1)}
+    >
+      <ChevronLeft size={18} />
     </button>
-    <button onclick={newPage} disabled={ink.pages >= LIMITS.pages}>+ Nouvelle page</button>
-    <button onclick={() => void showPage(0)} title="Fermer (W ou Échap)">Fermer</button>
+    <span class="pb-n">Page {ink.page} / {ink.pages}</span>
+    <button
+      class="pb-ic"
+      aria-label="Page suivante"
+      disabled={ink.page >= ink.pages}
+      onclick={() => void showPage(ink.page + 1)}
+    >
+      <ChevronRight size={18} />
+    </button>
+    <span class="pb-sep" aria-hidden="true"></span>
+    <button class="pb-add" onclick={newPage} disabled={ink.pages >= LIMITS.pages}>
+      <Plus size={16} />Nouvelle page
+    </button>
+    <button class="pb-ic" aria-label="Fermer la page" title="Fermer (W ou Échap)" onclick={() => void showPage(0)}>
+      <X size={18} />
+    </button>
   </div>
 {/if}
 
@@ -542,37 +563,72 @@
   }
   .blankpage {
     height: 100%;
-    border-radius: 14px;
-    border: 1.5px dashed var(--line);
+    border-radius: 18px;
+    border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+    background-color: color-mix(in srgb, var(--ink) 2%, transparent);
     background-image:
       linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
     background-size: 26px 26px;
   }
   .pagebar {
     position: absolute;
-    left: 16px;
+    left: 50%;
     top: 10px;
+    translate: -50% 0;
     z-index: 5;
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    color: var(--mute);
+    gap: 2px;
+    padding: 4px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--chrome) 82%, transparent);
+    backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: var(--shadow-pop);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink2);
+    white-space: nowrap;
   }
   .pagebar button {
-    min-height: 36px;
-    min-width: 36px;
-    padding: 0 10px;
-    border-radius: 9px;
-    border: 1px solid var(--line);
-    background: var(--soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    border: 0;
+    border-radius: 99px;
+    background: none;
     color: var(--ink);
     font-weight: 600;
     cursor: pointer;
   }
+  .pagebar button:hover:not(:disabled) {
+    background: var(--fill);
+  }
   .pagebar button:disabled {
-    opacity: 0.4;
+    opacity: 0.35;
     cursor: default;
+  }
+  .pb-ic {
+    width: 36px;
+  }
+  .pb-n {
+    padding: 0 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .pb-sep {
+    width: 1px;
+    height: 20px;
+    margin: 0 4px;
+    background: var(--hair);
+  }
+  .pagebar .pb-add {
+    padding: 0 14px 0 10px;
+    background: var(--acc);
+    color: var(--acc-ink);
+  }
+  .pagebar .pb-add:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--acc) 88%, var(--ink));
   }
   .spot {
     position: absolute;

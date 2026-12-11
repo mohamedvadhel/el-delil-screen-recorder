@@ -65,8 +65,10 @@
           <h3>{title}</h3>
           <dl>
             {#each keys as [k, what] (k)}
-              <dt><kbd>{k}</kbd></dt>
-              <dd>{what}</dd>
+              <div class="row">
+                <dt>{what}</dt>
+                <dd><kbd>{k}</kbd></dd>
+              </div>
             {/each}
           </dl>
         </section>
@@ -78,28 +80,51 @@
 <style>
   .cols {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+  }
+  section {
+    padding: 14px 16px 8px;
+    border-radius: 14px;
+    background: var(--fill);
   }
   dl {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 6px 10px;
     margin: 0;
     font-size: 14px;
   }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+  }
+  .row + .row {
+    border-top: 1px solid var(--hair);
+  }
   dt {
-    text-align: right;
+    color: var(--ink2);
+    line-height: 1.35;
+  }
+  dt::first-letter {
+    text-transform: uppercase;
   }
   dd {
     margin: 0;
+    flex: none;
+    max-width: 55%;
+    text-align: right;
   }
   kbd {
-    font: 600 12px system-ui;
-    border-radius: 5px;
-    padding: 1px 6px;
-    background: var(--soft);
-    border: 1px solid var(--line);
-    white-space: nowrap;
+    display: inline-block;
+    font: 600 12px/1.6 system-ui;
+    border-radius: 6px;
+    padding: 1px 7px;
+    background: var(--raise);
+    color: var(--ink);
+    box-shadow:
+      0 1px 0 var(--hair),
+      0 0 0 1px var(--hair);
+    white-space: normal;
   }
 </style>
