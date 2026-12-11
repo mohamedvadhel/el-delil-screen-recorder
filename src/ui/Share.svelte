@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Archive, ChevronRight, FileCode, Printer, Share as ShareIcon, X } from './icons';
+  import { Archive, ChevronRight, FileCode, Printer, X } from './icons';
   import type { Lesson } from '../core';
   import type { InkJSON } from '../ink/model';
   import { fileBase } from '../storage/bundle';
@@ -57,7 +57,6 @@
 <dialog class="dlg s" bind:this={dialog} aria-labelledby="share-title">
   <div class="box">
     <header class="dh">
-      <span class="glyph" aria-hidden="true"><ShareIcon /></span>
       <h2 id="share-title">Partager le cours</h2>
       <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}><X size={18} /></button>
     </header>
@@ -101,7 +100,7 @@
     gap: 14px;
     text-align: left;
     padding: 14px 14px 14px 14px;
-    border-radius: 14px;
+    border-radius: 10px;
     border: 0;
     background: var(--fill);
     cursor: pointer;

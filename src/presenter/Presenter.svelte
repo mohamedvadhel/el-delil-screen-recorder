@@ -146,7 +146,7 @@
       italic 700 18px/1 Georgia,
       serif;
     color: var(--acc-ink);
-    background: linear-gradient(145deg, color-mix(in srgb, var(--acc) 82%, #fff), var(--acc));
+    background: var(--acc);
   }
   .lesson {
     flex: 1;
@@ -158,7 +158,7 @@
   }
   .step {
     padding: 5px 12px;
-    border-radius: 99px;
+    border-radius: 8px;
     background: var(--fill);
     color: var(--ink2);
     font-weight: 600;
@@ -170,7 +170,7 @@
     align-items: center;
     gap: 8px;
     padding: 5px 12px;
-    border-radius: 99px;
+    border-radius: 8px;
     background: color-mix(in srgb, var(--rec) 14%, transparent);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -203,7 +203,7 @@
   .cur {
     overflow: auto;
     padding: 22px 26px;
-    border-radius: 20px;
+    border-radius: 14px;
     background: var(--raise);
     box-shadow: var(--shadow-1);
   }
@@ -258,7 +258,7 @@
   }
   .next {
     padding: 14px 20px;
-    border-radius: 16px;
+    border-radius: 12px;
     background: var(--fill);
   }
   .next h2 {
@@ -280,7 +280,7 @@
     gap: 8px;
     min-height: 56px;
     padding: 0 20px;
-    border-radius: 16px;
+    border-radius: 12px;
     border: 0;
     background: var(--fill);
     color: var(--ink);
@@ -305,7 +305,6 @@
     min-width: 200px;
     font-size: 18px;
     font-weight: 700;
-    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--acc) 70%, transparent);
   }
   footer .main:hover {
     background: color-mix(in srgb, var(--acc) 88%, var(--ink));

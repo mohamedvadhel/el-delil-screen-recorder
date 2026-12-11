@@ -3,10 +3,10 @@
  * Les composants n'y ajoutent que leur mise en page ; les couleurs viennent de theme.css.
  */
 :root {
-  --r-xs: 7px;
-  --r-sm: 9px;
-  --r: 12px;
-  --r-lg: 20px;
+  --r-xs: 5px;
+  --r-sm: 7px;
+  --r: 9px;
+  --r-lg: 14px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --hair: color-mix(in srgb, var(--ink) 9%, transparent);
   --fill: color-mix(in srgb, var(--ink) 6%, transparent);
@@ -78,7 +78,6 @@ body {
 .btn.main {
   background: var(--acc);
   color: var(--acc-ink);
-  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--acc) 70%, transparent);
 }
 .btn.main:hover:not(:disabled) {
   background: color-mix(in srgb, var(--acc) 88%, var(--ink));
@@ -301,8 +300,8 @@ dialog.dlg.l {
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 50%;
-  background: var(--fill);
+  border-radius: var(--r-sm);
+  background: none;
   color: var(--mute);
   cursor: pointer;
   transition: background 0.15s;
@@ -330,7 +329,7 @@ dialog.dlg.l {
 }
 /* groupe de réglages façon « carte » */
 .dlg .card-g {
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--fill);
   padding: 16px 18px;
 }

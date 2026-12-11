@@ -193,7 +193,6 @@
 <dialog class="dlg s" bind:this={menu} aria-labelledby="rec-title">
   <div class="box">
     <header class="dh">
-      <span class="glyph rec-g" aria-hidden="true"><Video /></span>
       <h2 id="rec-title">Enregistrer une vidéo</h2>
       <button class="x" aria-label="Fermer" onclick={() => menu?.close()}><X size={18} /></button>
     </header>
@@ -247,7 +246,6 @@
 <dialog class="dlg" bind:this={dialog} aria-labelledby="vid-title">
   <div class="box">
     <header class="dh">
-      <span class="glyph" aria-hidden="true"><Film /></span>
       <h2 id="vid-title">Mes vidéos</h2>
       <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}><X size={18} /></button>
     </header>
@@ -328,7 +326,7 @@
     align-items: center;
     gap: 4px;
     padding: 3px 3px 3px 12px;
-    border-radius: 99px;
+    border-radius: 8px;
     background: color-mix(in srgb, var(--rec) 14%, transparent);
   }
   .chip .t {
@@ -414,7 +412,7 @@
     width: 46px;
     height: 28px;
     margin: 0;
-    border-radius: 99px;
+    border-radius: 8px;
     background: var(--fill-2);
     position: relative;
     cursor: pointer;
@@ -441,7 +439,7 @@
   }
   .go {
     min-height: 50px;
-    border-radius: 14px;
+    border-radius: 10px;
     font-size: 16px;
     gap: 10px;
   }
@@ -467,7 +465,7 @@
   }
   .where :global(svg) {
     margin-top: 2px;
-    color: var(--mathi);
+    color: var(--acc);
   }
   .empty {
     display: grid;
@@ -479,7 +477,7 @@
   .empty span {
     width: 56px;
     height: 56px;
-    border-radius: 16px;
+    border-radius: 12px;
     display: grid;
     place-items: center;
     background: var(--fill);
@@ -496,7 +494,7 @@
     display: none;
   }
   .list li {
-    border-radius: 14px;
+    border-radius: 10px;
     padding: 14px;
     display: grid;
     gap: 12px;
@@ -514,12 +512,9 @@
     display: grid;
     place-items: center;
     flex: none;
-    color: #fff;
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--acc) 70%, #000),
-      color-mix(in srgb, var(--mathi) 55%, #000)
-    );
+    color: var(--ink2);
+    background: var(--raise);
+    box-shadow: 0 0 0 1px var(--hair);
   }
   .meta {
     display: grid;
@@ -562,7 +557,7 @@
     z-index: 20;
     margin: 0;
     padding: 10px 10px 10px 16px;
-    border-radius: 14px;
+    border-radius: 10px;
     background: var(--raise);
     color: var(--warn);
     box-shadow: var(--shadow-pop);

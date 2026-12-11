@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BookOpen, Download, FolderOpen, Library as LibraryIcon, RotateCcw, X } from './icons';
+  import { BookOpen, Download, FolderOpen, RotateCcw, X } from './icons';
   import { onMount } from 'svelte';
   import {
     allLessons,
@@ -81,7 +81,6 @@
 <dialog class="dlg" bind:this={dialog} aria-labelledby="lib-title">
   <div class="box">
     <header class="dh">
-      <span class="glyph" aria-hidden="true"><LibraryIcon /></span>
       <h2 id="lib-title">Bibliothèque</h2>
       <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}><X size={18} /></button>
     </header>
@@ -167,7 +166,7 @@
     padding: 4px;
     display: grid;
     gap: 2px;
-    border-radius: 14px;
+    border-radius: 10px;
     background: var(--fill);
   }
   .list li {
@@ -228,7 +227,7 @@
     font-size: 13px;
   }
   section {
-    border-radius: 14px;
+    border-radius: 10px;
     padding: 16px 18px;
     display: flex;
     flex-wrap: wrap;

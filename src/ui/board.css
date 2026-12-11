@@ -200,7 +200,7 @@
   height: 28px;
   margin-top: 10px;
   padding: 0 11px 0 8px;
-  border-radius: 99px;
+  border-radius: 8px;
   border: 0;
   background: color-mix(in srgb, var(--ink) 6%, transparent);
   color: var(--mute);
@@ -332,7 +332,7 @@
   display: none;
   align-items: center;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--acc) 16%, var(--bg));
   border: 1px solid color-mix(in srgb, var(--acc) 45%, transparent);
   color: var(--acc);
@@ -372,12 +372,12 @@ body.cam .pause-badge {
 /* la palette d'annotations (à droite) ne doit pas couvrir le texte ni le bouton du brouillon */
 @media (max-width: 1100px) {
   .col {
-    padding-right: 66px;
+    padding-right: 88px;
   }
 }
 @media (max-width: 720px) {
   .col {
-    padding-right: 58px;
+    padding-right: 78px;
   }
 }
 

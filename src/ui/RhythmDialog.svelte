@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SlidersHorizontal, X } from './icons';
+  import { X } from './icons';
   import {
     LIMITS,
     PAUSE_GROUPS,
@@ -32,7 +32,6 @@
 <dialog class="dlg l" bind:this={dialog} aria-labelledby="ry-title">
   <div class="box">
     <header class="dh">
-      <span class="glyph" aria-hidden="true"><SlidersHorizontal /></span>
       <h2 id="ry-title">Rythme d’écriture et pauses</h2>
       <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}><X size={18} /></button>
     </header>
@@ -176,7 +175,7 @@
 <style>
   section {
     background: var(--fill);
-    border-radius: 14px;
+    border-radius: 10px;
     padding: 16px 18px;
   }
   h4 {
@@ -192,7 +191,7 @@
   }
   .chip {
     padding: 0 14px;
-    border-radius: 99px;
+    border-radius: 8px;
     background: var(--raise);
     border: 0;
     box-shadow: var(--shadow-1);

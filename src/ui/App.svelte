@@ -572,10 +572,7 @@
       'Times New Roman',
       serif;
     color: var(--acc-ink);
-    background: linear-gradient(145deg, color-mix(in srgb, var(--acc) 82%, #fff), var(--acc));
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 35%),
-      0 4px 12px -4px color-mix(in srgb, var(--acc) 60%, transparent);
+    background: var(--acc);
   }
   /* sélecteur de cours : le titre lui-même, la liste native par-dessus */
   .lesson {
@@ -639,7 +636,7 @@
     min-height: 34px;
     padding: 0 12px;
     border: 0;
-    border-radius: 99px;
+    border-radius: 8px;
     background: color-mix(in srgb, var(--warn) 14%, transparent);
     color: var(--warn);
     font-size: 13px;
@@ -873,7 +870,7 @@
     align-items: center;
     gap: 2px;
     padding: 2px;
-    border-radius: 14px;
+    border-radius: 10px;
     background: var(--fill);
   }
   .transport .ib {
@@ -915,7 +912,7 @@
   .btn.main {
     min-height: 44px;
     padding: 0 10px 0 20px;
-    border-radius: 99px;
+    border-radius: 8px;
     font-size: 15px;
     font-weight: 700;
   }
@@ -941,7 +938,7 @@
     align-items: center;
     gap: 4px;
     padding: 5px;
-    border-radius: 999px;
+    border-radius: 12px;
     background: color-mix(in srgb, var(--chrome) 80%, transparent);
     backdrop-filter: blur(20px) saturate(160%);
     box-shadow: var(--shadow-pop);
@@ -952,7 +949,7 @@
     height: 40px;
     display: grid;
     place-items: center;
-    border-radius: 99px;
+    border-radius: 8px;
     border: 0;
     background: none;
     cursor: pointer;

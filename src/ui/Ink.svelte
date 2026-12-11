@@ -16,7 +16,27 @@
   } from '../ink/model';
   import { InkStore, type Change } from '../ink/store';
   import { renderSheet, renderSheetToggle } from '../render/dom';
-  import { ChevronLeft, ChevronRight, Plus, X } from './icons';
+  import {
+    ChevronLeft,
+    ChevronRight,
+    Circle,
+    Crosshair,
+    Eraser,
+    File,
+    Flashlight,
+    Highlighter,
+    MousePointer,
+    MoveUpRight,
+    Pen,
+    Plus,
+    Redo,
+    Square,
+    Trash,
+    Undo,
+    X,
+    ZoomIn
+  } from './icons';
+  import type { Component } from 'svelte';
   import { ink, loadInk, loadInkPrefs, saveInk, saveInkPrefs } from './ink.svelte';
 
   interface Props {
@@ -46,15 +66,17 @@
   const pointer = { x: -1, y: -1 };
   let spotAt = $state({ x: -1000, y: -1000 });
 
-  const TOOLS: { id: Tool; label: string; key: string }[] = [
-    { id: 'none', label: 'Pointeur', key: 'V' },
-    { id: 'pen', label: 'Stylo', key: 'D' },
-    { id: 'hl', label: 'Surligneur', key: 'H' },
-    { id: 'arrow', label: 'Flèche', key: 'A' },
-    { id: 'ellipse', label: 'Cercle', key: 'O' },
-    { id: 'rect', label: 'Cadre', key: 'Q' },
-    { id: 'eraser', label: 'Gomme', key: 'E' },
-    { id: 'laser', label: 'Laser', key: 'L' }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- composants d'icônes Lucide
+  type Icon = Component<any>;
+  const TOOLS: { id: Tool; label: string; key: string; icon: Icon }[] = [
+    { id: 'none', label: 'Pointeur', key: 'V', icon: MousePointer },
+    { id: 'pen', label: 'Stylo', key: 'D', icon: Pen },
+    { id: 'hl', label: 'Surligneur', key: 'H', icon: Highlighter },
+    { id: 'arrow', label: 'Flèche', key: 'A', icon: MoveUpRight },
+    { id: 'ellipse', label: 'Cercle', key: 'O', icon: Circle },
+    { id: 'rect', label: 'Cadre', key: 'Q', icon: Square },
+    { id: 'eraser', label: 'Gomme', key: 'E', icon: Eraser },
+    { id: 'laser', label: 'Laser', key: 'L', icon: Crosshair }
   ];
   const WIDTH_NAMES: [WidthId, string][] = [
     ['fin', 'fin'],
@@ -462,60 +484,54 @@
       title={`${t.label} (${t.key})`}
       onclick={() => (ink.tool = t.id)}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        {#if t.id === 'none'}
-          <path d="M6 3l12 9-5.5 1 3 6-2.5 1.2-3-6L6 18z" />
-        {:else if t.id === 'pen'}
-          <path d="M4 20l1.2-4.5L16 4.7a2 2 0 0 1 2.8 0l.5.5a2 2 0 0 1 0 2.8L8.5 18.8z" />
-        {:else if t.id === 'hl'}
-          <path d="M9 4h6v7l-1.5 2v4h-3v-4L9 11zM6 21h12" />
-        {:else if t.id === 'arrow'}
-          <path d="M5 19L19 5M10 5h9v9" />
-        {:else if t.id === 'ellipse'}
-          <ellipse cx="12" cy="12" rx="8.5" ry="6.5" />
-        {:else if t.id === 'rect'}
-          <rect x="4" y="6" width="16" height="12" rx="1.5" />
-        {:else if t.id === 'eraser'}
-          <path d="M8 20h12M4.5 14.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L11 18H8z" />
-        {:else}
-          <circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
-        {/if}
-      </svg>
+      <t.icon size={18} strokeWidth={1.75} />
+      <span class="lb" aria-hidden="true">{t.label}</span>
     </button>
   {/each}
   <hr />
-  {#each COLOR_LIST as c, i (c)}
+  <div class="grid2">
+    {#each COLOR_LIST as c, i (c)}
+      <button
+        class="tb sw"
+        aria-label={`Couleur ${i + 1}`}
+        aria-pressed={ink.color === c}
+        title={`Couleur ${i + 1} (${i + 1})`}
+        onclick={() => setColor(c)}
+      >
+        <i style:background={`var(--pen${i + 1})`}></i>
+      </button>
+    {/each}
     <button
-      class="tb sw"
-      aria-label={`Couleur ${i + 1}`}
-      aria-pressed={ink.color === c}
-      title={`Couleur ${i + 1} (${i + 1})`}
-      onclick={() => setColor(c)}
+      class="tb sw wd"
+      aria-label={`Épaisseur : ${widthName}`}
+      title="Épaisseur du trait (G)"
+      onclick={cycleWidth}
     >
-      <i style:background={`var(--pen${i + 1})`}></i>
+      <i style:width={`${4 + widthIndex * 4}px`} style:height={`${4 + widthIndex * 4}px`}></i>
     </button>
-  {/each}
-  <button class="tb wd" aria-label={`Épaisseur : ${widthName}`} title="Épaisseur du trait (G)" onclick={cycleWidth}>
-    <i style:width={`${4 + widthIndex * 4}px`} style:height={`${4 + widthIndex * 4}px`}></i>
-  </button>
+  </div>
+  <span class="lb sec" aria-hidden="true">Couleur · trait</span>
   <hr />
   <button class="tb" aria-label="Projecteur" aria-pressed={ink.spot} title="Projecteur (S)" onclick={toggleSpot}>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" /><path d="M3 3l3 3M21 3l-3 3" /></svg>
+    <Flashlight size={18} strokeWidth={1.75} />
+    <span class="lb" aria-hidden="true">Projecteur</span>
   </button>
   <button class="tb" aria-label="Loupe" aria-pressed={ink.zoom} title="Loupe (Z)" onclick={toggleZoom}>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="10.5" cy="10.5" r="6" /><path d="M15 15l5 5M8 10.5h5M10.5 8v5" />
-    </svg>
+    <ZoomIn size={18} strokeWidth={1.75} />
+    <span class="lb" aria-hidden="true">Loupe</span>
   </button>
   <button class="tb" aria-label="Page blanche" aria-pressed={!!ink.page} title="Page blanche (W)" onclick={togglePage}>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4" /></svg>
+    <File size={18} strokeWidth={1.75} />
+    <span class="lb" aria-hidden="true">Page</span>
   </button>
   <hr />
   <button class="tb" aria-label="Annuler" title="Annuler (Ctrl+Z)" disabled={!ink.canUndo} onclick={undo}>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12" /></svg>
+    <Undo size={18} strokeWidth={1.75} />
+    <span class="lb" aria-hidden="true">Annuler</span>
   </button>
   <button class="tb" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)" disabled={!ink.canRedo} onclick={redo}>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12" /></svg>
+    <Redo size={18} strokeWidth={1.75} />
+    <span class="lb" aria-hidden="true">Rétablir</span>
   </button>
   <button
     class="tb"
@@ -524,7 +540,8 @@
     disabled={!ink.strokes}
     onclick={clearAll}
   >
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" /></svg>
+    <Trash size={18} strokeWidth={1.75} />
+    <span class="lb" aria-hidden="true">Effacer</span>
   </button>
 </div>
 
@@ -580,7 +597,7 @@
     align-items: center;
     gap: 2px;
     padding: 4px;
-    border-radius: 99px;
+    border-radius: 8px;
     background: color-mix(in srgb, var(--chrome) 82%, transparent);
     backdrop-filter: blur(20px) saturate(160%);
     box-shadow: var(--shadow-pop);
@@ -596,7 +613,7 @@
     gap: 6px;
     height: 36px;
     border: 0;
-    border-radius: 99px;
+    border-radius: 8px;
     background: none;
     color: var(--ink);
     font-weight: 600;
@@ -638,74 +655,99 @@
   }
   .inkbar {
     position: absolute;
-    right: 18px;
+    right: 14px;
     top: 50%;
     transform: translateY(-50%);
     z-index: 6;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 5px;
+    align-items: center;
+    gap: 1px;
+    width: 64px;
+    padding: 6px 4px;
     max-height: calc(100% - 20px);
     overflow: auto;
     scrollbar-width: none;
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--chrome) 90%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--chrome) 92%, transparent);
+    backdrop-filter: blur(20px) saturate(160%);
     box-shadow:
-      0 8px 24px rgb(0 0 0 / 25%),
-      0 0 0 1px var(--line);
+      0 8px 24px rgb(0 0 0 / 18%),
+      0 0 0 1px var(--hair);
   }
   .inkbar hr {
+    align-self: stretch;
     border: 0;
-    border-top: 1px solid var(--line);
-    margin: 3px 4px;
+    border-top: 1px solid var(--hair);
+    margin: 4px 6px;
   }
   .tb {
-    width: 38px;
-    height: 33px;
+    width: 56px;
+    min-height: 42px;
     flex: none;
-    display: grid;
-    place-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 0 3px;
     border: 0;
-    border-radius: 9px;
+    border-radius: 8px;
     background: none;
     color: var(--mute);
     cursor: pointer;
   }
-  .tb:hover {
+  .tb:hover:not(:disabled) {
     color: var(--ink);
-    background: var(--soft);
+    background: var(--fill);
   }
   .tb[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--acc) 20%, transparent);
+    background: color-mix(in srgb, var(--acc) 16%, transparent);
     color: var(--acc);
   }
   .tb:disabled {
     opacity: 0.35;
     cursor: default;
   }
-  .tb svg {
-    width: 20px;
-    height: 20px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .lb {
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .lb.sec {
+    margin: 1px 0 2px;
+    color: var(--mute);
+    font-size: 9px;
+    font-weight: 500;
+  }
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .grid2 .tb {
+    width: 27px;
+    min-height: 30px;
+    padding: 0;
   }
   .tb i {
     display: block;
     border-radius: 50%;
   }
   .sw i {
-    width: 18px;
-    height: 18px;
-    box-shadow: 0 0 0 1px var(--line);
+    width: 16px;
+    height: 16px;
+    box-shadow: 0 0 0 1px var(--hair);
+  }
+  .sw[aria-pressed='true'] {
+    background: none;
   }
   .sw[aria-pressed='true'] i {
     box-shadow:
       0 0 0 2px var(--chrome),
-      0 0 0 4px currentColor;
+      0 0 0 3.5px var(--ink2);
   }
   .wd i {
     background: currentColor;
@@ -727,10 +769,6 @@
   @media (max-width: 720px) {
     .inkbar {
       right: 8px;
-    }
-    .tb {
-      width: 34px;
-      height: 32px;
     }
   }
 </style>
