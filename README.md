@@ -42,6 +42,10 @@ npm run dev
 | `npm run size`                   | budgets de taille du build (JS hors KaTeX ≤ 120 Ko)  |
 | `npm run verify`                 | tout ce que la CI vérifie, en une commande           |
 
+## Mettre en ligne
+
+Le build (`npm run build`, dossier `dist`) est un site statique. **Vercel** : importer le dépôt, tout est réglé par `vercel.json` (build, en-têtes de sécurité). **Cloudflare Pages** ou **Netlify** : commande `npm run build`, dossier `dist`, `NODE_VERSION=22` ; les en-têtes viennent de `public/_headers`. Sur la tablette, ouvrir l'adresse en HTTPS puis « Installer l'application » (Chrome Android) ou « Sur l'écran d'accueil » (Safari iPad).
+
 ## Organisation
 
 ```
