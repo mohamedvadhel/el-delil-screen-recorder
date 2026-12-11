@@ -12,7 +12,7 @@
   import { TEMPLATES } from '../editor/templates';
   import type { ParseRequest, ParseResponse } from '../workers/parse.worker';
   import prompt from '../../docs/PROMPT-IA.md?raw';
-  import { ChevronDown, Download, FilePlus, PenLine, Sparkles, X } from './icons';
+  import { ChevronDown, Download, FilePlus, Sparkles, X } from './icons';
 
   interface Props {
     source: string;
@@ -214,7 +214,6 @@
 <section class="ed" aria-label="Éditeur du cours">
   <div class="bar">
     <div class="ttl">
-      <span class="glyph" aria-hidden="true"><PenLine size={16} /></span>
       <span class="nm">
         <small>Source du cours</small>
         <b>{title}</b>
@@ -282,16 +281,6 @@
     gap: 10px;
     min-width: 0;
   }
-  .glyph {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    display: grid;
-    place-items: center;
-    flex: none;
-    background: color-mix(in srgb, var(--acc) 15%, transparent);
-    color: var(--acc);
-  }
   .nm {
     display: grid;
     min-width: 0;
@@ -317,7 +306,7 @@
     gap: 7px;
     height: 28px;
     padding: 0 11px;
-    border-radius: 99px;
+    border-radius: 8px;
     font-size: 12px;
     font-weight: 650;
     white-space: nowrap;

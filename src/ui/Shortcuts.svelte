@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Keyboard, X } from './icons';
+  import { X } from './icons';
   /** Aide des raccourcis clavier (touche ?). */
   let dialog: HTMLDialogElement | undefined = $state();
 
@@ -51,7 +51,6 @@
 <dialog class="dlg l" bind:this={dialog} aria-labelledby="keys-title">
   <div class="box">
     <header class="dh">
-      <span class="glyph" aria-hidden="true"><Keyboard /></span>
       <h2 id="keys-title">Raccourcis clavier</h2>
       <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}><X size={18} /></button>
     </header>
@@ -85,7 +84,7 @@
   }
   section {
     padding: 14px 16px 8px;
-    border-radius: 14px;
+    border-radius: 10px;
     background: var(--fill);
   }
   dl {

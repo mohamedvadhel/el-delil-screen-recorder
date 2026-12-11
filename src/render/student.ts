@@ -27,7 +27,7 @@ body{overflow:auto;-webkit-font-smoothing:antialiased;background:#f5f6f8}
 .st-step>summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;padding:14px 18px;font-size:16px;font-weight:600;color:var(--ink);transition:background .15s}
 .st-step>summary:hover{background:var(--soft)}
 .st-step>summary::-webkit-details-marker{display:none}
-.st-step>summary::after{content:'Voir';margin-left:auto;padding:4px 12px;border-radius:99px;background:var(--acc);color:var(--acc-ink);font-size:13px;font-weight:700}
+.st-step>summary::after{content:'Voir';margin-left:auto;padding:4px 12px;border-radius:6px;background:var(--acc);color:var(--acc-ink);font-size:13px;font-weight:700}
 .st-step[open]>summary::after{content:'Masquer';background:var(--soft);color:var(--mute)}
 .st-step[open]>summary{border-bottom:1px solid var(--line)}
 .st-step>summary b{display:grid;place-items:center;min-width:34px;height:28px;padding:0 8px;border-radius:8px;background:var(--infobg);color:var(--acc);font-size:14px}
