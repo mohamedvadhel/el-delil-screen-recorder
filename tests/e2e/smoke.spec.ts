@@ -84,7 +84,7 @@ test('le rythme « Sans pause » écrit une étape d’un trait', async ({ page 
 });
 
 test('signale les erreurs d’un fichier ouvert, avec le numéro de ligne', async ({ page }) => {
-  await page.locator('input[type=file]').setInputFiles({
+  await page.locator('header input[type=file]').setInputFiles({
     name: 'cours.tableau.md',
     mimeType: 'text/markdown',
     buffer: Buffer.from('---\ntitre: Test\n---\n::: etape 1 A\n$$ a = b\n:::\n')

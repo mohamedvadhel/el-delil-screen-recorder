@@ -1,0 +1,24 @@
+{
+  "name": "Studio Tableau",
+  "short_name": "Tableau",
+  "description": "Studio de cours de mathématiques pour l'enregistrement vidéo.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#17231e",
+  "theme_color": "#0f1714",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "file_handlers": [
+    {
+      "action": "/",
+      "accept": { "text/markdown": [".md"] }
+    }
+  ]
+}

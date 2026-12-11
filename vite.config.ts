@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
@@ -46,6 +49,40 @@ function katexWoff2Only(): Plugin {
   };
 }
 
+/** Fichiers de public/ (icônes, manifeste…), sauf ceux propres à l'hébergeur. */
+function publicFiles(dir = 'public'): string[] {
+  const out: string[] = [];
+  for (const f of readdirSync(dir)) {
+    const p = join(dir, f);
+    if (statSync(p).isDirectory()) out.push(...publicFiles(p));
+    else if (f !== '_headers') out.push('/' + relative('public', p).split('\\').join('/'));
+  }
+  return out;
+}
+
+/**
+ * Service worker sans dépendance : src/pwa/sw.js complété avec la liste des fichiers du build
+ * et une version (empreinte de cette liste : les noms des fichiers contiennent leur empreinte).
+ */
+function serviceWorker(): Plugin {
+  return {
+    name: 'studio-sw',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      const files = ['/index.html', ...Object.keys(bundle).map((f) => '/' + f), ...publicFiles()]
+        .filter((f) => f !== '/sw.js')
+        .sort();
+      const unique = [...new Set(files)];
+      const version = createHash('sha256').update(unique.join('\n')).digest('hex').slice(0, 12);
+      const source = readFileSync('src/pwa/sw.js', 'utf8')
+        .replace("'__VERSION__'", JSON.stringify(version))
+        .replace('const FILES = __FILES__', `const FILES = ${JSON.stringify(unique)}`);
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source });
+    }
+  };
+}
+
 function cspMeta(): Plugin {
   return {
     name: 'studio-csp',
@@ -60,7 +97,7 @@ function cspMeta(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [katexWoff2Only(), svelte(), cspMeta()],
+  plugins: [katexWoff2Only(), svelte(), cspMeta(), serviceWorker()],
   build: {
     target: 'es2022',
     sourcemap: false,
@@ -88,7 +125,8 @@ export default defineConfig({
         'src/ink/model.ts',
         'src/ink/geometry.ts',
         'src/ink/outline.ts',
-        'src/ink/store.ts'
+        'src/ink/store.ts',
+        'src/storage/backup.ts'
       ],
       thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 }
     }

@@ -25,6 +25,11 @@ function read(): Prefs {
   } catch {
     raw = null;
   }
+  return sanitize(raw);
+}
+
+/** Valide des préférences (enregistrées ou importées d'une sauvegarde). */
+export function sanitize(raw: unknown): Prefs {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const skin = SKINS.find((s) => s.id === r['skin'])?.id ?? 'ardoise';
   const fs = typeof r['fontScale'] === 'number' && Number.isFinite(r['fontScale']) ? r['fontScale'] : 1;
@@ -49,6 +54,12 @@ export function savePrefs(): void {
       /* stockage plein ou désactivé : les préférences restent valables pour la session */
     }
   }, 200);
+}
+
+/** Applique des préférences importées d'une sauvegarde. */
+export function applyPrefs(raw: unknown): void {
+  Object.assign(prefs, sanitize(raw));
+  savePrefs();
 }
 
 export function resetRhythm(): void {
