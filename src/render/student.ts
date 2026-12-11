@@ -16,23 +16,27 @@ const HIDDEN = new Set(['etape', 'conclusion']);
 
 const EXTRA_CSS = `
 html,body{height:auto}
-body{overflow:auto}
-.col{padding:28px clamp(14px,4vw,48px) 60px}
-.st-head h1{font-size:1.5em;line-height:1.25;margin:0 0 4px}
-.st-head p{margin:0 0 18px;color:var(--mute);font-size:15px}
-.st-hint{border-left:4px solid var(--acc);background:var(--infobg);padding:8px 14px;border-radius:0 10px 10px 0;font-size:15px;margin:0 0 26px}
-.st-step{margin:0 0 22px}
-.st-step>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);font-size:16px;font-weight:600;color:var(--ink2)}
+body{overflow:auto;-webkit-font-smoothing:antialiased;background:#f5f6f8}
+.col{max-width:880px;margin:0 auto;padding:40px clamp(16px,4vw,48px) 64px}
+.st-head{margin:0 0 22px}
+.st-head p{margin:0 0 6px;color:var(--acc);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.st-head h1{font-size:clamp(26px,4vw,34px);line-height:1.15;letter-spacing:-.02em;margin:0}
+.st-head{display:flex;flex-direction:column-reverse}
+.st-hint{border-left:3px solid var(--acc);background:var(--infobg);padding:12px 16px;border-radius:14px;font-size:15px;color:var(--ink2);margin:0 0 30px}
+.st-step{margin:0 0 14px;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgb(15 23 42/6%),0 0 0 1px rgb(15 23 42/7%);overflow:hidden}
+.st-step>summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center;padding:14px 18px;font-size:16px;font-weight:600;color:var(--ink);transition:background .15s}
+.st-step>summary:hover{background:var(--soft)}
 .st-step>summary::-webkit-details-marker{display:none}
-.st-step>summary::before{content:'▸';color:var(--acc)}
-.st-step[open]>summary{margin-bottom:14px}
-.st-step[open]>summary::before{content:'▾'}
-.st-step>summary b{color:var(--acc)}
-.st-foot{margin-top:40px;color:var(--mute);font-size:13px;text-align:center}
+.st-step>summary::after{content:'Voir';margin-left:auto;padding:4px 12px;border-radius:99px;background:var(--acc);color:var(--acc-ink);font-size:13px;font-weight:700}
+.st-step[open]>summary::after{content:'Masquer';background:var(--soft);color:var(--mute)}
+.st-step[open]>summary{border-bottom:1px solid var(--line)}
+.st-step>summary b{display:grid;place-items:center;min-width:34px;height:28px;padding:0 8px;border-radius:8px;background:var(--infobg);color:var(--acc);font-size:14px}
+.st-step>.card{padding:18px 18px 6px}
+.st-foot{margin-top:44px;color:var(--mute);font-size:13px;text-align:center}
 .katex-mathml{display:contents}
 math[display=block],.md math{font-size:1.1em}
 .mi math{font-size:1.05em}
-@media print{.st-hint{display:none}.st-step>summary{display:none}.st-step>*{display:block}}
+@media print{body{background:#fff}.st-hint{display:none}.st-step{box-shadow:none}.st-step>summary{display:none}.st-step>*{display:block}}
 `;
 
 /** Lettres à part dans les alphabets mathématiques d'Unicode (déjà présentes ailleurs dans Unicode). */

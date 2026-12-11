@@ -12,6 +12,7 @@
   import { TEMPLATES } from '../editor/templates';
   import type { ParseRequest, ParseResponse } from '../workers/parse.worker';
   import prompt from '../../docs/PROMPT-IA.md?raw';
+  import { ChevronDown, Download, FilePlus, PenLine, Sparkles, X } from './icons';
 
   interface Props {
     source: string;
@@ -89,16 +90,27 @@
   ]);
 
   const theme = EditorView.theme({
-    '&': { height: '100%', color: 'var(--ink)', backgroundColor: 'transparent', fontSize: '14px' },
-    '.cm-scroller': { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', lineHeight: '1.55' },
-    '.cm-content': { caretColor: 'var(--acc)' },
+    '&': { height: '100%', color: 'var(--ink)', backgroundColor: 'transparent', fontSize: '13.5px' },
+    '&.cm-focused': { outline: 'none' },
+    '.cm-scroller': { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', lineHeight: '1.65' },
+    '.cm-content': { caretColor: 'var(--acc)', padding: '12px 0 40px' },
+    '.cm-line': { padding: '0 16px 0 10px' },
     '.cm-cursor': { borderLeftColor: 'var(--acc)', borderLeftWidth: '2px' },
-    '.cm-gutters': { backgroundColor: 'var(--chrome)', color: 'var(--mute)', border: 'none' },
-    '.cm-activeLine': { backgroundColor: 'var(--soft)' },
+    '.cm-gutters': { backgroundColor: 'transparent', color: 'var(--mute)', border: 'none', paddingLeft: '6px' },
+    '.cm-lineNumbers .cm-gutterElement': { fontSize: '12px', minWidth: '28px' },
+    '.cm-activeLineGutter': { backgroundColor: 'transparent', color: 'var(--ink)' },
+    '.cm-activeLine': { backgroundColor: 'color-mix(in srgb, var(--ink) 4%, transparent)', borderRadius: '6px' },
     '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': {
       backgroundColor: 'color-mix(in srgb, var(--acc) 28%, transparent)'
     },
-    '.cm-tooltip': { backgroundColor: 'var(--raise)', color: 'var(--ink)', border: '1px solid var(--line)' },
+    '.cm-tooltip': {
+      backgroundColor: 'var(--raise)',
+      color: 'var(--ink)',
+      border: 'none',
+      borderRadius: '10px',
+      overflow: 'hidden',
+      boxShadow: 'var(--shadow-pop)'
+    },
     '.cm-tooltip-autocomplete > ul > li[aria-selected]': { backgroundColor: 'var(--acc)', color: 'var(--acc-ink)' }
   });
 
@@ -201,33 +213,50 @@
 
 <section class="ed" aria-label="Éditeur du cours">
   <div class="bar">
-    <select
-      aria-label="Nouveau cours"
-      onchange={(e) => {
-        fromTemplate(e.currentTarget.value);
-        e.currentTarget.value = '';
-      }}
-    >
-      <option value="">Nouveau…</option>
-      {#each TEMPLATES as tpl (tpl.id)}<option value={tpl.id}>{tpl.name}</option>{/each}
-    </select>
-    <button onclick={() => void copyPrompt()} title="Copier le prompt pour générer un cours avec une IA">
-      Prompt IA
-    </button>
-    <button onclick={download} title="Télécharger le fichier .tableau.md">Télécharger</button>
-    <span class="count" class:bad={errors > 0} role="status">
+    <div class="ttl">
+      <span class="glyph" aria-hidden="true"><PenLine size={16} /></span>
+      <span class="nm">
+        <small>Source du cours</small>
+        <b>{title}</b>
+      </span>
+    </div>
+    <span class="count" class:bad={errors > 0} class:warn={!errors && warnings > 0} role="status">
+      <i aria-hidden="true"></i>
       {errors
         ? `${errors} erreur${errors > 1 ? 's' : ''}`
         : warnings
           ? `${warnings} avertissement(s)`
           : 'Aucune erreur'}
     </span>
-    <button class="x" aria-label="Fermer l’éditeur" onclick={onclose}>✕</button>
+    <button class="ib x" aria-label="Fermer l’éditeur" onclick={onclose}><X size={18} /></button>
+  </div>
+  <div class="tools">
+    <label class="btn pick">
+      <FilePlus size={16} />Nouveau…
+      <ChevronDown size={14} />
+      <select
+        aria-label="Nouveau cours"
+        onchange={(e) => {
+          fromTemplate(e.currentTarget.value);
+          e.currentTarget.value = '';
+        }}
+      >
+        <option value="">Nouveau…</option>
+        {#each TEMPLATES as tpl (tpl.id)}<option value={tpl.id}>{tpl.name}</option>{/each}
+      </select>
+    </label>
+    <button class="btn" onclick={() => void copyPrompt()} title="Copier le prompt pour générer un cours avec une IA">
+      <Sparkles size={16} />Prompt IA
+    </button>
+    <button class="btn" onclick={download} title="Télécharger le fichier .tableau.md">
+      <Download size={16} />Télécharger
+    </button>
   </div>
   {#if notice}<p class="notice" role="status">{notice}</p>{/if}
   <div class="host" bind:this={host}></div>
   <p class="help">
-    Ctrl+Espace : suggestions · <code>:::</code> ou <code>@</code> en début de ligne pour les blocs et les commandes
+    <kbd>Ctrl</kbd>+<kbd>Espace</kbd> suggestions <span aria-hidden="true">·</span> <kbd>:::</kbd> ou <kbd>@</kbd> en début
+    de ligne pour les blocs et les commandes
   </p>
 </section>
 
@@ -238,44 +267,109 @@
     min-height: 0;
     min-width: 0;
     background: var(--chrome);
-    border-right: 1px solid var(--line);
+    border-right: 1px solid var(--hair);
   }
   .bar {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--line);
-    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 12px 8px 16px;
   }
-  .bar select,
-  .bar button {
-    min-height: 36px;
-    padding: 0 10px;
+  .ttl {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .glyph {
+    width: 32px;
+    height: 32px;
     border-radius: 9px;
-    border: 1px solid var(--line);
-    background: var(--soft);
-    font-size: 13px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: color-mix(in srgb, var(--acc) 15%, transparent);
+    color: var(--acc);
+  }
+  .nm {
+    display: grid;
+    min-width: 0;
+    line-height: 1.25;
+  }
+  .nm small {
+    font-size: 11px;
     font-weight: 600;
-    cursor: pointer;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .nm b {
+    font-size: 14px;
+    font-weight: 650;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .count {
-    margin-left: auto;
-    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 650;
+    white-space: nowrap;
     color: var(--ok);
+    background: var(--okbg);
   }
+  .count i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .count.warn,
   .count.bad {
     color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 12%, transparent);
   }
   .x {
-    width: 36px;
+    width: 34px;
+    height: 34px;
+  }
+  .tools {
+    display: flex;
+    gap: 6px;
+    padding: 0 12px 12px 16px;
+    border-bottom: 1px solid var(--hair);
+    flex-wrap: wrap;
+  }
+  .tools .btn {
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+  .pick {
+    position: relative;
+  }
+  .pick select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px;
   }
   .notice {
     margin: 0;
-    padding: 6px 12px;
+    padding: 8px 16px;
     font-size: 13px;
-    color: var(--mute);
-    border-bottom: 1px solid var(--line);
+    color: var(--ink2);
+    background: var(--infobg);
+    border-bottom: 1px solid var(--hair);
   }
   .host {
     flex: 1;
@@ -284,9 +378,20 @@
   }
   .help {
     margin: 0;
-    padding: 6px 12px;
+    padding: 8px 16px;
     font-size: 12px;
     color: var(--mute);
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--hair);
+  }
+  kbd {
+    font:
+      600 11px ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      monospace;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--fill);
+    color: var(--ink2);
   }
 </style>

@@ -114,7 +114,7 @@ test('page blanche, projecteur et loupe', async ({ page }) => {
     [0.5, 0.6]
   ]);
   await expect(strokes(page)).toHaveAttribute('data-strokes', '1');
-  await bar.getByRole('button', { name: '+ Nouvelle page' }).click();
+  await bar.getByRole('button', { name: 'Nouvelle page' }).click();
   await expect(bar).toContainText('Page 2 / 2');
   await page.keyboard.press('Escape'); // outil → pointeur
   await page.keyboard.press('Escape'); // ferme la page

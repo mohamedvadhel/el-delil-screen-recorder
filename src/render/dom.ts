@@ -140,7 +140,7 @@ export function renderEnonce(e: NonNullable<Lesson['enonce']>, niveau?: string):
 
 /** Bouton « + » de la marge qui ouvre ou ferme le brouillon d'une étape. */
 export function renderSheetToggle(open: boolean): HTMLButtonElement {
-  const b = h('button', 'sheet-btn', open ? '−' : '+');
+  const b = h('button', 'sheet-btn', 'Brouillon');
   b.type = 'button';
   b.title = 'Brouillon (B)';
   b.setAttribute('aria-label', open ? 'Fermer le brouillon' : 'Ouvrir le brouillon');
