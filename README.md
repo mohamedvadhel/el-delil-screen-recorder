@@ -12,7 +12,7 @@ Le plan complet est dans [docs/PLAN.md](docs/PLAN.md).
 | ----- | -------------------------------------------------------- | ------- |
 | 0     | Fondations : outillage, tests, CI, sécurité              | ✅      |
 | 1     | Format de cours : analyse typée, erreurs ligne par ligne | ✅      |
-| 2     | Rendu et moteur d'écriture                               | à venir |
+| 2     | Rendu KaTeX et moteur d'écriture, rythme et pauses       | ✅      |
 | 3     | Annotations au stylet                                    | à venir |
 | 4     | Application installable, bibliothèque, hors ligne        | à venir |
 | 5–9   | Éditeur, graphiques, vidéo, partage, finition            | à venir |
@@ -42,6 +42,8 @@ npm run dev
 
 ```
 src/core/     format de cours : types, analyse, expressions (TypeScript pur, sans DOM)
+src/render/   construction du DOM d'un cours, rendu KaTeX avec cache
+src/engine/   moteur d'écriture : rythme et pauses, horloge, découpage en unités, pilotage
 src/ui/       interface Svelte 5
 lessons/      cours d'exemple (servent aussi de fichiers de test)
 tests/unit/   tests Vitest (format, expressions, erreurs, performance)
