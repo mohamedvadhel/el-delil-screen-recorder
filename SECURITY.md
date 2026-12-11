@@ -1,0 +1,27 @@
+# Sécurité
+
+## Signaler une vulnérabilité
+
+Merci de ne pas ouvrir de ticket public. Utilise l'onglet **Security → Report a vulnerability** du dépôt GitHub (signalement privé). Une réponse est donnée sous 7 jours.
+
+## Principes
+
+**Aucune donnée ne quitte l'appareil.** L'application est statique : pas de serveur applicatif, pas de compte, pas de traceur, pas de requête vers des tiers. Les cours, annotations et vidéos restent dans le stockage local du navigateur.
+
+**Politique de sécurité du contenu (CSP).** Définie dans `vite.config.ts` (balise meta du build) et `public/_headers` (en-têtes HTTP, à garder identiques) :
+
+- `script-src 'self'` : aucun script en ligne, aucun script distant, aucun `eval` ;
+- `style-src 'self'` et `style-src-attr 'unsafe-inline'` : seuls les attributs `style` sont permis (positions calculées et rendu KaTeX), jamais de balise `<style>` injectée ;
+- `connect-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`, `frame-ancestors 'none'`.
+
+**En-têtes HTTP** (`public/_headers`) : HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, isolation `Cross-Origin-Opener-Policy` / `Cross-Origin-Resource-Policy`, et `Permissions-Policy` qui n'autorise caméra, micro et capture d'écran qu'à l'application elle-même.
+
+**Contenu des cours.** Un fichier de cours est une donnée non fiable (il peut venir d'une IA ou d'un collègue) :
+
+- l'analyse produit une structure typée (`src/core`), jamais du HTML ;
+- le texte est toujours inséré comme texte ; le HTML n'est produit que par des fonctions de rendu dédiées qui échappent les valeurs, et `{@html}` est interdit par ESLint dans les composants ;
+- les formules passent par KaTeX avec `trust` limité à la seule commande interne `\htmlClass` ;
+- les expressions des courbes sont analysées par un analyseur maison : aucune évaluation de code (`eval` et `new Function` sont interdits par ESLint) ; longueur et imbrication bornées ;
+- taille des fichiers limitée (2 Mo) ; clés d'en-tête filtrées contre la pollution de prototype.
+
+**Chaîne d'approvisionnement.** Versions exactes dans `package.json` et `package-lock.json` ; `npm ci --ignore-scripts` en CI ; `npm audit --audit-level=high` bloquant ; Dependabot hebdomadaire ; actions GitHub épinglées par empreinte de commit, permissions minimales (`contents: read`).
