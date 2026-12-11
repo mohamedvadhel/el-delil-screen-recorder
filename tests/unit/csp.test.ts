@@ -20,3 +20,27 @@ describe('politique de sécurité du contenu', () => {
     expect(`${CSP} ${served}`).not.toContain('upgrade-insecure-requests');
   });
 });
+
+/** Blocs de public/_headers : chemin → en-têtes. */
+function readHeaders(text: string): { path: string; h: { key: string; value: string }[] }[] {
+  const blocks: { path: string; h: { key: string; value: string }[] }[] = [];
+  for (const l of text.split('\n')) {
+    if (!l.trim() || l.startsWith('#')) continue;
+    if (!/^\s/.test(l)) blocks.push({ path: l.trim(), h: [] });
+    else {
+      const i = l.indexOf(':');
+      blocks.at(-1)?.h.push({ key: l.slice(0, i).trim(), value: l.slice(i + 1).trim() });
+    }
+  }
+  return blocks;
+}
+
+describe('en-têtes Vercel', () => {
+  it('vercel.json reprend exactement public/_headers', () => {
+    const vercel = JSON.parse(readFileSync(new URL('../../vercel.json', import.meta.url), 'utf8')) as {
+      headers: { source: string; headers: { key: string; value: string }[] }[];
+    };
+    const source = (p: string): string => (p === '/*' ? '/(.*)' : p.replace(/\*$/, '(.*)'));
+    expect(vercel.headers).toEqual(readHeaders(headers).map((b) => ({ source: source(b.path), headers: b.h })));
+  });
+});
