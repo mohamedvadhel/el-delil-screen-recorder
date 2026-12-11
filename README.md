@@ -8,18 +8,18 @@ Application web installable (PWA) pour ordinateur et iPad, qui fonctionne hors l
 
 Le plan complet est dans [docs/PLAN.md](docs/PLAN.md).
 
-| Étape | Contenu                                                      | État    |
-| ----- | ------------------------------------------------------------ | ------- |
-| 0     | Fondations : outillage, tests, CI, sécurité                  | ✅      |
-| 1     | Format de cours : analyse typée, erreurs ligne par ligne     | ✅      |
-| 2     | Rendu KaTeX et moteur d'écriture, rythme et pauses           | ✅      |
-| 3     | Annotations au stylet                                        | ✅      |
-| 4     | Application installable, bibliothèque, hors ligne            | ✅      |
-| 5     | Éditeur : coloration, autocomplétion, erreurs, aperçu        | ✅      |
-| 6     | Tableaux de variations et courbes animés                     | ✅      |
-| 7     | Production vidéo : MP4, chapitres, webcam, présentateur      | ✅      |
-| 8     | Partage : fiche imprimable, correction élève, `.tableau.zip` | ✅      |
-| 9     | Finition                                                     | à venir |
+| Étape | Contenu                                                      | État |
+| ----- | ------------------------------------------------------------ | ---- |
+| 0     | Fondations : outillage, tests, CI, sécurité                  | ✅   |
+| 1     | Format de cours : analyse typée, erreurs ligne par ligne     | ✅   |
+| 2     | Rendu KaTeX et moteur d'écriture, rythme et pauses           | ✅   |
+| 3     | Annotations au stylet                                        | ✅   |
+| 4     | Application installable, bibliothèque, hors ligne            | ✅   |
+| 5     | Éditeur : coloration, autocomplétion, erreurs, aperçu        | ✅   |
+| 6     | Tableaux de variations et courbes animés                     | ✅   |
+| 7     | Production vidéo : MP4, chapitres, webcam, présentateur      | ✅   |
+| 8     | Partage : fiche imprimable, correction élève, `.tableau.zip` | ✅   |
+| 9     | Finition : performance, accessibilité clavier, documentation | ✅   |
 
 ## Démarrer
 
@@ -106,9 +106,27 @@ Une palette à droite du tableau regroupe les outils ; chacun a sa touche.
 
 Les tracés sont attachés à l'étape où ils ont été faits (coordonnées relatives à sa largeur) et enregistrés dans ce navigateur, par cours. Dès qu'un stylet est détecté, le doigt fait défiler le tableau au lieu de dessiner.
 
+## Accessibilité
+
+- Tout se pilote au clavier ; `?` affiche la liste des raccourcis (aussi le bouton **?** en bas). Le focus est toujours visible et les raccourcis sont ignorés pendant la saisie.
+- Les cinq thèmes respectent les contrastes WCAG 2.1 AA ; un audit automatique (axe-core) de l'écran principal, des fenêtres et de l'éditeur tourne à chaque pull request.
+
 ## Sécurité et performance
 
 - Politique de sécurité du contenu stricte (aucun script en ligne ou distant, aucun `eval`), en-têtes HTTP de sécurité dans `public/_headers`. Détails dans [SECURITY.md](SECURITY.md).
 - Aucune donnée ne quitte l'appareil : pas de serveur, pas de traceur.
-- Budgets de performance vérifiés à chaque pull request (taille du build, temps d'analyse).
+- Budgets de performance vérifiés à chaque pull request (`tests/unit/perf.test.ts`, `tests/e2e/perf.spec.ts`, `scripts/check-size.mjs`) :
+
+  | Mesure                                                   | Budget          | Mesuré (Chromium, machine de dev) |
+  | -------------------------------------------------------- | --------------- | --------------------------------- |
+  | Premier affichage, iPad simulé (processeur ×4, 4G lente) | < 1,5 s         | 0,5 s                             |
+  | Ouverture suivante, hors ligne                           | < 400 ms        | 85 ms                             |
+  | JavaScript au démarrage (gzip, hors KaTeX)               | < 120 Ko        | 98 Ko                             |
+  | Ouvrir un cours de 30 étapes                             | < 150 ms        | 12 ms                             |
+  | Écriture animée                                          | 0 tâche > 50 ms | 0                                 |
+  | Gomme sur 2 000 tracés                                   | < 2 ms          | < 0,1 ms                          |
+  | Mémoire après 20 passages dans le cours                  | < 3 Mo de plus  | 0,6 Mo                            |
+
+  La latence du stylet et le rendu à 120 i/s se vérifient sur un vrai iPad : voir [docs/TESTS-IPAD.md](docs/TESTS-IPAD.md).
+
 - Dépendances épinglées, audit `npm audit` en CI, mises à jour hebdomadaires par Dependabot, actions GitHub épinglées par empreinte.

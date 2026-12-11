@@ -7,6 +7,7 @@ import './ui/board.css';
 
 const target = document.getElementById('app');
 if (!target) throw new Error('Élément #app introuvable');
+target.replaceChildren(); // retire l'écran d'attente de index.html
 
 // « ?presentateur » : fenêtre présentateur (second écran), chargée à la demande
 if (isPresenter(location.search)) void import('./presenter/Presenter.svelte').then((m) => mount(m.default, { target }));
