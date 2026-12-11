@@ -7,6 +7,8 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
  * - aucun script en ligne ni distant ; aucun eval ;
  * - styles : fichiers de l'application ; attributs style autorisés (positions calculées, rendu KaTeX) ;
  * - aucune connexion externe : l'application fonctionne entièrement en local.
+ * Pas de « upgrade-insecure-requests » : inutile (tout est servi par l'application, HSTS impose HTTPS)
+ * et WebKit l'applique aussi à http://localhost, ce qui casse le développement et les tests.
  * Les mêmes règles sont envoyées en en-têtes HTTP par public/_headers.
  */
 export const CSP = [
@@ -23,8 +25,7 @@ export const CSP = [
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
-  "frame-src 'none'",
-  'upgrade-insecure-requests'
+  "frame-src 'none'"
 ].join('; ');
 
 function cspMeta(): Plugin {
