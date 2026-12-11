@@ -124,9 +124,15 @@
     layer?.refresh();
     const d = await loadInk(k);
     if (current !== k) return; // un autre cours a été ouvert entre-temps
+    // ce qui a été fait pendant le chargement (tracé, brouillon ouvert) s'ajoute aux données lues
+    const early = store.snapshot();
+    const changed = early.size > 0 || sheets.size > 0;
+    for (const [a, list] of early) d.anchors.set(a, [...(d.anchors.get(a) ?? []), ...list]);
+    for (const [id, sh] of sheets) d.sheets.set(id, sh);
     loaded = true;
     store = new InkStore(d.anchors);
     sheets = d.sheets;
+    if (changed) commit();
     ink.pages = d.pages;
     ink.page = 0;
     if (ink.zoom) toggleZoom();
