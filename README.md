@@ -17,7 +17,8 @@ Le plan complet est dans [docs/PLAN.md](docs/PLAN.md).
 | 4     | Application installable, bibliothèque, hors ligne        | ✅      |
 | 5     | Éditeur : coloration, autocomplétion, erreurs, aperçu    | ✅      |
 | 6     | Tableaux de variations et courbes animés                 | ✅      |
-| 7–9   | Vidéo, partage, finition                                 | à venir |
+| 7     | Production vidéo : MP4, chapitres, webcam, présentateur  | ✅      |
+| 8–9   | Partage, finition                                        | à venir |
 
 ## Démarrer
 
@@ -48,6 +49,8 @@ src/render/   construction du DOM d'un cours, rendu KaTeX avec cache, tableaux e
 src/engine/   moteur d'écriture : rythme et pauses, horloge, découpage en unités, pilotage
 src/editor/   éditeur CodeMirror : coloration du format, autocomplétion, modèles (chargé à la demande)
 src/workers/  analyse des cours hors du fil principal
+src/record/   enregistrement (WebCodecs + Mediabunny → MP4 dans OPFS), chrono et chapitres (chapters.ts : pur TS)
+src/presenter/ fenêtre présentateur (BroadcastChannel)
 src/storage/  bibliothèque IndexedDB (Dexie), sauvegarde et restauration (backup.ts : pur TS)
 src/pwa/      service worker (cache de l'application pour le hors ligne)
 src/ink/      annotations : modèle, géométrie, index de la gomme, historique (pur TS) ; calques canvas (layer.ts)
@@ -61,6 +64,13 @@ docs/         plan, format des cours, prompt pour générer un cours avec une IA
 ## Éditeur
 
 Le bouton **✎ Éditer** ouvre le texte du cours à côté du tableau (au-dessus sur iPad en portrait). Les erreurs sont soulignées à leur ligne dès que la frappe s'arrête, `:::` ou `@` en début de ligne proposent les blocs et les commandes (`Ctrl+Espace` pour toutes les suggestions), et le tableau affiche l'étape où se trouve le curseur. **Nouveau…** part d'un modèle, **Prompt IA** copie le prompt de [docs/PROMPT-IA.md](docs/PROMPT-IA.md), **Télécharger** enregistre le `.tableau.md`. Les modifications sont gardées dans la bibliothèque ; un cours d'exemple modifié devient ton propre cours.
+
+## Filmer
+
+- **Enregistrer** (ordinateur) : capture de l'onglet, encodage H.264 matériel (WebCodecs) et MP4 écrit au fil de l'eau dans le stockage privé du navigateur, micro en option, 720p ou 1080p. Repli automatique sur MediaRecorder. Chaque étape devient un chapitre ; **Mes vidéos** permet de télécharger la vidéo et de copier les chapitres au format YouTube.
+- **Webcam** : une bulle ronde, déplaçable d'un coin à l'autre, filmée avec le tableau.
+- **Présentateur** : une seconde fenêtre (à mettre sur l'autre écran) avec l'étape en cours, les notes `> prof:`, l'étape suivante, le chrono et les boutons de pilotage.
+- Sur iPad, la capture d'onglet n'existe pas : utiliser l'enregistrement d'écran d'iPadOS avec le mode caméra (`M`).
 
 ## Bibliothèque et hors ligne
 

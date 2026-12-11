@@ -1,13 +1,16 @@
 import { mount } from 'svelte';
 import 'katex/dist/katex.min.css';
 import App from './ui/App.svelte';
+import { isPresenter } from './presenter/channel';
 import './ui/theme.css';
 import './ui/board.css';
 
 const target = document.getElementById('app');
 if (!target) throw new Error('Élément #app introuvable');
 
-export default mount(App, { target });
+// « ?presentateur » : fenêtre présentateur (second écran), chargée à la demande
+if (isPresenter(location.search)) void import('./presenter/Presenter.svelte').then((m) => mount(m.default, { target }));
+else mount(App, { target });
 
 // hors ligne : le service worker met l'application en cache (build de production seulement)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

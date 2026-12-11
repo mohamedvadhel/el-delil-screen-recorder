@@ -5,6 +5,8 @@
   import { Writer, type WriterState } from '../engine/writer';
   import Ink from './Ink.svelte';
   import Library from './Library.svelte';
+  import Studio from './Studio.svelte';
+  import { CHANNEL, openPresenter, type PresenterState, type StepInfo, type ToBoard } from '../presenter/channel';
   import {
     allLessons,
     createLesson,
@@ -27,6 +29,7 @@
   let rhythmDialog: RhythmDialog | undefined = $state();
   let inkLayer: Ink | undefined = $state();
   let libraryDialog: Library | undefined = $state();
+  let studio: Studio | undefined = $state();
   /** Éditeur chargé à la demande (CodeMirror n'est pas téléchargé au démarrage). */
   let EditorPanel: Component<{
     source: string;
@@ -108,6 +111,57 @@
       end: 'Fin'
     }[ws.phase]
   );
+
+  /* ---------- chapitres et fenêtre présentateur ---------- */
+
+  const stepTitle = (i: number): string => {
+    const s = lesson.steps[i];
+    if (!s) return '';
+    return s.kind === 'question' ? `${s.big} · ${title(s.title) || 'Énoncé'}` : `${s.big} ${title(s.title)}`.trim();
+  };
+  const stepInfo = (i: number): StepInfo | null => {
+    const s = lesson.steps[i];
+    return s ? { big: s.big, title: title(s.title), notes: s.notes } : null;
+  };
+  // chaque nouvelle étape devient un chapitre de la vidéo en cours
+  $effect(() => {
+    const k = ws.step;
+    if (k >= 0) studio?.mark(stepTitle(k));
+  });
+  let channel: BroadcastChannel | null = null;
+  function presenterState(): PresenterState {
+    return {
+      lesson: library.current.title,
+      step: ws.step,
+      total: ws.total,
+      status,
+      current: stepInfo(ws.step),
+      next: stepInfo(ws.step + 1),
+      recording: studio?.recordingMs() ?? null
+    };
+  }
+  $effect(() => {
+    // envoie l'état à chaque changement (étape, phase, cours)
+    const st = presenterState();
+    channel?.postMessage({ type: 'state', state: $state.snapshot(st) });
+  });
+
+  onMount(() => {
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel(CHANNEL);
+      channel.onmessage = (e: MessageEvent<ToBoard>): void => {
+        const m = e.data;
+        if (m?.type === 'hello') channel?.postMessage({ type: 'state', state: $state.snapshot(presenterState()) });
+        else if (m?.type === 'cmd') {
+          if (m.cmd === 'primary') writer?.primary();
+          else if (m.cmd === 'back') writer?.back();
+          else if (m.cmd === 'pause') writer?.togglePause();
+          else writer?.finish();
+        }
+      };
+    }
+    return () => channel?.close();
+  });
 
   onMount(() => {
     if (!stage || !col) return;
@@ -255,6 +309,10 @@
     <select aria-label="Thème (T)" bind:value={prefs.skin} onchange={savePrefs}>
       {#each SKINS as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
     </select>
+    <button class="btn hide-s" onclick={() => openPresenter()} title="Fenêtre présentateur (second écran)">
+      Présentateur
+    </button>
+    <Studio bind:this={studio} title={library.current.title} chapter={stepTitle(Math.max(0, ws.step))} />
     <button class="camb" onclick={() => (cam = true)} title="Mode caméra (M)">
       <i aria-hidden="true"></i>Mode caméra
     </button>

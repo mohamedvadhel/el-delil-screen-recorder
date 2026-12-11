@@ -52,6 +52,7 @@
     "@lezer/highlight": "1.2.5",
     "dexie": "4.4.7",
     "katex": "0.19.1",
+    "mediabunny": "1.66.7",
     "perfect-freehand": "1.2.3",
     "rbush": "4.0.1"
   }
