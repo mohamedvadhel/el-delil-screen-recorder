@@ -77,6 +77,7 @@ export class InkLayer {
   private laser: { x: number; y: number; t: number }[] = [];
   private laserRaf = 0;
   private readonly ro: ResizeObserver;
+  private sizeRaf = 0;
   private readonly mo: MutationObserver;
   private readonly off: (() => void)[] = [];
 
@@ -86,7 +87,12 @@ export class InkLayer {
     if (!dry || !wet) throw new Error('Canvas 2D indisponible : les annotations sont désactivées.');
     this.dry = dry;
     this.wet = wet;
-    this.ro = new ResizeObserver(() => this.resize());
+    // redimensionné à l'image suivante, hors du rappel : changer la taille des calques pendant
+    // la notification provoque une boucle « ResizeObserver loop » (WebKit)
+    this.ro = new ResizeObserver(() => {
+      cancelAnimationFrame(this.sizeRaf);
+      this.sizeRaf = requestAnimationFrame(() => this.resize());
+    });
     this.ro.observe(o.stage);
     this.ro.observe(o.content);
     this.mo = new MutationObserver(() => this.refresh());
@@ -108,6 +114,7 @@ export class InkLayer {
   destroy(): void {
     cancelAnimationFrame(this.raf);
     cancelAnimationFrame(this.laserRaf);
+    cancelAnimationFrame(this.sizeRaf);
     this.ro.disconnect();
     this.mo.disconnect();
     for (const f of this.off) f();

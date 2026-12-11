@@ -87,6 +87,7 @@ export async function importFiles(files: readonly File[]): Promise<boolean> {
   library.notice = '';
   let last: LessonRow | null = null;
   let inked = false;
+  const saves: Promise<void>[] = [];
   const refused: string[] = [];
   for (const f of files) {
     const name = f.name.replace(/(\.tableau)?\.(md|txt|zip)$/i, '');
@@ -120,9 +121,11 @@ export async function importFiles(files: readonly File[]): Promise<boolean> {
       continue;
     }
     last = lessonRow(text, Date.now(), name);
-    await store(last);
+    saves.push(store(last));
   }
+  // le cours s'ouvre tout de suite ; l'écriture dans IndexedDB se termine ensuite
   if (last) openLesson(last.id);
+  await Promise.all(saves);
   if (refused.length) library.error = refused.join(' ; ') + '.';
   else if (files.length > 1) library.notice = `${files.length} cours ajoutés à la bibliothèque.`;
   return inked;
