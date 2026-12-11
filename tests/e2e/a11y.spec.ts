@@ -31,10 +31,14 @@ test('fenêtres de dialogue', async ({ page }) => {
     ['Partager', 'Partager le cours'],
     ['Rythme…', 'Rythme d’écriture et pauses'],
     ['Enregistrer', 'Enregistrer une vidéo'],
-    ['Raccourcis clavier', 'Raccourcis clavier']
+    // le bouton « ? » est masqué sur tablette (aide du clavier) : ouvert par la touche
+    ['?', 'Raccourcis clavier']
   ];
   for (const [button, name] of dialogs) {
-    await page.getByRole('button', { name: button, exact: true }).click();
+    if (button === '?') {
+      await page.locator('.stage').click();
+      await page.keyboard.press('?');
+    } else await page.getByRole('button', { name: button, exact: true }).click();
     const d = page.getByRole('dialog', { name });
     await expect(d).toBeVisible();
     expect(await audit(page, 'dialog[open]'), name).toEqual([]);

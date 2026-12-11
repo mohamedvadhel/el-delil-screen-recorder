@@ -330,14 +330,15 @@
       disabled={editLoading}
       onclick={() => void toggleEditor()}
       title="Éditeur du cours"
+      aria-label="Éditer"
     >
-      ✎ <span class="hide-s">Éditer</span>
+      ✎ <span class="hide-t">Éditer</span>
     </button>
     <select class="pick" aria-label="Thème (T)" bind:value={prefs.skin} onchange={savePrefs}>
       {#each SKINS as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
     </select>
     <button class="btn" onclick={() => share?.open()} title="Imprimer ou partager le cours">Partager</button>
-    <button class="btn hide-s" onclick={() => openPresenter()} title="Fenêtre présentateur (second écran)">
+    <button class="btn hide-t" onclick={() => openPresenter()} title="Fenêtre présentateur (second écran)">
       Présentateur
     </button>
     <Studio bind:this={studio} title={library.current.title} chapter={stepTitle(Math.max(0, ws.step))} />
@@ -838,6 +839,7 @@
   @media (max-width: 900px) {
     .crumb,
     .stat,
+    .hide-t,
     .logo span,
     .camb .hide-s,
     .trans .hide-s {
@@ -872,6 +874,9 @@
       gap: 8px;
       padding-left: 10px;
       padding-right: 10px;
+    }
+    .pick {
+      max-width: 170px;
     }
   }
   /* téléphone */
