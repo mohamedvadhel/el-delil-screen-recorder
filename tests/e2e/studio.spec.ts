@@ -65,3 +65,11 @@ test('enregistre l’onglet en MP4 avec des chapitres', async ({ page, browserNa
   await item.getByRole('button', { name: 'Confirmer ?' }).click();
   await expect(videos.getByText('Aucune vidéo')).toBeVisible();
 });
+
+test('« Mes vidéos » s’ouvre directement depuis l’en-tête et dit où sont les fichiers', async ({ page }) => {
+  await page.getByRole('button', { name: 'Mes vidéos' }).click();
+  const videos = page.getByRole('dialog', { name: 'Mes vidéos' });
+  await expect(videos).toBeVisible();
+  await expect(videos).toContainText('sur cet appareil');
+  await expect(videos).toContainText('Téléchargements');
+});

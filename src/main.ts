@@ -3,6 +3,7 @@ import 'katex/dist/katex.min.css';
 import App from './ui/App.svelte';
 import { isPresenter } from './presenter/channel';
 import './ui/theme.css';
+import './ui/ui.css';
 import './ui/board.css';
 
 const target = document.getElementById('app');

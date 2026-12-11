@@ -21,6 +21,33 @@
   import { tick, type Component } from 'svelte';
   import RhythmDialog from './RhythmDialog.svelte';
   import { SKINS, prefs, savePrefs } from './prefs.svelte';
+  import { setLucideProps } from '@lucide/svelte/context';
+  import {
+    ArrowRight,
+    ChevronDown,
+    ChevronLeft,
+    CircleAlert,
+    Eye,
+    Film,
+    FolderOpen,
+    Keyboard,
+    Library as LibraryIcon,
+    Menu,
+    Palette,
+    Pause,
+    PenLine,
+    Play,
+    Presentation,
+    RotateCcw,
+    ScanEye,
+    Share as ShareIcon,
+    SkipForward,
+    SlidersHorizontal,
+    X
+  } from './icons';
+
+  // icônes au trait fin, comme les symboles du système
+  setLucideProps({ size: 19, strokeWidth: 1.75 });
 
   const src = $derived(library.current.source);
   let showDiag = $state(false);
@@ -280,70 +307,95 @@
 <div class="app" class:plan-open={planOpen}>
   <header class="top">
     <button class="ib only-s" aria-label="Plan" aria-expanded={planOpen} onclick={() => (planOpen = !planOpen)}>
-      ☰
+      <Menu />
     </button>
-    <div class="logo"><b aria-hidden="true">∫</b><span class="hide-s">Studio Tableau</span></div>
-    <div class="crumb">
-      {lesson.meta.chapitre ?? 'Cours'} · <strong>{library.current.title}</strong>
+    <div class="mark" aria-hidden="true">∫</div>
+    <div class="lesson">
+      <div class="crumb">
+        <small>{lesson.meta.chapitre ?? 'Cours'}</small>
+        <strong>{library.current.title}</strong>
+      </div>
+      <ChevronDown size={16} class="chev" />
+      <select aria-label="Cours" value={library.current.id} onchange={(e) => openLesson(e.currentTarget.value)}>
+        {#each allLessons() as l (l.id)}<option value={l.id}>{l.title}</option>{/each}
+      </select>
     </div>
-    <div class="seg hide-p" role="group" aria-label="Vitesse d’écriture">
+    {#if lesson.diagnostics.length}
+      <button class="pill-warn" aria-expanded={showDiag} onclick={() => (showDiag = !showDiag)}>
+        <CircleAlert size={16} />
+        {errors ? `${errors} erreur${errors > 1 ? 's' : ''}` : `${lesson.diagnostics.length} avertissement(s)`}
+      </button>
+    {/if}
+    <div class="segc speed hide-p" role="group" aria-label="Vitesse d’écriture">
       {#each ['lent', 'normal', 'rapide'] as SpeedId[] as id (id)}
         <button aria-pressed={speed === id} onclick={() => setCps(SPEEDS[id])}>{SPEED_NAMES[id]}</button>
       {/each}
       <button
+        class="ry"
         aria-pressed={!speed || speed === 'eclair'}
-        title="Rythme et pauses (K)"
+        aria-label="Rythme…"
+        data-tip="Rythme et pauses · K"
         onclick={() => rhythmDialog?.open()}
       >
-        Rythme…
+        <SlidersHorizontal size={16} />
       </button>
     </div>
-    {#if lesson.diagnostics.length}
-      <button class="pill-warn" aria-expanded={showDiag} onclick={() => (showDiag = !showDiag)}>
-        {errors ? `${errors} erreur${errors > 1 ? 's' : ''}` : `${lesson.diagnostics.length} avertissement(s)`}
+    <div class="tools">
+      <label class="ib hide-p" data-tip="Ouvrir un fichier">
+        <FolderOpen /><span class="sr">Ouvrir…</span>
+        <input
+          type="file"
+          accept=".md,.txt,.zip,text/markdown,text/plain,application/zip"
+          multiple
+          hidden
+          onchange={async (e) => {
+            if (await importFiles([...(e.currentTarget.files ?? [])])) inkLayer?.reload();
+          }}
+        />
+      </label>
+      <button class="ib" aria-label="Bibliothèque" data-tip="Bibliothèque" onclick={() => void libraryDialog?.open()}>
+        <LibraryIcon />
       </button>
-    {/if}
-    <select
-      class="pick"
-      aria-label="Cours"
-      value={library.current.id}
-      onchange={(e) => openLesson(e.currentTarget.value)}
-    >
-      {#each allLessons() as l (l.id)}<option value={l.id}>{l.title}</option>{/each}
-    </select>
-    <label class="btn hide-p">
-      Ouvrir…
-      <input
-        type="file"
-        accept=".md,.txt,.zip,text/markdown,text/plain,application/zip"
-        multiple
-        hidden
-        onchange={async (e) => {
-          if (await importFiles([...(e.currentTarget.files ?? [])])) inkLayer?.reload();
-        }}
-      />
-    </label>
-    <button class="btn" onclick={() => void libraryDialog?.open()} title="Bibliothèque">Bibliothèque</button>
-    <button
-      class="btn"
-      aria-pressed={editing}
-      disabled={editLoading}
-      onclick={() => void toggleEditor()}
-      title="Éditeur du cours"
-      aria-label="Éditer"
-    >
-      ✎ <span class="hide-t">Éditer</span>
-    </button>
-    <select class="pick" aria-label="Thème (T)" bind:value={prefs.skin} onchange={savePrefs}>
-      {#each SKINS as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
-    </select>
-    <button class="btn" onclick={() => share?.open()} title="Imprimer ou partager le cours">Partager</button>
-    <button class="btn hide-t" onclick={() => openPresenter()} title="Fenêtre présentateur (second écran)">
-      Présentateur
-    </button>
+      <button
+        class="ib"
+        aria-pressed={editing}
+        disabled={editLoading}
+        onclick={() => void toggleEditor()}
+        data-tip="Éditer le cours"
+        aria-label="Éditer"
+      >
+        <PenLine />
+      </button>
+      <label class="ib theme" data-tip="Thème · T">
+        <Palette />
+        <select aria-label="Thème (T)" bind:value={prefs.skin} onchange={savePrefs}>
+          {#each SKINS as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
+        </select>
+      </label>
+      <button class="ib" aria-label="Partager" data-tip="Imprimer ou partager" onclick={() => share?.open()}>
+        <ShareIcon />
+      </button>
+      <button
+        class="ib hide-t"
+        aria-label="Présentateur"
+        data-tip="Fenêtre présentateur"
+        onclick={() => openPresenter()}
+      >
+        <Presentation />
+      </button>
+      <button
+        class="ib tip-end"
+        aria-label="Mes vidéos"
+        data-tip="Mes vidéos"
+        onclick={() => void studio?.openVideos()}
+      >
+        <Film />
+      </button>
+    </div>
+    <span class="sep" aria-hidden="true"></span>
     <Studio bind:this={studio} title={library.current.title} chapter={stepTitle(Math.max(0, ws.step))} />
-    <button class="camb" onclick={() => (cam = true)} title="Mode caméra (M)">
-      <i aria-hidden="true"></i><span class="hide-s">Mode&nbsp;</span><span class="cap">caméra</span>
+    <button class="btn camb" onclick={() => (cam = true)} aria-label="Mode caméra" data-tip="Masquer l’interface · M">
+      <ScanEye /><span class="hide-s">Caméra</span>
     </button>
   </header>
 
@@ -389,8 +441,8 @@
         {/each}
       {/each}
       <div class="pfoot">
-        <button onclick={() => writer?.showAll()}>Afficher toute la correction</button>
-        <button onclick={() => writer?.restart()}>Recommencer</button>
+        <button onclick={() => writer?.showAll()}><Eye size={16} />Afficher toute la correction</button>
+        <button onclick={() => writer?.restart()}><RotateCcw size={16} />Recommencer</button>
       </div>
     </nav>
     <div class="board">
@@ -402,62 +454,82 @@
   </div>
 
   <footer class="trans">
-    <button class="btn" disabled={ws.step < 0} onclick={() => writer?.back()} title="Étape précédente (←)">
-      ← <span class="hide-s">Précédent</span>
-    </button>
+    <div class="transport" role="group" aria-label="Lecture">
+      <button
+        class="ib tip-up"
+        disabled={ws.step < 0}
+        onclick={() => writer?.back()}
+        aria-label="Précédent"
+        data-tip="Étape précédente · ←"
+      >
+        <ChevronLeft size={20} />
+      </button>
+      <button
+        class="ib tip-up"
+        disabled={!['writing', 'holding', 'waiting', 'paused'].includes(ws.phase)}
+        onclick={() => writer?.togglePause()}
+        aria-label={ws.phase === 'paused' ? 'Reprendre' : 'Pause'}
+        data-tip={ws.phase === 'paused' ? 'Reprendre · P' : 'Pause · P'}
+      >
+        {#if ws.phase === 'paused'}<Play />{:else}<Pause />{/if}
+      </button>
+      <button
+        class="ib tip-up"
+        disabled={ws.step < 0}
+        onclick={() => writer?.replay()}
+        aria-label="Rejouer"
+        data-tip="Réécrire l’étape · R"
+      >
+        <RotateCcw />
+      </button>
+      <button
+        class="ib tip-up"
+        disabled={!['writing', 'holding', 'waiting', 'paused'].includes(ws.phase)}
+        onclick={() => writer?.finish()}
+        aria-label="Terminer"
+        data-tip="Terminer l’étape · F"
+      >
+        <SkipForward />
+      </button>
+    </div>
     <button
-      class="btn"
-      disabled={!['writing', 'holding', 'waiting', 'paused'].includes(ws.phase)}
-      onclick={() => writer?.togglePause()}
-      title="Pause (P)"
-    >
-      {ws.phase === 'paused' ? 'Reprendre' : 'Pause'}
-    </button>
-    <button class="btn hide-p" disabled={ws.step < 0} onclick={() => writer?.replay()} title="Rejouer (R)">
-      Rejouer
-    </button>
-    <button
-      class="btn hide-p"
-      disabled={!['writing', 'holding', 'waiting', 'paused'].includes(ws.phase)}
-      onclick={() => writer?.finish()}
-      title="Terminer l’étape (F)"
-    >
-      Terminer<span class="hide-s">&nbsp;l’étape</span>
-    </button>
-    <button
-      class="btn hide-s"
+      class="ib tip-up hide-s"
       onclick={() => shortcuts?.open()}
-      title="Raccourcis clavier (?)"
       aria-label="Raccourcis clavier"
+      data-tip="Raccourcis · ?"
     >
-      ?
+      <Keyboard />
     </button>
-    <span class="stat" aria-live="polite">{status}</span>
-    <span
-      class="prog"
-      role="progressbar"
-      aria-label="Avancement"
-      aria-valuemin="0"
-      aria-valuemax="100"
-      aria-valuenow={Math.round(ws.progress * 100)}
-    >
-      <i style:width={`${ws.progress * 100}%`}></i>
-    </span>
+    <div class="meter">
+      <span class="stat" aria-live="polite">{status}</span>
+      <span
+        class="prog"
+        role="progressbar"
+        aria-label="Avancement"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow={Math.round(ws.progress * 100)}
+      >
+        <i style:width={`${ws.progress * 100}%`}></i>
+      </span>
+    </div>
     <button class="btn main" disabled={ws.phase === 'end'} onclick={() => writer?.primary()}>
-      {mainLabel} <kbd>Espace</kbd>
+      {mainLabel}
+      <ArrowRight size={17} />
+      <kbd>Espace</kbd>
     </button>
   </footer>
 
   {#if cam}
     <div class="pill" role="toolbar" aria-label="Mode caméra">
-      <button aria-label="Précédent" onclick={() => writer?.back()}>←</button>
+      <button aria-label="Précédent" onclick={() => writer?.back()}><ChevronLeft size={20} /></button>
       <span
         class="dot"
         class:wait={ws.phase === 'waiting'}
         class:type={ws.phase === 'writing' || ws.phase === 'holding'}
       ></span>
       <button class="nx" onclick={() => writer?.primary()}>Suivant →</button>
-      <button aria-label="Quitter le mode caméra" onclick={() => (cam = false)}>✕</button>
+      <button aria-label="Quitter le mode caméra" onclick={() => (cam = false)}><X size={18} /></button>
     </div>
   {/if}
 </div>
@@ -473,105 +545,141 @@
     display: flex;
     flex-direction: column;
   }
+
+  /* ---------- en-tête ---------- */
   .top {
+    position: relative;
+    z-index: 10;
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 14px;
-    background: var(--chrome);
-    border-bottom: 1px solid var(--line);
+    min-height: 60px;
+    padding: 9px 16px;
+    background: color-mix(in srgb, var(--chrome) 86%, transparent);
+    backdrop-filter: blur(20px) saturate(160%);
+    border-bottom: 1px solid var(--hair);
     flex-wrap: wrap;
   }
-  .logo {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-weight: 800;
-  }
-  .logo b {
-    width: 30px;
-    height: 30px;
+  .mark {
+    width: 32px;
+    height: 32px;
     border-radius: 9px;
-    background: var(--acc);
-    color: var(--acc-ink);
     display: grid;
     place-items: center;
+    flex: none;
+    font:
+      italic 700 19px/1 Georgia,
+      'Times New Roman',
+      serif;
+    color: var(--acc-ink);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--acc) 82%, #fff), var(--acc));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 35%),
+      0 4px 12px -4px color-mix(in srgb, var(--acc) 60%, transparent);
+  }
+  /* sélecteur de cours : le titre lui-même, la liste native par-dessus */
+  .lesson {
+    position: relative;
+    flex: 1 1 200px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 140px;
+    padding: 3px 10px 3px 8px;
+    margin-right: 6px;
+    border-radius: var(--r);
+    transition: background 0.15s;
+  }
+  .lesson:hover,
+  .lesson:focus-within {
+    background: var(--fill);
+  }
+  .lesson:focus-within {
+    outline: 2px solid var(--acc);
+    outline-offset: 0;
   }
   .crumb {
-    flex: 1;
+    display: grid;
+    min-width: 0;
+    line-height: 1.2;
+  }
+  .crumb small {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--mute);
-    font-size: 14px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .crumb strong {
-    color: var(--ink);
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .seg {
-    display: flex;
-    background: var(--soft);
-    border-radius: 10px;
-    padding: 3px;
-  }
-  .seg button {
-    padding: 6px 11px;
-    border-radius: 8px;
-    font-size: 13px;
+  .lesson :global(.chev) {
     color: var(--mute);
-    font-weight: 600;
-    border: 0;
-    background: none;
+  }
+  .lesson select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
     cursor: pointer;
+    font-size: 16px;
+  }
+  .pill-warn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     min-height: 34px;
-  }
-  .seg button[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--bg);
-  }
-  select,
-  .btn,
-  .ib,
-  .pill-warn {
-    background: var(--soft);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 7px 11px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    min-height: 40px;
-  }
-  .pill-warn {
+    padding: 0 12px;
+    border: 0;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--warn) 14%, transparent);
     color: var(--warn);
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
   }
-  .camb {
+  .speed .ry {
+    padding: 0 9px;
+    display: grid;
+    place-items: center;
+  }
+  .tools {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 13px;
-    border-radius: 10px;
-    border: 0;
-    background: var(--warn);
-    /* fond du thème : texte contrasté sur le rouge clair (thèmes sombres) comme foncé (thèmes clairs) */
-    color: var(--bg);
-    font-weight: 700;
-    font-size: 14px;
+    gap: 2px;
+  }
+  .theme select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
     cursor: pointer;
-    min-height: 40px;
+    font-size: 16px;
   }
-  .camb i {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: currentColor;
+  .sep {
+    width: 1px;
+    height: 24px;
+    background: var(--hair);
+    margin: 0 4px;
   }
+  .camb {
+    background: var(--fill);
+  }
+
   .banner,
   .diag {
     margin: 0;
-    padding: 10px 16px;
-    background: var(--soft);
-    border-bottom: 1px solid var(--line);
+    padding: 10px 18px;
+    background: color-mix(in srgb, var(--warn) 7%, var(--chrome));
+    border-bottom: 1px solid var(--hair);
     font-size: 14px;
   }
   .diag {
@@ -585,52 +693,66 @@
   .diag .error b {
     color: var(--warn);
   }
+
+  /* ---------- plan ---------- */
   .mid {
     flex: 1;
     display: grid;
-    grid-template-columns: 268px minmax(0, 1fr);
+    grid-template-columns: 276px minmax(0, 1fr);
     min-height: 0;
   }
   .plan {
     background: var(--chrome);
-    border-right: 1px solid var(--line);
+    border-right: 1px solid var(--hair);
     overflow: auto;
-    padding: 16px 12px 20px;
+    padding: 20px 12px 16px;
     font-size: 14px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1px;
   }
   .plan h2 {
-    margin: 0 6px 10px;
-    font-size: 13px;
+    margin: 0 10px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--mute);
   }
   .pg {
-    margin: 6px 0 4px;
-    font-weight: 700;
+    margin: 12px 0 4px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 4px 6px;
+    gap: 10px;
+    padding: 2px 10px;
+  }
+  .pg:first-of-type {
+    margin-top: 0;
   }
   .pg em {
     font-style: normal;
-    min-width: 24px;
-    height: 24px;
-    border-radius: 7px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 6px;
     display: grid;
     place-items: center;
-    background: var(--soft);
-    font-size: 12px;
+    background: var(--fill);
+    font-size: 11px;
+    font-weight: 700;
     color: var(--mute);
+    font-variant-numeric: tabular-nums;
   }
   .ps {
+    position: relative;
     display: flex;
-    gap: 9px;
+    gap: 10px;
     align-items: center;
-    padding: 7px 8px 7px 14px;
-    border-radius: 9px;
+    min-height: 34px;
+    padding: 6px 10px 6px 21px;
+    border-radius: var(--r-sm);
     color: var(--mute);
     text-align: left;
     width: 100%;
@@ -638,17 +760,20 @@
     background: none;
     cursor: pointer;
     line-height: 1.3;
+    transition:
+      background 0.15s,
+      color 0.15s;
   }
   .ps::before {
     content: '';
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--line);
+    border: 1.5px solid var(--hair);
     flex: none;
   }
   .ps:hover {
-    background: var(--soft);
+    background: var(--fill);
     color: var(--ink);
   }
   .ps.done {
@@ -656,25 +781,46 @@
   }
   .ps.done::before {
     background: var(--ok);
+    border-color: var(--ok);
   }
   .ps.cur {
-    background: color-mix(in srgb, var(--acc) 13%, transparent);
-    color: var(--acc);
+    background: color-mix(in srgb, var(--acc) 12%, transparent);
+    color: var(--ink);
     font-weight: 600;
   }
   .ps.cur::before {
     background: var(--acc);
+    border-color: var(--acc);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 22%, transparent);
+  }
+  .ps.cur::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--acc);
   }
   .pfoot {
-    margin-top: auto;
-    padding-top: 16px;
+    position: sticky;
+    bottom: -16px;
+    margin: auto -12px -16px;
+    padding: 10px 12px 12px;
+    background: var(--chrome);
     display: grid;
-    gap: 6px;
+    gap: 2px;
+    border-top: 1px solid var(--hair);
   }
   .pfoot button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     text-align: left;
-    padding: 8px 10px;
-    border-radius: 9px;
+    min-height: 38px;
+    padding: 0 10px;
+    border-radius: var(--r-sm);
     color: var(--mute);
     font-size: 13px;
     font-weight: 600;
@@ -683,9 +829,11 @@
     cursor: pointer;
   }
   .pfoot button:hover {
-    background: var(--soft);
+    background: var(--fill);
     color: var(--ink);
   }
+
+  /* ---------- tableau ---------- */
   .board {
     position: relative;
     min-height: 0;
@@ -708,90 +856,125 @@
       linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
     background-size: 28px 28px;
   }
+
+  /* ---------- barre de lecture ---------- */
   .trans {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 9px 14px;
-    background: var(--chrome);
-    border-top: 1px solid var(--line);
+    gap: 12px;
+    min-height: 64px;
+    padding: 10px 16px;
+    background: color-mix(in srgb, var(--chrome) 86%, transparent);
+    backdrop-filter: blur(20px) saturate(160%);
+    border-top: 1px solid var(--hair);
   }
-  .btn:disabled {
-    opacity: 0.4;
-    cursor: default;
+  .transport {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 14px;
+    background: var(--fill);
   }
-  .btn.main {
-    background: var(--acc);
-    color: var(--acc-ink);
-    border: 0;
-    font-weight: 800;
-    margin-left: auto;
-    padding: 9px 18px;
+  .transport .ib {
+    width: 42px;
+    height: 40px;
   }
-  kbd {
-    font: 700 11px system-ui;
-    border-radius: 5px;
-    padding: 1px 6px;
-    background: rgb(0 0 0 / 14%);
+  .meter {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 60px;
   }
   .stat {
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 500;
     color: var(--mute);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+    max-width: 50%;
   }
   .prog {
     flex: 1;
     min-width: 60px;
-    height: 6px;
+    height: 4px;
     border-radius: 9px;
-    background: var(--soft);
+    background: var(--fill-2);
     overflow: hidden;
   }
   .prog i {
     display: block;
     height: 100%;
-    background: linear-gradient(90deg, var(--ok), var(--acc));
-    transition: width 0.4s;
+    border-radius: 9px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 55%, var(--ok)), var(--acc));
+    transition: width 0.5s var(--ease);
+  }
+  .btn.main {
+    min-height: 44px;
+    padding: 0 10px 0 20px;
+    border-radius: 99px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  kbd {
+    font: 650 11px system-ui;
+    border-radius: 6px;
+    padding: 2px 7px;
+    margin-left: 2px;
+    background: rgb(0 0 0 / 12%);
+    letter-spacing: 0;
   }
   .only-s {
     display: none;
   }
+
+  /* ---------- mode caméra ---------- */
   .pill {
     position: fixed;
     left: 50%;
-    bottom: 14px;
+    bottom: 16px;
     transform: translateX(-50%);
     display: flex;
     align-items: center;
     gap: 4px;
     padding: 5px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--chrome) 92%, transparent);
-    box-shadow:
-      0 10px 30px rgb(0 0 0 / 30%),
-      0 0 0 1px var(--line);
+    background: color-mix(in srgb, var(--chrome) 80%, transparent);
+    backdrop-filter: blur(20px) saturate(160%);
+    box-shadow: var(--shadow-pop);
     z-index: 5;
   }
   .pill button {
     min-width: 40px;
     height: 40px;
+    display: grid;
+    place-items: center;
     border-radius: 99px;
     border: 0;
     background: none;
     cursor: pointer;
     color: var(--mute);
   }
+  .pill button:hover {
+    color: var(--ink);
+    background: var(--fill);
+  }
   .pill .nx {
-    background: color-mix(in srgb, var(--acc) 18%, transparent);
-    color: var(--acc);
+    background: var(--acc);
+    color: var(--acc-ink);
     font-weight: 700;
-    padding: 0 14px;
+    padding: 0 16px;
+  }
+  .pill .nx:hover {
+    background: var(--acc);
+    color: var(--acc-ink);
   }
   .dot {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: var(--mute);
     margin: 0 8px;
@@ -810,6 +993,17 @@
   :global(body.cam) .mid {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* ---------- écrans moyens ---------- */
+  @media (max-width: 1180px) {
+    .camb span {
+      display: none;
+    }
+    .camb {
+      padding: 0;
+      width: 40px;
+    }
+  }
   @media (max-width: 1000px) {
     .mid {
       grid-template-columns: minmax(0, 1fr);
@@ -817,12 +1011,13 @@
     .plan {
       position: fixed;
       left: 0;
-      top: 58px;
-      bottom: 62px;
-      width: 290px;
+      top: 60px;
+      bottom: 64px;
+      width: 296px;
       z-index: 9;
       transform: translateX(-105%);
-      transition: transform 0.25s;
+      transition: transform 0.28s var(--ease);
+      box-shadow: var(--shadow-pop);
     }
     .plan-open .plan {
       transform: none;
@@ -832,41 +1027,43 @@
       grid-template-rows: 45% minmax(0, 1fr);
     }
     .only-s {
-      display: inline-block;
+      display: inline-grid;
     }
   }
-  /* tablette en portrait (jusqu'à 900 px) : en-tête compact */
+  /* tablette en portrait : le titre du cours passe sur sa propre ligne */
   @media (max-width: 900px) {
-    .crumb,
-    .stat,
     .hide-t,
-    .logo span,
-    .camb .hide-s,
-    .trans .hide-s {
+    .stat {
       display: none;
     }
-    .btn {
-      white-space: nowrap;
+    .top {
+      row-gap: 4px;
+      padding-bottom: 6px;
     }
-    .pick {
-      max-width: 200px;
+    .lesson {
+      order: 9;
+      flex-basis: 100%;
+      margin: 0;
     }
-    .pick[aria-label^='Thème'] {
-      max-width: 112px;
+    .pill-warn {
+      order: 10;
     }
-    .cap {
-      text-transform: capitalize;
+    .speed {
+      margin-right: auto;
+    }
+    .plan {
+      top: 104px;
     }
     /* écran tactile : l'indication de la touche Espace prend de la place pour rien */
     .btn.main kbd {
       display: none;
     }
+    .btn.main {
+      padding: 0 16px 0 20px;
+    }
   }
-  /* tablette en portrait : on garde les commandes (vitesse, Ouvrir…, Rejouer, Terminer), on raccourcit les libellés */
   @media (max-width: 720px) {
-    .hide-s,
-    .crumb,
-    .stat {
+    .hide-s {
       display: none;
     }
     .top,
@@ -875,8 +1072,16 @@
       padding-left: 10px;
       padding-right: 10px;
     }
-    .pick {
-      max-width: 170px;
+    .mark {
+      display: none;
+    }
+    .tools .ib,
+    .top > :global(.ib),
+    .camb {
+      width: 38px;
+    }
+    .segc.speed button {
+      padding: 0 10px;
     }
   }
   /* téléphone */

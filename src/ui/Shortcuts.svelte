@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Keyboard, X } from './icons';
   /** Aide des raccourcis clavier (touche ?). */
   let dialog: HTMLDialogElement | undefined = $state();
 
@@ -47,11 +48,12 @@
   ];
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="keys-title">
+<dialog class="dlg l" bind:this={dialog} aria-labelledby="keys-title">
   <div class="box">
-    <header>
+    <header class="dh">
+      <span class="glyph" aria-hidden="true"><Keyboard /></span>
       <h2 id="keys-title">Raccourcis clavier</h2>
-      <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}>✕</button>
+      <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}><X size={18} /></button>
     </header>
     <p class="sub">
       Tout se pilote au clavier ; <kbd>Tab</kbd> parcourt les boutons. Les raccourcis sont ignorés pendant la saisie d’un
@@ -74,55 +76,6 @@
 </dialog>
 
 <style>
-  dialog {
-    border: 0;
-    padding: 0;
-    border-radius: 18px;
-    background: var(--raise);
-    color: var(--ink);
-    width: min(860px, calc(100% - 24px));
-    max-height: calc(100% - 24px);
-    box-shadow:
-      0 30px 80px rgb(0 0 0 / 45%),
-      0 0 0 1px var(--line);
-  }
-  dialog::backdrop {
-    background: rgb(5 10 8 / 55%);
-  }
-  .box {
-    padding: 0 18px 18px;
-    display: grid;
-    gap: 12px;
-  }
-  header {
-    display: flex;
-    align-items: center;
-    padding: 16px 0 10px;
-    border-bottom: 1px solid var(--line);
-  }
-  h2 {
-    margin: 0;
-    font-size: 20px;
-    flex: 1;
-  }
-  h3 {
-    margin: 0 0 8px;
-    font-size: 15px;
-    color: var(--mute);
-  }
-  .x {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    border: 0;
-    background: var(--soft);
-    cursor: pointer;
-  }
-  .sub {
-    color: var(--mute);
-    font-size: 14px;
-    margin: 0;
-  }
   .cols {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { BookOpen, Download, FolderOpen, Library as LibraryIcon, RotateCcw, X } from './icons';
   import { onMount } from 'svelte';
   import {
     allLessons,
@@ -77,11 +78,12 @@
   }
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="lib-title">
+<dialog class="dlg" bind:this={dialog} aria-labelledby="lib-title">
   <div class="box">
-    <header>
+    <header class="dh">
+      <span class="glyph" aria-hidden="true"><LibraryIcon /></span>
       <h2 id="lib-title">Bibliothèque</h2>
-      <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}>✕</button>
+      <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}><X size={18} /></button>
     </header>
 
     {#if library.error}<p class="msg err" role="alert">{library.error}</p>{/if}
@@ -91,13 +93,16 @@
       {#each lessons as l (l.id)}
         <li class:cur={l.id === library.current.id}>
           <button class="open" onclick={() => choose(l.id)}>
-            <b>{l.title}</b>
-            <small>{l.chapitre ? `${l.chapitre} · ` : ''}{date(l.updatedAt)}</small>
+            <span class="doc" aria-hidden="true"><BookOpen size={18} /></span>
+            <span>
+              <b>{l.title}</b>
+              <small>{l.chapitre ? `${l.chapitre} · ` : ''}{date(l.updatedAt)}</small>
+            </span>
           </button>
           {#if !isBuiltin(l.id) || l.updatedAt}
             <button
-              class="del"
-              class:confirm={confirmId === l.id}
+              class="btn ghost del"
+              class:danger={confirmId === l.id}
               aria-label={confirmId === l.id ? `Confirmer la suppression de ${l.title}` : `Supprimer ${l.title}`}
               onclick={() => void remove(l.id)}
             >
@@ -109,8 +114,9 @@
     </ul>
 
     <section>
+      <h3>Fichiers</h3>
       <label class="btn">
-        Ajouter des cours (.md, .zip)…
+        <FolderOpen size={17} />Ajouter des cours (.md, .zip)…
         <input
           type="file"
           accept=".md,.txt,.zip,text/markdown,text/plain,application/zip"
@@ -119,9 +125,11 @@
           onchange={(e) => void add([...(e.currentTarget.files ?? [])])}
         />
       </label>
-      <button class="btn" onclick={() => void exportBackup()}>Sauvegarder toute la bibliothèque</button>
+      <button class="btn" onclick={() => void exportBackup()}>
+        <Download size={17} />Sauvegarder toute la bibliothèque
+      </button>
       <label class="btn">
-        Restaurer une sauvegarde…
+        <RotateCcw size={17} />Restaurer une sauvegarde…
         <input
           type="file"
           accept=".json,application/json"
@@ -153,147 +161,89 @@
 </dialog>
 
 <style>
-  dialog {
-    border: 0;
-    padding: 0;
-    border-radius: 18px;
-    background: var(--raise);
-    color: var(--ink);
-    width: min(720px, calc(100% - 24px));
-    max-height: calc(100% - 24px);
-    box-shadow:
-      0 30px 80px rgb(0 0 0 / 45%),
-      0 0 0 1px var(--line);
-  }
-  dialog::backdrop {
-    background: rgb(5 10 8 / 55%);
-  }
-  .box {
-    padding: 0 18px 16px;
-  }
-  header {
-    position: sticky;
-    top: 0;
-    display: flex;
-    align-items: center;
-    padding: 16px 0 12px;
-    background: var(--raise);
-    border-bottom: 1px solid var(--line);
-    z-index: 1;
-  }
-  h2 {
-    margin: 0;
-    font-size: 20px;
-    flex: 1;
-  }
-  h3 {
-    margin: 0 0 8px;
-    font-size: 16px;
-  }
-  .x {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    border: 0;
-    background: var(--soft);
-    cursor: pointer;
-  }
-  .msg {
-    margin: 12px 0 0;
-    padding: 9px 12px;
-    border-radius: 10px;
-    background: var(--okbg);
-    font-size: 14px;
-  }
-  .msg.err {
-    background: var(--soft);
-    color: var(--warn);
-  }
   .list {
     list-style: none;
-    margin: 14px 0 0;
-    padding: 0;
+    margin: 0;
+    padding: 4px;
     display: grid;
-    gap: 4px;
+    gap: 2px;
+    border-radius: 14px;
+    background: var(--fill);
   }
   .list li {
     display: flex;
     align-items: center;
     gap: 8px;
-    border-radius: 12px;
-    padding: 2px 6px 2px 2px;
+    border-radius: 11px;
+    padding: 2px 8px 2px 2px;
   }
   .list li.cur {
-    background: color-mix(in srgb, var(--acc) 13%, transparent);
+    background: var(--raise);
+    box-shadow: var(--shadow-1);
   }
   .open {
     flex: 1;
-    display: grid;
+    display: flex;
+    align-items: center;
+    gap: 12px;
     text-align: left;
-    gap: 2px;
-    padding: 9px 12px;
+    padding: 8px 10px;
     border: 0;
     border-radius: 10px;
     background: none;
     color: inherit;
     cursor: pointer;
-    min-height: 44px;
+    min-height: 48px;
   }
-  .open:hover {
-    background: var(--soft);
+  .open .doc {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: var(--fill);
+    color: var(--mute);
+  }
+  .cur .open .doc {
+    background: color-mix(in srgb, var(--acc) 16%, transparent);
+    color: var(--acc);
+  }
+  .open span:last-child {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+  .open b {
+    font-weight: 650;
+    letter-spacing: -0.01em;
   }
   .open small {
     color: var(--mute);
+    font-size: 13px;
   }
   .del {
-    border: 1px solid var(--line);
-    background: none;
-    color: var(--mute);
-    border-radius: 9px;
-    padding: 6px 10px;
+    min-height: 34px;
+    padding: 0 12px;
     font-size: 13px;
-    cursor: pointer;
-    min-height: 36px;
-  }
-  .del.confirm {
-    color: #fff;
-    background: var(--warn);
-    border-color: transparent;
   }
   section {
-    background: var(--soft);
     border-radius: 14px;
-    padding: 14px 16px;
-    margin-top: 14px;
+    padding: 16px 18px;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
+    border: 1px solid var(--hair);
   }
   section h3,
   section .sub {
     flex-basis: 100%;
   }
-  .sub {
-    color: var(--mute);
+  section h3 {
+    margin: 0 0 4px;
+  }
+  section .sub {
     font-size: 13px;
-    margin: 4px 0 0;
-  }
-  .btn {
-    padding: 8px 13px;
-    border-radius: 99px;
-    background: var(--soft);
-    border: 1px solid var(--line);
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
-    min-height: 40px;
-    display: inline-flex;
-    align-items: center;
-  }
-  .btn.main {
-    background: var(--acc);
-    color: var(--acc-ink);
-    border: 0;
   }
 </style>
