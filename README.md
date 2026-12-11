@@ -1,5 +1,57 @@
 # El Delil — Studio Tableau
 
-Studio de cours et de corrections de mathématiques pour l'enregistrement vidéo : le texte et les formules s'écrivent en direct au tableau, avec pauses, annotations au stylet et outils de présentation.
+Studio de cours et de corrections de mathématiques pour l'enregistrement vidéo : le texte et les formules s'écrivent en direct au tableau, avec pauses configurables, annotations au stylet, tableaux de variations et courbes animés, et outils de présentation.
 
-Application web installable (PWA) pour ordinateur et iPad. Le développement est en cours.
+Application web installable (PWA) pour ordinateur et iPad, qui fonctionne hors ligne. Les cours s'écrivent dans un simple fichier texte (`.tableau.md`) : voir [docs/FORMAT.md](docs/FORMAT.md).
+
+## État d'avancement
+
+Le plan complet est dans [docs/PLAN.md](docs/PLAN.md).
+
+| Étape | Contenu                                                  | État    |
+| ----- | -------------------------------------------------------- | ------- |
+| 0     | Fondations : outillage, tests, CI, sécurité              | ✅      |
+| 1     | Format de cours : analyse typée, erreurs ligne par ligne | ✅      |
+| 2     | Rendu et moteur d'écriture                               | à venir |
+| 3     | Annotations au stylet                                    | à venir |
+| 4     | Application installable, bibliothèque, hors ligne        | à venir |
+| 5–9   | Éditeur, graphiques, vidéo, partage, finition            | à venir |
+
+## Démarrer
+
+Prérequis : Node.js 22 (voir `.nvmrc`).
+
+```bash
+npm ci
+npm run dev
+```
+
+| Commande                         | Rôle                                                 |
+| -------------------------------- | ---------------------------------------------------- |
+| `npm run dev`                    | serveur de développement                             |
+| `npm run build`                  | build de production dans `dist/`                     |
+| `npm run preview`                | sert le build sur http://localhost:4173              |
+| `npm test`                       | tests unitaires et budgets de performance            |
+| `npm run coverage`               | tests avec couverture (seuils dans `vite.config.ts`) |
+| `npm run e2e`                    | tests navigateur (Chromium et iPad WebKit)           |
+| `npm run lint` / `npm run check` | ESLint / vérification TypeScript et Svelte           |
+| `npm run size`                   | budget de taille du build (JS ≤ 120 Ko gzip)         |
+| `npm run verify`                 | tout ce que la CI vérifie, en une commande           |
+
+## Organisation
+
+```
+src/core/     format de cours : types, analyse, expressions (TypeScript pur, sans DOM)
+src/ui/       interface Svelte 5
+lessons/      cours d'exemple (servent aussi de fichiers de test)
+tests/unit/   tests Vitest (format, expressions, erreurs, performance)
+tests/e2e/    tests Playwright
+docs/         plan, format des cours, prompt pour générer un cours avec une IA
+```
+
+## Sécurité et performance
+
+- Politique de sécurité du contenu stricte (aucun script en ligne ou distant, aucun `eval`), en-têtes HTTP de sécurité dans `public/_headers`. Détails dans [SECURITY.md](SECURITY.md).
+- Aucune donnée ne quitte l'appareil : pas de serveur, pas de traceur.
+- Budgets de performance vérifiés à chaque pull request (taille du build, temps d'analyse).
+- Dépendances épinglées, audit `npm audit` en CI, mises à jour hebdomadaires par Dependabot, actions GitHub épinglées par empreinte.

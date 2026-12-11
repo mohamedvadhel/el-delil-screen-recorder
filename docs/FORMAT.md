@@ -1,0 +1,83 @@
+# Format des cours (`.tableau.md`)
+
+Un cours est un fichier texte UTF-8. L'analyse est faite par `parseLesson` (`src/core/lesson.ts`), qui renvoie une structure typée et la liste des problèmes avec leur numéro de ligne. Exemples complets dans [`lessons/`](../lessons).
+
+## En-tête
+
+```
+---
+id: suites-rattrapage-2026-ex1
+titre: Rattrapage 2026 — Exercice 1
+chapitre: Suites numériques
+niveau: 2ème Bac
+---
+```
+
+Toutes les clés sont facultatives. `id` sert à retrouver les annotations d'un cours ; une ligne `# Titre` hors bloc remplace `titre` s'il est absent.
+
+## Blocs
+
+```
+::: type [numéro] [titre]
+contenu
+:::
+```
+
+| Mot-clé | Rôle | Marge |
+|---|---|---|
+| `enonce` | énoncé, affiché en haut sans animation (un seul) | — |
+| `question`, `exercice` | rappel d'une question | `Q1` |
+| `etape`, `demonstration`, `preuve`, `application`, `activite` | étape de solution | `1.2` |
+| `conclusion`, `bilan` | conclusion (encadré vert) | `1.4` ou `Bilan` |
+| `note`, `remarque` | remarque | `Note` |
+| `rappel`, `methode`, `definition`, `theoreme`, `propriete`, `exemple`, `astuce` | encadré de cours | nom du type |
+| `page` | zone vide pour écrire à la main (`hauteur: 400` facultatif) | `Page` |
+
+Le numéro est reconnu s'il contient un chiffre (8 caractères au plus). L'identifiant de l'étape (ancre des annotations) vient du type et du numéro, ou du titre : changer le texte d'une étape ne fait pas perdre ses annotations.
+
+## Contenu
+
+| Syntaxe | Effet |
+|---|---|
+| ligne vide | nouveau paragraphe |
+| `- …` / `1. …` | liste à puces / numérotée |
+| `**gras**`, `*italique*`, `==surligné==`, `` `code` `` | mise en forme |
+| `$…$` | formule dans le texte |
+| `$$ … $$` (sur ses propres lignes) | formule centrée ; `&` aligne, `\\` passe à la ligne |
+| `@pause` (ligne seule ou dans le texte), `\pause` (dans une formule) | arrêt forcé |
+| `> prof: …` | note privée du professeur (jamais affichée aux élèves) |
+
+## Tableau de variations ou de signes
+
+```
+@tableau
+x: -\infty ; 0 ; +\infty
+signe f'(x): - ; 0 ; +
+variation f(x): h:+\infty ; b:0 ; h:+\infty
+@fin
+```
+
+- `x:` (ou `t:`) : au moins deux valeurs, séparées par `;`.
+- `signe …:` : `n−1` signes (intervalles seuls), `2n−3` éléments (intervalles et valeurs intérieures) ou `2n−1` éléments ; `||` ou `d` = valeur interdite.
+- `variation …:` : `n` valeurs préfixées par `h:`, `m:` ou `b:` ; valeur interdite : `b:-\infty || h:+\infty`.
+- `pause` : arrêt entre deux lignes.
+
+## Courbe
+
+```
+@courbe
+x: -0.1 ; 0.8
+y: -0.1 ; 0.8
+repere: orthonorme
+grille: oui
+fonction: x - ln(2) + ln(1 + e^(-2x)) | \mathcal{C}_f
+droite: x
+point: 0 ; 0 | O
+pause
+escalier: ln(2) ; 3 | u
+@fin
+```
+
+- Expressions « calculatrice » (pas de LaTeX) : `x`, nombres, `+ - * / ^`, parenthèses, `ln log exp sqrt abs sin cos tan arctan ent`, `e`, `pi`, multiplication implicite (`2x`).
+- Options après `|` : étiquette LaTeX, couleur `1`/`2`/`3`, `pointillé`.
+- `escalier: u0 ; n | nom` : construction des `n` premiers termes de `u_{n+1} = f(u_n)` avec la première `fonction`.
