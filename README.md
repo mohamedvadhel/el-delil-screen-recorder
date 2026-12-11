@@ -15,7 +15,8 @@ Le plan complet est dans [docs/PLAN.md](docs/PLAN.md).
 | 2     | Rendu KaTeX et moteur d'écriture, rythme et pauses       | ✅      |
 | 3     | Annotations au stylet                                    | ✅      |
 | 4     | Application installable, bibliothèque, hors ligne        | ✅      |
-| 5–9   | Éditeur, graphiques, vidéo, partage, finition            | à venir |
+| 5     | Éditeur : coloration, autocomplétion, erreurs, aperçu    | ✅      |
+| 6–9   | Graphiques, vidéo, partage, finition                     | à venir |
 
 ## Démarrer
 
@@ -44,6 +45,8 @@ npm run dev
 src/core/     format de cours : types, analyse, expressions (TypeScript pur, sans DOM)
 src/render/   construction du DOM d'un cours, rendu KaTeX avec cache
 src/engine/   moteur d'écriture : rythme et pauses, horloge, découpage en unités, pilotage
+src/editor/   éditeur CodeMirror : coloration du format, autocomplétion, modèles (chargé à la demande)
+src/workers/  analyse des cours hors du fil principal
 src/storage/  bibliothèque IndexedDB (Dexie), sauvegarde et restauration (backup.ts : pur TS)
 src/pwa/      service worker (cache de l'application pour le hors ligne)
 src/ink/      annotations : modèle, géométrie, index de la gomme, historique (pur TS) ; calques canvas (layer.ts)
@@ -53,6 +56,10 @@ tests/unit/   tests Vitest (format, expressions, erreurs, annotations, performan
 tests/e2e/    tests Playwright
 docs/         plan, format des cours, prompt pour générer un cours avec une IA
 ```
+
+## Éditeur
+
+Le bouton **✎ Éditer** ouvre le texte du cours à côté du tableau (au-dessus sur iPad en portrait). Les erreurs sont soulignées à leur ligne dès que la frappe s'arrête, `:::` ou `@` en début de ligne proposent les blocs et les commandes (`Ctrl+Espace` pour toutes les suggestions), et le tableau affiche l'étape où se trouve le curseur. **Nouveau…** part d'un modèle, **Prompt IA** copie le prompt de [docs/PROMPT-IA.md](docs/PROMPT-IA.md), **Télécharger** enregistre le `.tableau.md`. Les modifications sont gardées dans la bibliothèque ; un cours d'exemple modifié devient ton propre cours.
 
 ## Bibliothèque et hors ligne
 
