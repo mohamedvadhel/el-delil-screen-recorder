@@ -127,6 +127,8 @@ export default defineConfig({
         'src/ink/outline.ts',
         'src/ink/store.ts',
         'src/storage/backup.ts',
+        'src/storage/bundle.ts',
+        'src/storage/zip.ts',
         'src/editor/**',
         'src/record/chapters.ts'
       ],

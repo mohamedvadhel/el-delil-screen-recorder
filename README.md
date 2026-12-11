@@ -8,17 +8,18 @@ Application web installable (PWA) pour ordinateur et iPad, qui fonctionne hors l
 
 Le plan complet est dans [docs/PLAN.md](docs/PLAN.md).
 
-| Étape | Contenu                                                  | État    |
-| ----- | -------------------------------------------------------- | ------- |
-| 0     | Fondations : outillage, tests, CI, sécurité              | ✅      |
-| 1     | Format de cours : analyse typée, erreurs ligne par ligne | ✅      |
-| 2     | Rendu KaTeX et moteur d'écriture, rythme et pauses       | ✅      |
-| 3     | Annotations au stylet                                    | ✅      |
-| 4     | Application installable, bibliothèque, hors ligne        | ✅      |
-| 5     | Éditeur : coloration, autocomplétion, erreurs, aperçu    | ✅      |
-| 6     | Tableaux de variations et courbes animés                 | ✅      |
-| 7     | Production vidéo : MP4, chapitres, webcam, présentateur  | ✅      |
-| 8–9   | Partage, finition                                        | à venir |
+| Étape | Contenu                                                      | État    |
+| ----- | ------------------------------------------------------------ | ------- |
+| 0     | Fondations : outillage, tests, CI, sécurité                  | ✅      |
+| 1     | Format de cours : analyse typée, erreurs ligne par ligne     | ✅      |
+| 2     | Rendu KaTeX et moteur d'écriture, rythme et pauses           | ✅      |
+| 3     | Annotations au stylet                                        | ✅      |
+| 4     | Application installable, bibliothèque, hors ligne            | ✅      |
+| 5     | Éditeur : coloration, autocomplétion, erreurs, aperçu        | ✅      |
+| 6     | Tableaux de variations et courbes animés                     | ✅      |
+| 7     | Production vidéo : MP4, chapitres, webcam, présentateur      | ✅      |
+| 8     | Partage : fiche imprimable, correction élève, `.tableau.zip` | ✅      |
+| 9     | Finition                                                     | à venir |
 
 ## Démarrer
 
@@ -51,7 +52,7 @@ src/editor/   éditeur CodeMirror : coloration du format, autocomplétion, modè
 src/workers/  analyse des cours hors du fil principal
 src/record/   enregistrement (WebCodecs + Mediabunny → MP4 dans OPFS), chrono et chapitres (chapters.ts : pur TS)
 src/presenter/ fenêtre présentateur (BroadcastChannel)
-src/storage/  bibliothèque IndexedDB (Dexie), sauvegarde et restauration (backup.ts : pur TS)
+src/storage/  bibliothèque IndexedDB (Dexie), sauvegarde, archives .tableau.zip (backup.ts, bundle.ts, zip.ts : pur TS)
 src/pwa/      service worker (cache de l'application pour le hors ligne)
 src/ink/      annotations : modèle, géométrie, index de la gomme, historique (pur TS) ; calques canvas (layer.ts)
 src/ui/       interface Svelte 5
@@ -72,9 +73,17 @@ Le bouton **✎ Éditer** ouvre le texte du cours à côté du tableau (au-dessu
 - **Présentateur** : une seconde fenêtre (à mettre sur l'autre écran) avec l'étape en cours, les notes `> prof:`, l'étape suivante, le chrono et les boutons de pilotage.
 - Sur iPad, la capture d'onglet n'existe pas : utiliser l'enregistrement d'écran d'iPadOS avec le mode caméra (`M`).
 
+## Partager
+
+Le bouton **Partager** propose :
+
+- **Imprimer la fiche** : toute la correction sur fond blanc, sans les boutons ni les annotations, une étape jamais coupée entre deux pages ; choisir « Enregistrer au format PDF » dans la fenêtre d'impression (Chrome comme Safari). `Ctrl+P` donne la même fiche.
+- **Correction élève (.html)** : un seul fichier, sans script, qui s'ouvre hors ligne sur n'importe quel appareil. Les questions sont visibles et chaque étape de solution se déplie quand l'élève le décide ; les notes `> prof:` et les pages blanches n'y figurent pas. Les formules sont en MathML (rendu natif du navigateur), d'où un fichier léger.
+- **Cours et annotations (.tableau.zip)** : le texte, les annotations, les brouillons et les pages blanches, à rouvrir avec **Ouvrir…** sur un autre appareil (format décrit dans [docs/FORMAT.md](docs/FORMAT.md#archive-tableauzip)).
+
 ## Bibliothèque et hors ligne
 
-- **Ouvrir…** ajoute un ou plusieurs fichiers `.tableau.md` à la bibliothèque ; le dernier cours ouvert est rouvert au lancement.
+- **Ouvrir…** ajoute un ou plusieurs fichiers `.tableau.md` ou `.tableau.zip` à la bibliothèque ; le dernier cours ouvert est rouvert au lancement.
 - **Bibliothèque** : liste des cours, suppression, **Sauvegarder toute la bibliothèque** (un `.json` avec cours, annotations, brouillons et réglages) et **Restaurer une sauvegarde** (accepte aussi la sauvegarde du prototype `studio.html`).
 - Installation : bouton Partager de Safari puis « Sur l'écran d'accueil » sur iPad, icône d'installation de la barre d'adresse dans Chrome ou Edge. Après une première ouverture, l'application fonctionne en mode avion.
 

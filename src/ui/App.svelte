@@ -5,6 +5,7 @@
   import { Writer, type WriterState } from '../engine/writer';
   import Ink from './Ink.svelte';
   import Library from './Library.svelte';
+  import Share from './Share.svelte';
   import Studio from './Studio.svelte';
   import { CHANNEL, openPresenter, type PresenterState, type StepInfo, type ToBoard } from '../presenter/channel';
   import {
@@ -30,6 +31,7 @@
   let inkLayer: Ink | undefined = $state();
   let libraryDialog: Library | undefined = $state();
   let studio: Studio | undefined = $state();
+  let share: Share | undefined = $state();
   /** Éditeur chargé à la demande (CodeMirror n'est pas téléchargé au démarrage). */
   let EditorPanel: Component<{
     source: string;
@@ -163,6 +165,19 @@
     return () => channel?.close();
   });
 
+  /* ---------- impression : la fiche contient toujours toute la correction ---------- */
+
+  function beforePrint(): void {
+    writer?.showAll();
+  }
+  async function printSheet(): Promise<void> {
+    beforePrint();
+    await tick();
+    // laisse le navigateur poser la mise en page avant d'ouvrir la fenêtre d'impression
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    window.print();
+  }
+
   onMount(() => {
     if (!stage || !col) return;
     writer = new Writer({
@@ -255,7 +270,7 @@
     i === ws.step ? 'cur' : i < ws.step || (i === ws.step && (ws.phase === 'done' || ws.phase === 'end')) ? 'done' : '';
 </script>
 
-<svelte:window onkeydown={onKey} />
+<svelte:window onkeydown={onKey} onbeforeprint={beforePrint} />
 
 <div class="app" class:plan-open={planOpen}>
   <header class="top">
@@ -290,10 +305,12 @@
       Ouvrir…
       <input
         type="file"
-        accept=".md,.txt,text/markdown,text/plain"
+        accept=".md,.txt,.zip,text/markdown,text/plain,application/zip"
         multiple
         hidden
-        onchange={(e) => void importFiles([...(e.currentTarget.files ?? [])])}
+        onchange={async (e) => {
+          if (await importFiles([...(e.currentTarget.files ?? [])])) inkLayer?.reload();
+        }}
       />
     </label>
     <button class="btn" onclick={() => void libraryDialog?.open()} title="Bibliothèque">Bibliothèque</button>
@@ -309,6 +326,7 @@
     <select aria-label="Thème (T)" bind:value={prefs.skin} onchange={savePrefs}>
       {#each SKINS as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
     </select>
+    <button class="btn" onclick={() => share?.open()} title="Imprimer ou partager le cours">Partager</button>
     <button class="btn hide-s" onclick={() => openPresenter()} title="Fenêtre présentateur (second écran)">
       Présentateur
     </button>
@@ -426,6 +444,7 @@
 </div>
 
 <RhythmDialog bind:this={rhythmDialog} />
+<Share bind:this={share} {lesson} onprint={() => void printSheet()} ink={() => inkLayer?.snapshot() ?? null} />
 <Library bind:this={libraryDialog} onrestore={() => inkLayer?.reload()} />
 
 <style>

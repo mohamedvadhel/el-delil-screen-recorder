@@ -26,6 +26,8 @@ Merci de ne pas ouvrir de ticket public. Utilise l'onglet **Security → Report 
 
 **Sauvegardes et stockage.** Les cours et annotations sont rangés dans IndexedDB (Dexie), sur l'appareil. Un fichier de sauvegarde importé est lui aussi non fiable : il est validé champ par champ (`src/storage/backup.ts`), taille bornée à 60 Mo, nombre de tracés, de points et d'ancres limité ; ce qui est invalide est ignoré.
 
+**Archives `.tableau.zip` et correction élève.** Une archive importée est lue par un lecteur maison (`src/storage/zip.ts`) : taille bornée (40 Mo, 40 Mo par fichier, 200 fichiers), taille décompressée vérifiée pendant la décompression (pas de « bombe » zip), CRC contrôlé, archives chiffrées refusées ; le cours et les annotations sont ensuite validés comme une sauvegarde. La correction élève exportée ne contient aucun script ni ressource distante, et jamais les notes du professeur.
+
 **Caméra, micro, capture.** Demandés seulement au clic sur « Enregistrer » ou « Afficher la webcam » (autorisés à l'application seule par `Permissions-Policy`) ; les vidéos restent dans le stockage privé du navigateur (OPFS) jusqu'à leur téléchargement.
 
 **Hors ligne.** Le service worker (`src/pwa/sw.js`, sans dépendance) ne met en cache que les fichiers de l'application, listés au build ; il ignore toute requête vers une autre origine.

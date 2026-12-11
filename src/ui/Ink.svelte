@@ -5,9 +5,11 @@
   import {
     DEFAULT_SHEET_HEIGHT,
     LIMITS,
+    inkToJSON,
     pageAnchor,
     sheetAnchor,
     type InkColor,
+    type InkJSON,
     type Sheet,
     type Tool,
     type WidthId
@@ -276,6 +278,11 @@
     const el = renderSheet(sheetAnchor(stepId), sh.height, sh.text);
     card.append(el);
     sheetRO.observe(el);
+  }
+
+  /** Annotations et brouillons du cours ouvert (export .tableau.zip). */
+  export function snapshot(): InkJSON | null {
+    return loaded ? inkToJSON({ anchors: store.snapshot(), sheets, pages: ink.pages }) : null;
   }
 
   /** Relit les annotations du cours ouvert (après la restauration d'une sauvegarde). */
