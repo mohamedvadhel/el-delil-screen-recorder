@@ -7,6 +7,16 @@
   padding: 26px clamp(16px, 4vw, 60px) 58vh;
   font-size: calc(19px * var(--fs, 1));
   line-height: 1.62;
+  transition: transform 0.3s ease-out;
+}
+/* loupe (touche Z) : l'origine est placée sous le pointeur */
+.col.zoomed {
+  transform: scale(1.8);
+}
+@media (prefers-reduced-motion: reduce) {
+  .col {
+    transition: none;
+  }
 }
 
 /* énoncé */
@@ -182,6 +192,58 @@
   margin-top: 6px;
 }
 
+/* brouillon d'une étape (touche B) */
+.sheet-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--mute);
+  font:
+    700 17px/1 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.sheet-btn:hover {
+  color: var(--ink);
+}
+.sheet {
+  grid-column: 2;
+  box-sizing: border-box;
+  min-height: 120px;
+  max-height: 2000px;
+  margin-top: 10px;
+  resize: vertical;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1.5px dashed var(--line);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+.sheet-text {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 0;
+  resize: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.92em;
+  line-height: 26px;
+  outline: none;
+}
+.sheet-text::placeholder {
+  color: var(--mute);
+}
+
 /* écriture */
 .pend {
   display: none !important;
@@ -270,6 +332,12 @@ body.cam .pause-badge {
     display: flex;
     align-items: baseline;
     gap: 10px;
+  }
+  .sheet {
+    grid-column: 1;
+  }
+  .sheet-btn {
+    margin: 0 0 0 auto;
   }
   .col {
     padding-bottom: 70vh;

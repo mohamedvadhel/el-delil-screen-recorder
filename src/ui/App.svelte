@@ -3,6 +3,7 @@
   import { MAX_SOURCE_LENGTH, parseInline, parseLesson, plainText, type Lesson } from '../core';
   import { LIMITS, SPEEDS, SPEED_NAMES, matchSpeed, type SpeedId } from '../engine/pauses';
   import { Writer, type WriterState } from '../engine/writer';
+  import Ink from './Ink.svelte';
   import RhythmDialog from './RhythmDialog.svelte';
   import { SKINS, prefs, savePrefs } from './prefs.svelte';
   import suites from '../../lessons/suites-rattrapage-2026-ex1.tableau.md?raw';
@@ -22,6 +23,7 @@
   let stage: HTMLElement | undefined = $state();
   let col: HTMLElement | undefined = $state();
   let rhythmDialog: RhythmDialog | undefined = $state();
+  let inkLayer: Ink | undefined = $state();
   let writer: Writer | null = null;
   let ws: WriterState = $state({ step: -1, total: 0, phase: 'idle', waitLabel: '', progress: 0 });
 
@@ -67,6 +69,7 @@
       col,
       rhythm: () => prefs.rhythm,
       follow: () => prefs.follow,
+      decorate: (card, i) => inkLayer?.decorate(card, i),
       onChange: (s) => (ws = s)
     });
     writer.load(lesson);
@@ -121,6 +124,10 @@
     const t = e.target as HTMLElement | null;
     if (t?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open]'))
       return;
+    if (inkLayer?.key(e)) {
+      e.preventDefault();
+      return;
+    }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
     if (e.shiftKey && (k === 'ArrowUp' || k === 'ArrowDown')) {
@@ -252,8 +259,11 @@
         <button onclick={() => writer?.restart()}>Recommencer</button>
       </div>
     </nav>
-    <div class="stage" bind:this={stage}>
-      <div class="col" bind:this={col}></div>
+    <div class="board">
+      <div class="stage" bind:this={stage}>
+        <div class="col" bind:this={col}></div>
+      </div>
+      <Ink bind:this={inkLayer} {stage} {col} {lesson} step={ws.step} skin={prefs.skin} />
     </div>
   </div>
 
@@ -530,7 +540,13 @@
     background: var(--soft);
     color: var(--ink);
   }
+  .board {
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+  }
   .stage {
+    height: 100%;
     overflow: auto;
     overscroll-behavior: contain;
     background: radial-gradient(1200px 520px at 30% -10%, var(--glow), transparent 60%), var(--bg);

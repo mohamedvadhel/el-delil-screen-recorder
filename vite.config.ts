@@ -67,7 +67,11 @@ export default defineConfig({
     cssCodeSplit: true,
     modulePreload: { polyfill: false },
     assetsInlineLimit: 0,
-    reportCompressedSize: false
+    reportCompressedSize: false,
+    rolldownOptions: {
+      // KaTeX dans un fichier à part : budget séparé (scripts/check-size.mjs) et mis en cache indépendamment de l'app
+      output: { codeSplitting: { groups: [{ name: 'katex', test: /node_modules[\\/]katex[\\/]/ }] } }
+    }
   },
   server: { strictPort: true, port: 5173 },
   test: {
@@ -80,7 +84,11 @@ export default defineConfig({
         'src/engine/pauses.ts',
         'src/engine/timeline.ts',
         'src/engine/units.ts',
-        'src/render/**'
+        'src/render/**',
+        'src/ink/model.ts',
+        'src/ink/geometry.ts',
+        'src/ink/outline.ts',
+        'src/ink/store.ts'
       ],
       thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 }
     }

@@ -1,0 +1,575 @@
+/**
+ * Calques d'annotation au-dessus du tableau : saisie au stylet, rendu, gomme, laser.
+ *
+ * - Calque « sec » : les tracés terminés, redessinés seulement dans la zone modifiée
+ *   (ou en entier au défilement et au redimensionnement), Path2D en cache par tracé.
+ * - Calque « mouillé » : le trait en cours, la gomme et le laser, en contexte `desynchronized`
+ *   pour la latence la plus faible ; dessiné dès l'événement du stylet, sans attendre l'image suivante.
+ * - Saisie : `pointerrawupdate` quand il existe, points regroupés (`getCoalescedEvents`) et prédits
+ *   (`getPredictedEvents`, affichés mais jamais enregistrés).
+ * - Rejet de la paume : dès qu'un stylet a été vu, le doigt fait défiler au lieu de dessiner.
+ */
+import { boxesIntersect, polylines, thin, type Box, type Vec } from './geometry';
+import { strokeWidth, isShape, type InkColor, type Point, type Stroke, type Tool, type WidthId } from './model';
+import { REF, outline } from './outline';
+import type { Change, InkStore } from './store';
+
+export interface InkLayerOptions {
+  /** Conteneur qui défile (le tableau). */
+  stage: HTMLElement;
+  /** Contenu du tableau, observé pour redessiner quand la mise en page change. */
+  content: HTMLElement;
+  dry: HTMLCanvasElement;
+  wet: HTMLCanvasElement;
+  store: () => InkStore;
+  /** Où chercher les ancres `[data-anchor]` (le tableau, ou la page blanche ouverte). */
+  root: () => ParentNode;
+  tool: () => Tool;
+  color: () => InkColor;
+  width: () => WidthId;
+  /** Après chaque modification des tracés (enregistrer, mettre à jour les boutons). */
+  onCommit: () => void;
+}
+
+interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface Anchor {
+  id: string;
+  el: Element;
+  rect: DOMRect;
+}
+
+type Gesture =
+  | { k: 'stroke'; id: number; anchor: string; el: Element; s: Stroke; predicted: Point[] }
+  | { k: 'erase'; id: number; anchor: string | null; last: Vec | null }
+  | { k: 'laser'; id: number }
+  | { k: 'pan'; id: number; x: number; y: number };
+
+/** Rayon de la gomme, en pixels CSS. */
+const ERASER_PX = 14;
+/** Durée de la traînée du laser. */
+const LASER_MS = 700;
+/** Distance minimale entre deux points enregistrés, en pixels CSS. */
+const MIN_STEP_PX = 0.6;
+const HL_ALPHA = 0.38;
+
+const hasRaw = typeof window !== 'undefined' && 'onpointerrawupdate' in window;
+
+export class InkLayer {
+  private readonly dry: CanvasRenderingContext2D;
+  private readonly wet: CanvasRenderingContext2D;
+  private dpr = 1;
+  private w = 0;
+  private h = 0;
+  private colors: Record<InkColor, string> = { c1: '#f4d35e', c2: '#8fd6e8', c3: '#ff8a7a' };
+  private readonly paths = new WeakMap<Stroke, Path2D>();
+  private dirty: Rect | 'all' | null = 'all';
+  private raf = 0;
+  private refreshUntil = 0;
+  private g: Gesture | null = null;
+  private penSeen = false;
+  private hover: { x: number; y: number } | null = null;
+  private laser: { x: number; y: number; t: number }[] = [];
+  private laserRaf = 0;
+  private readonly ro: ResizeObserver;
+  private readonly mo: MutationObserver;
+  private readonly off: (() => void)[] = [];
+
+  constructor(private readonly o: InkLayerOptions) {
+    const dry = o.dry.getContext('2d');
+    const wet = o.wet.getContext('2d', { desynchronized: true }) ?? o.wet.getContext('2d');
+    if (!dry || !wet) throw new Error('Canvas 2D indisponible : les annotations sont désactivées.');
+    this.dry = dry;
+    this.wet = wet;
+    this.ro = new ResizeObserver(() => this.resize());
+    this.ro.observe(o.stage);
+    this.ro.observe(o.content);
+    this.mo = new MutationObserver(() => this.refresh());
+    this.mo.observe(o.content, { childList: true });
+    this.listen(o.stage, 'scroll', () => this.refresh(), { passive: true });
+    const c = o.wet;
+    this.listen(c, 'pointerdown', (e) => this.down(e as PointerEvent));
+    this.listen(c, hasRaw ? 'pointerrawupdate' : 'pointermove', (e) => this.move(e as PointerEvent));
+    this.listen(c, 'pointerup', (e) => this.up(e as PointerEvent, false));
+    this.listen(c, 'pointercancel', (e) => this.up(e as PointerEvent, true));
+    this.listen(c, 'pointerleave', () => this.leave());
+    this.listen(c, 'wheel', (e) => this.wheel(e as WheelEvent), { passive: false });
+    // empêche le menu contextuel et la loupe de sélection d'iPadOS pendant le dessin
+    this.listen(c, 'contextmenu', (e) => e.preventDefault());
+    this.listen(c, 'touchstart', (e) => e.preventDefault(), { passive: false });
+    this.resize();
+  }
+
+  destroy(): void {
+    cancelAnimationFrame(this.raf);
+    cancelAnimationFrame(this.laserRaf);
+    this.ro.disconnect();
+    this.mo.disconnect();
+    for (const f of this.off) f();
+  }
+
+  private listen(t: EventTarget, type: string, f: (e: Event) => void, opts?: AddEventListenerOptions): void {
+    t.addEventListener(type, f, opts);
+    this.off.push(() => t.removeEventListener(type, f, opts));
+  }
+
+  /* ---------- réglages ---------- */
+
+  setColors(c: Record<InkColor, string>): void {
+    this.colors = c;
+    this.refresh();
+  }
+
+  /** Redessine tout à la prochaine image. */
+  refresh(): void {
+    this.dirty = 'all';
+    this.schedule();
+  }
+
+  /** Redessine à chaque image pendant `ms` (animation du zoom, par exemple). */
+  refreshFor(ms: number): void {
+    this.refreshUntil = performance.now() + ms;
+    this.refresh();
+  }
+
+  /** Redessine la zone des tracés modifiés (ajout, gomme, annuler, rétablir). */
+  changed(list: readonly Change[]): void {
+    if (!list.length) return;
+    if (list.length > 40) return this.refresh();
+    const origin = this.o.dry.getBoundingClientRect();
+    for (const c of list) {
+      const a = this.anchorEl(c.anchor);
+      if (!a) continue;
+      const r = a.getBoundingClientRect();
+      const k = r.width;
+      this.invalidate({
+        x: r.left - origin.left + c.box.minX * k - 2,
+        y: r.top - origin.top + c.box.minY * k - 2,
+        w: (c.box.maxX - c.box.minX) * k + 4,
+        h: (c.box.maxY - c.box.minY) * k + 4
+      });
+    }
+  }
+
+  private anchorEl(id: string): Element | null {
+    for (const el of this.o.root().querySelectorAll('[data-anchor]'))
+      if ((el as HTMLElement).dataset['anchor'] === id) return el;
+    return null;
+  }
+
+  private invalidate(r: Rect): void {
+    if (this.dirty === 'all') return;
+    if (!this.dirty) this.dirty = r;
+    else {
+      const d = this.dirty;
+      const x = Math.min(d.x, r.x);
+      const y = Math.min(d.y, r.y);
+      this.dirty = { x, y, w: Math.max(d.x + d.w, r.x + r.w) - x, h: Math.max(d.y + d.h, r.y + r.h) - y };
+    }
+    this.schedule();
+  }
+
+  private schedule(): void {
+    if (!this.raf) this.raf = requestAnimationFrame(this.frame);
+  }
+
+  /* ---------- taille des calques ---------- */
+
+  private resize(): void {
+    const st = this.o.stage;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const w = st.clientWidth;
+    const h = st.clientHeight;
+    if (w !== this.w || h !== this.h || dpr !== this.dpr) {
+      this.w = w;
+      this.h = h;
+      this.dpr = dpr;
+      for (const c of [this.o.dry, this.o.wet]) {
+        c.width = Math.max(1, Math.round(w * dpr));
+        c.height = Math.max(1, Math.round(h * dpr));
+        c.style.width = `${w}px`;
+        c.style.height = `${h}px`;
+      }
+    }
+    this.refresh();
+  }
+
+  /* ---------- rendu du calque sec ---------- */
+
+  private readonly frame = (): void => {
+    this.raf = 0;
+    const d = this.dirty;
+    this.dirty = null;
+    if (performance.now() < this.refreshUntil) this.refresh();
+    if (!d) return;
+    const ctx = this.dry;
+    const full: Rect = { x: 0, y: 0, w: this.w, h: this.h };
+    const area = d === 'all' ? full : d;
+    ctx.save();
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    if (d !== 'all') {
+      ctx.beginPath();
+      ctx.rect(area.x, area.y, area.w, area.h);
+      ctx.clip();
+    }
+    ctx.clearRect(area.x, area.y, area.w, area.h);
+    const store = this.o.store();
+    const ids = new Set(store.anchors());
+    if (ids.size) {
+      const origin = this.o.dry.getBoundingClientRect();
+      for (const el of this.o.root().querySelectorAll('[data-anchor]')) {
+        const id = (el as HTMLElement).dataset['anchor'] ?? '';
+        if (!ids.has(id)) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.width) continue;
+        const k = r.width;
+        const ox = r.left - origin.left;
+        const oy = r.top - origin.top;
+        // zone visible, en largeurs d'ancre
+        const box: Box = {
+          minX: (area.x - ox) / k,
+          minY: (area.y - oy) / k,
+          maxX: (area.x + area.w - ox) / k,
+          maxY: (area.y + area.h - oy) / k
+        };
+        const ext = store.extent(id);
+        if (!ext || !boxesIntersect(ext, box)) continue;
+        const s = (k / REF) * this.dpr;
+        ctx.setTransform(s, 0, 0, s, ox * this.dpr, oy * this.dpr);
+        for (const st of store.search(id, box)) this.draw(ctx, st, this.path(st));
+      }
+    }
+    ctx.restore();
+  };
+
+  private path(s: Stroke): Path2D {
+    let p = this.paths.get(s);
+    if (!p) {
+      p = buildPath(s);
+      this.paths.set(s, p);
+    }
+    return p;
+  }
+
+  private draw(ctx: CanvasRenderingContext2D, s: Stroke, p: Path2D): void {
+    const col = this.colors[s.c];
+    ctx.globalAlpha = s.t === 'hl' ? HL_ALPHA : 1;
+    if (isShape(s.t)) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = s.w * REF;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke(p);
+    } else {
+      ctx.fillStyle = col;
+      ctx.fill(p);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---------- ancres ---------- */
+
+  /** Ancre sous le point (la plus profonde), sinon la plus proche verticalement. */
+  private pick(x: number, y: number): Anchor | null {
+    let best: Anchor | null = null;
+    let bestD = Infinity;
+    for (const el of this.o.root().querySelectorAll('[data-anchor]')) {
+      const r = el.getBoundingClientRect();
+      if (!r.width) continue;
+      const id = (el as HTMLElement).dataset['anchor'] ?? '';
+      const inX = x >= r.left && x <= r.right;
+      const dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+      const d = dy + (inX ? 0 : Math.min(Math.abs(x - r.left), Math.abs(x - r.right)) * 0.25);
+      // à distance égale (0 pour une ancre imbriquée), la dernière trouvée est la plus profonde
+      if (d <= bestD) {
+        bestD = d;
+        best = { id, el, rect: r };
+      }
+    }
+    return best;
+  }
+
+  private norm(a: { rect: DOMRect }, x: number, y: number): Vec {
+    const r = a.rect;
+    return [(x - r.left) / r.width, (y - r.top) / r.width];
+  }
+
+  /* ---------- saisie ---------- */
+
+  private down(e: PointerEvent): void {
+    if (e.pointerType === 'pen') this.penSeen = true;
+    if (this.g) {
+      // un deuxième doigt pendant un trait au doigt : c'est un geste de défilement
+      if (e.pointerType === 'touch' && this.g.k === 'stroke' && !this.penSeen) {
+        this.clearWet();
+        this.g = { k: 'pan', id: e.pointerId, x: e.clientX, y: e.clientY };
+        this.o.wet.setPointerCapture(e.pointerId);
+      }
+      return;
+    }
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    this.o.wet.setPointerCapture(e.pointerId);
+    if (e.pointerType === 'touch' && this.penSeen) {
+      this.g = { k: 'pan', id: e.pointerId, x: e.clientX, y: e.clientY };
+      return;
+    }
+    const tool = this.o.tool();
+    if (tool === 'none') return;
+    if (tool === 'laser') {
+      this.g = { k: 'laser', id: e.pointerId };
+      this.addLaser(e);
+      return;
+    }
+    const a = this.pick(e.clientX, e.clientY);
+    if (tool === 'eraser') {
+      this.g = { k: 'erase', id: e.pointerId, anchor: null, last: null };
+      this.eraseTo(e.clientX, e.clientY);
+      return;
+    }
+    if (!a) return;
+    const [x, y] = this.norm(a, e.clientX, e.clientY);
+    const s: Stroke = {
+      t: tool,
+      c: this.o.color(),
+      w: strokeWidth(tool, this.o.width()),
+      pts: [[x, y, pressure(e)]]
+    };
+    if (e.pointerType !== 'pen') s.sim = true;
+    if (isShape(tool)) s.pts.push([x, y, 0.5]);
+    this.g = { k: 'stroke', id: e.pointerId, anchor: a.id, el: a.el, s, predicted: [] };
+    this.drawWet();
+  }
+
+  private move(e: PointerEvent): void {
+    const g = this.g;
+    if (!g || g.id !== e.pointerId) {
+      if (!g && e.pointerType !== 'touch') this.hoverAt(e);
+      return;
+    }
+    const evs = e.getCoalescedEvents?.() ?? [];
+    const list = evs.length ? evs : [e];
+    switch (g.k) {
+      case 'pan': {
+        this.o.stage.scrollBy({ left: g.x - e.clientX, top: g.y - e.clientY, behavior: 'instant' });
+        g.x = e.clientX;
+        g.y = e.clientY;
+        return;
+      }
+      case 'laser':
+        for (const p of list) this.addLaser(p);
+        return;
+      case 'erase':
+        for (const p of list) this.eraseTo(p.clientX, p.clientY);
+        this.hover = { x: e.clientX, y: e.clientY };
+        this.drawWet();
+        return;
+      case 'stroke': {
+        const a = { rect: g.el.getBoundingClientRect() };
+        const s = g.s;
+        if (isShape(s.t)) {
+          const [x, y] = this.norm(a, e.clientX, e.clientY);
+          s.pts[1] = [x, y, 0.5];
+        } else {
+          const min = MIN_STEP_PX / a.rect.width;
+          for (const p of list) {
+            const [x, y] = this.norm(a, p.clientX, p.clientY);
+            const last = s.pts[s.pts.length - 1];
+            if (last && Math.hypot(x - last[0], y - last[1]) < min) continue;
+            if (s.pts.length < 5000) s.pts.push([x, y, pressure(p)]);
+          }
+          const pred = e.getPredictedEvents?.() ?? [];
+          g.predicted = pred.slice(0, 2).map((p) => [...this.norm(a, p.clientX, p.clientY), pressure(p)] as Point);
+        }
+        this.drawWet();
+        return;
+      }
+    }
+  }
+
+  private up(e: PointerEvent, cancel: boolean): void {
+    const g = this.g;
+    if (!g || g.id !== e.pointerId) return;
+    this.g = null;
+    if (this.o.wet.hasPointerCapture(e.pointerId)) this.o.wet.releasePointerCapture(e.pointerId);
+    switch (g.k) {
+      case 'stroke': {
+        this.clearWet();
+        if (cancel) return;
+        const s = g.s;
+        const w = g.el.getBoundingClientRect().width || 1;
+        if (isShape(s.t)) {
+          const [a, b] = s.pts;
+          if (!a || !b || Math.hypot(b[0] - a[0], b[1] - a[1]) * w < 6) return;
+        } else s.pts = thin(s.pts, MIN_STEP_PX / w);
+        const c = this.o.store().add(g.anchor, s);
+        if (c) {
+          this.changed([c]);
+          this.o.onCommit();
+        }
+        return;
+      }
+      case 'erase':
+        this.o.store().endErase();
+        this.o.onCommit();
+        this.drawWet();
+        return;
+      default:
+        return;
+    }
+  }
+
+  private leave(): void {
+    this.hover = null;
+    if (!this.g) this.drawWet();
+  }
+
+  private hoverAt(e: PointerEvent): void {
+    if (this.o.tool() !== 'eraser') {
+      if (this.hover) {
+        this.hover = null;
+        this.drawWet();
+      }
+      return;
+    }
+    this.hover = { x: e.clientX, y: e.clientY };
+    this.drawWet();
+  }
+
+  private wheel(e: WheelEvent): void {
+    // le calque est au-dessus du tableau : on transmet le défilement
+    e.preventDefault();
+    const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.h : 1;
+    this.o.stage.scrollBy({ left: e.deltaX * k, top: e.deltaY * k, behavior: 'instant' });
+  }
+
+  /* ---------- gomme ---------- */
+
+  private eraseTo(x: number, y: number): void {
+    const g = this.g;
+    if (!g || g.k !== 'erase') return;
+    const a = this.pick(x, y);
+    if (!a) return;
+    const p = this.norm(a, x, y);
+    const last = g.anchor === a.id && g.last ? g.last : p;
+    const removed = this.o.store().erase(a.id, last, p, ERASER_PX / a.rect.width);
+    g.anchor = a.id;
+    g.last = p;
+    if (removed.length) this.changed(removed);
+  }
+
+  /* ---------- calque mouillé ---------- */
+
+  private clearWet(): void {
+    const ctx = this.wet;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.o.wet.width, this.o.wet.height);
+  }
+
+  private drawWet(): void {
+    this.clearWet();
+    const ctx = this.wet;
+    const g = this.g;
+    const origin = this.o.wet.getBoundingClientRect();
+    if (g?.k === 'stroke') {
+      const r = g.el.getBoundingClientRect();
+      const s = (r.width / REF) * this.dpr;
+      ctx.setTransform(s, 0, 0, s, (r.left - origin.left) * this.dpr, (r.top - origin.top) * this.dpr);
+      const p = isShape(g.s.t) ? buildPath(g.s) : polygon(outline(g.s, false, g.predicted));
+      this.draw(ctx, g.s, p);
+    }
+    if (this.hover && (g?.k === 'erase' || (!g && this.o.tool() === 'eraser'))) {
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.beginPath();
+      ctx.arc(this.hover.x - origin.left, this.hover.y - origin.top, ERASER_PX, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgb(255 255 255 / 14%)';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgb(128 128 128 / 90%)';
+      ctx.stroke();
+    }
+    if (this.laser.length) this.drawLaser(origin);
+  }
+
+  /* ---------- laser ---------- */
+
+  private addLaser(e: PointerEvent): void {
+    this.laser.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    if (!this.laserRaf) this.laserRaf = requestAnimationFrame(this.laserFrame);
+  }
+
+  private readonly laserFrame = (): void => {
+    this.laserRaf = 0;
+    const now = performance.now();
+    while (this.laser.length && now - (this.laser[0]?.t ?? now) > LASER_MS) this.laser.shift();
+    this.drawWet();
+    if (this.laser.length || this.g?.k === 'laser') this.laserRaf = requestAnimationFrame(this.laserFrame);
+  };
+
+  private drawLaser(origin: DOMRect): void {
+    const ctx = this.wet;
+    const now = performance.now();
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, -origin.left * this.dpr, -origin.top * this.dpr);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = '#ff2d2d';
+    ctx.shadowBlur = 12;
+    for (let i = 1; i < this.laser.length; i++) {
+      const a = this.laser[i - 1];
+      const b = this.laser[i];
+      if (!a || !b) continue;
+      const life = 1 - (now - b.t) / LASER_MS;
+      ctx.globalAlpha = Math.max(0, life);
+      ctx.strokeStyle = '#ff4040';
+      ctx.lineWidth = 2 + 4 * life;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+    const head = this.laser[this.laser.length - 1];
+    if (head && this.g?.k === 'laser') {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#ff5252';
+      ctx.beginPath();
+      ctx.arc(head.x, head.y, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+  }
+}
+
+/** Pression du stylet ; 0,5 pour la souris et le doigt (la vitesse simule alors la pression). */
+function pressure(e: PointerEvent): number {
+  return e.pointerType === 'pen' && e.pressure > 0 ? e.pressure : 0.5;
+}
+
+/** Polygone lissé (courbes de Bézier entre les milieux), comme le rendu SVG de perfect-freehand. */
+function polygon(pts: number[][]): Path2D {
+  const p = new Path2D();
+  const n = pts.length;
+  const f = pts[0];
+  if (!f || n < 2) return p;
+  p.moveTo(f[0] ?? 0, f[1] ?? 0);
+  for (let i = 0; i < n; i++) {
+    const a = pts[i] ?? f;
+    const b = pts[(i + 1) % n] ?? f;
+    p.quadraticCurveTo(a[0] ?? 0, a[1] ?? 0, ((a[0] ?? 0) + (b[0] ?? 0)) / 2, ((a[1] ?? 0) + (b[1] ?? 0)) / 2);
+  }
+  p.closePath();
+  return p;
+}
+
+function buildPath(s: Stroke): Path2D {
+  if (!isShape(s.t)) return polygon(outline(s));
+  const p = new Path2D();
+  for (const line of polylines(s))
+    line.forEach(([x, y], i) => (i ? p.lineTo(x * REF, y * REF) : p.moveTo(x * REF, y * REF)));
+  return p;
+}

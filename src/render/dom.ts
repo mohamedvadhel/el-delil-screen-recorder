@@ -121,7 +121,7 @@ export function renderBlocks(blocks: readonly Block[]): HTMLElement {
   return body;
 }
 
-/** Carte d'une étape. `data-anchor` sert d'ancre aux annotations (étape 3). */
+/** Carte d'une étape. `data-anchor` sert d'ancre aux annotations. */
 export function renderStep(s: Step, index: number): HTMLElement {
   const card = h('section', `card k-${s.kind}`);
   card.dataset['i'] = String(index);
@@ -147,4 +147,31 @@ export function renderEnonce(e: NonNullable<Lesson['enonce']>, niveau?: string):
   if (niveau) head.append(h('small', undefined, niveau));
   s.append(head, renderBlocks(e.blocks));
   return s;
+}
+
+/** Bouton « + » de la marge qui ouvre ou ferme le brouillon d'une étape. */
+export function renderSheetToggle(open: boolean): HTMLButtonElement {
+  const b = h('button', 'sheet-btn', open ? '−' : '+');
+  b.type = 'button';
+  b.title = 'Brouillon (B)';
+  b.setAttribute('aria-label', open ? 'Fermer le brouillon' : 'Ouvrir le brouillon');
+  b.setAttribute('aria-expanded', String(open));
+  return b;
+}
+
+/**
+ * Brouillon d'une étape : zone quadrillée pour écrire au stylet (ancre d'annotations à part)
+ * ou au clavier. Le texte est posé par `value`, jamais interprété comme du HTML.
+ */
+export function renderSheet(anchor: string, height: number, text: string): HTMLElement {
+  const d = h('div', 'sheet');
+  d.dataset['anchor'] = anchor;
+  d.style.height = `${height}px`;
+  const t = h('textarea', 'sheet-text');
+  t.setAttribute('aria-label', 'Brouillon');
+  t.placeholder = 'Brouillon : écris au clavier, ou choisis le stylo (D) pour écrire à la main.';
+  t.spellcheck = false;
+  t.value = text;
+  d.append(t);
+  return d;
 }
