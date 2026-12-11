@@ -16,7 +16,15 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        ...(chromiumPath ? { launchOptions: { executablePath: chromiumPath } } : {})
+        launchOptions: {
+          ...(chromiumPath ? { executablePath: chromiumPath } : {}),
+          // capture de l'onglet et micro simulés, sans fenêtre de choix (tests d'enregistrement)
+          args: [
+            '--auto-accept-this-tab-capture',
+            '--use-fake-ui-for-media-stream',
+            '--use-fake-device-for-media-stream'
+          ]
+        }
       }
     },
     ...(chromiumPath ? [] : [{ name: 'ipad-webkit', use: { ...devices['iPad Pro 11'] } }])

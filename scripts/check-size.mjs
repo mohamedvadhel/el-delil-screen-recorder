@@ -3,7 +3,8 @@
 // Budgets (docs/PLAN.md §1) :
 // - JavaScript chargé au démarrage, hors KaTeX : 120 Ko ;
 // - KaTeX (fichier à part, version épinglée) : 80 Ko, pour détecter l'ajout involontaire d'un module ;
-// - JavaScript chargé à la demande (import()) : 150 Ko au total ;
+// - JavaScript chargé à la demande (import()) : 130 Ko par fichier (une fonction : éditeur,
+//   enregistrement…) et 220 Ko au total (rien de tout cela n'est téléchargé au démarrage) ;
 // - CSS : 30 Ko.
 // « Au démarrage » = les fichiers cités par dist/index.html (script et modulepreload).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -11,7 +12,8 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const KO = 1024;
-const BUDGETS = { app: 120 * KO, katex: 80 * KO, lazy: 150 * KO, css: 30 * KO };
+const BUDGETS = { app: 120 * KO, katex: 80 * KO, lazy: 220 * KO, css: 30 * KO };
+const LAZY_FILE = 130 * KO;
 const NAMES = {
   app: 'JS au démarrage (hors KaTeX)',
   katex: 'JS KaTeX',
@@ -29,6 +31,7 @@ try {
   process.exit(1);
 }
 const startup = new Set([...html.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g)].map((m) => m[1]));
+let lazyOk = true;
 const totals = { app: 0, katex: 0, lazy: 0, css: 0 };
 for (const f of files) {
   const p = join(dir, f);
@@ -39,9 +42,13 @@ for (const f of files) {
   if (!kind) continue;
   const gz = gzipSync(readFileSync(p), { level: 9 }).length;
   totals[kind] += gz;
+  if (kind === 'lazy' && gz > LAZY_FILE) {
+    console.log(`✗ ${f} : ${(gz / KO).toFixed(1)} Ko / budget ${LAZY_FILE / KO} Ko par fichier chargé à la demande`);
+    lazyOk = false;
+  }
   console.log(`${f.padEnd(40)} ${(gz / KO).toFixed(1).padStart(7)} Ko gzip  ${NAMES[kind]}`);
 }
-let ok = true;
+let ok = lazyOk;
 for (const [k, max] of Object.entries(BUDGETS)) {
   const v = totals[k];
   const pass = v <= max;
