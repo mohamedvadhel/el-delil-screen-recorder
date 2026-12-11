@@ -46,6 +46,8 @@ npm run dev
 
 Le build (`npm run build`, dossier `dist`) est un site statique. **Vercel** : importer le dépôt, tout est réglé par `vercel.json` (build, en-têtes de sécurité). **Cloudflare Pages** ou **Netlify** : commande `npm run build`, dossier `dist`, `NODE_VERSION=22` ; les en-têtes viennent de `public/_headers`. Sur la tablette, ouvrir l'adresse en HTTPS puis « Installer l'application » (Chrome Android) ou « Sur l'écran d'accueil » (Safari iPad).
 
+Réserver l'accès : sur Vercel, Settings → Deployment Protection → **Vercel Authentication** avec **All Deployments** (gratuit : seuls les comptes Vercel autorisés ouvrent le site) ; le mot de passe simple (Password Protection) est payant. Les cours et annotations restent de toute façon sur chaque appareil, jamais sur le serveur.
+
 ## Organisation
 
 ```

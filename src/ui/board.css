@@ -343,6 +343,17 @@ body.cam .pause-badge {
     padding-bottom: 70vh;
   }
 }
+/* la palette d'annotations (à droite) ne doit pas couvrir le texte ni le bouton du brouillon */
+@media (max-width: 1100px) {
+  .col {
+    padding-right: 66px;
+  }
+}
+@media (max-width: 720px) {
+  .col {
+    padding-right: 58px;
+  }
+}
 
 /* tableaux de variations et de signes (src/render/graph.ts) */
 .tv {

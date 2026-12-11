@@ -155,7 +155,7 @@
 
 {#if phase === 'idle' || phase === 'starting'}
   <button
-    class="btn rec hide-s"
+    class="btn rec hide-p"
     onclick={() => menu?.showModal()}
     disabled={phase === 'starting'}
     title="Enregistrer une vidéo"
@@ -487,8 +487,8 @@
     right: 80px;
     top: 74px;
   }
-  @media (max-width: 720px) {
-    .hide-s {
+  @media (max-width: 560px) {
+    .hide-p {
       display: none;
     }
   }

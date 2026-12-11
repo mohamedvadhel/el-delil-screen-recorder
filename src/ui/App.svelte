@@ -286,7 +286,7 @@
     <div class="crumb">
       {lesson.meta.chapitre ?? 'Cours'} · <strong>{library.current.title}</strong>
     </div>
-    <div class="seg hide-s" role="group" aria-label="Vitesse d’écriture">
+    <div class="seg hide-p" role="group" aria-label="Vitesse d’écriture">
       {#each ['lent', 'normal', 'rapide'] as SpeedId[] as id (id)}
         <button aria-pressed={speed === id} onclick={() => setCps(SPEEDS[id])}>{SPEED_NAMES[id]}</button>
       {/each}
@@ -303,10 +303,15 @@
         {errors ? `${errors} erreur${errors > 1 ? 's' : ''}` : `${lesson.diagnostics.length} avertissement(s)`}
       </button>
     {/if}
-    <select aria-label="Cours" value={library.current.id} onchange={(e) => openLesson(e.currentTarget.value)}>
+    <select
+      class="pick"
+      aria-label="Cours"
+      value={library.current.id}
+      onchange={(e) => openLesson(e.currentTarget.value)}
+    >
       {#each allLessons() as l (l.id)}<option value={l.id}>{l.title}</option>{/each}
     </select>
-    <label class="btn hide-s">
+    <label class="btn hide-p">
       Ouvrir…
       <input
         type="file"
@@ -325,19 +330,20 @@
       disabled={editLoading}
       onclick={() => void toggleEditor()}
       title="Éditeur du cours"
+      aria-label="Éditer"
     >
-      ✎ <span class="hide-s">Éditer</span>
+      ✎ <span class="hide-t">Éditer</span>
     </button>
-    <select aria-label="Thème (T)" bind:value={prefs.skin} onchange={savePrefs}>
+    <select class="pick" aria-label="Thème (T)" bind:value={prefs.skin} onchange={savePrefs}>
       {#each SKINS as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
     </select>
     <button class="btn" onclick={() => share?.open()} title="Imprimer ou partager le cours">Partager</button>
-    <button class="btn hide-s" onclick={() => openPresenter()} title="Fenêtre présentateur (second écran)">
+    <button class="btn hide-t" onclick={() => openPresenter()} title="Fenêtre présentateur (second écran)">
       Présentateur
     </button>
     <Studio bind:this={studio} title={library.current.title} chapter={stepTitle(Math.max(0, ws.step))} />
     <button class="camb" onclick={() => (cam = true)} title="Mode caméra (M)">
-      <i aria-hidden="true"></i>Mode caméra
+      <i aria-hidden="true"></i><span class="hide-s">Mode&nbsp;</span><span class="cap">caméra</span>
     </button>
   </header>
 
@@ -407,16 +413,16 @@
     >
       {ws.phase === 'paused' ? 'Reprendre' : 'Pause'}
     </button>
-    <button class="btn hide-s" disabled={ws.step < 0} onclick={() => writer?.replay()} title="Rejouer (R)">
+    <button class="btn hide-p" disabled={ws.step < 0} onclick={() => writer?.replay()} title="Rejouer (R)">
       Rejouer
     </button>
     <button
-      class="btn hide-s"
+      class="btn hide-p"
       disabled={!['writing', 'holding', 'waiting', 'paused'].includes(ws.phase)}
       onclick={() => writer?.finish()}
       title="Terminer l’étape (F)"
     >
-      Terminer l’étape
+      Terminer<span class="hide-s">&nbsp;l’étape</span>
     </button>
     <button
       class="btn hide-s"
@@ -829,10 +835,53 @@
       display: inline-block;
     }
   }
+  /* tablette en portrait (jusqu'à 900 px) : en-tête compact */
+  @media (max-width: 900px) {
+    .crumb,
+    .stat,
+    .hide-t,
+    .logo span,
+    .camb .hide-s,
+    .trans .hide-s {
+      display: none;
+    }
+    .btn {
+      white-space: nowrap;
+    }
+    .pick {
+      max-width: 200px;
+    }
+    .pick[aria-label^='Thème'] {
+      max-width: 112px;
+    }
+    .cap {
+      text-transform: capitalize;
+    }
+    /* écran tactile : l'indication de la touche Espace prend de la place pour rien */
+    .btn.main kbd {
+      display: none;
+    }
+  }
+  /* tablette en portrait : on garde les commandes (vitesse, Ouvrir…, Rejouer, Terminer), on raccourcit les libellés */
   @media (max-width: 720px) {
     .hide-s,
     .crumb,
     .stat {
+      display: none;
+    }
+    .top,
+    .trans {
+      gap: 8px;
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+    .pick {
+      max-width: 170px;
+    }
+  }
+  /* téléphone */
+  @media (max-width: 560px) {
+    .hide-p {
       display: none;
     }
   }
