@@ -16,7 +16,8 @@ Le plan complet est dans [docs/PLAN.md](docs/PLAN.md).
 | 3     | Annotations au stylet                                    | ✅      |
 | 4     | Application installable, bibliothèque, hors ligne        | ✅      |
 | 5     | Éditeur : coloration, autocomplétion, erreurs, aperçu    | ✅      |
-| 6–9   | Graphiques, vidéo, partage, finition                     | à venir |
+| 6     | Tableaux de variations et courbes animés                 | ✅      |
+| 7–9   | Vidéo, partage, finition                                 | à venir |
 
 ## Démarrer
 
@@ -43,7 +44,7 @@ npm run dev
 
 ```
 src/core/     format de cours : types, analyse, expressions (TypeScript pur, sans DOM)
-src/render/   construction du DOM d'un cours, rendu KaTeX avec cache
+src/render/   construction du DOM d'un cours, rendu KaTeX avec cache, tableaux et courbes (plot.ts : géométrie en pur TS)
 src/engine/   moteur d'écriture : rythme et pauses, horloge, découpage en unités, pilotage
 src/editor/   éditeur CodeMirror : coloration du format, autocomplétion, modèles (chargé à la demande)
 src/workers/  analyse des cours hors du fil principal

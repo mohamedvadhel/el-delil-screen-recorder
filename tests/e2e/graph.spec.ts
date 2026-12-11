@@ -1,0 +1,53 @@
+import { expect, test, type Page } from '@playwright/test';
+
+async function openStep(page: Page, index: number): Promise<void> {
+  const toggle = page.getByRole('button', { name: 'Plan', exact: true });
+  if (await toggle.isVisible()) await toggle.click();
+  await page.locator('.ps').nth(index).click();
+}
+
+test.beforeEach(async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') problems.push(m.text());
+  });
+  (page as Page & { problems: string[] }).problems = problems;
+  await page.goto('/');
+});
+
+test.afterEach(async ({ page }) => {
+  expect((page as Page & { problems: string[] }).problems).toEqual([]);
+});
+
+test('tableau de variations : lignes, signes et flèches', async ({ page }) => {
+  await openStep(page, 2); // 1.1 Monotonie de f
+  await page.keyboard.press('f');
+  const tv = page.locator('.card.live .tv');
+  await expect(tv).toBeVisible();
+  await expect(tv.getByRole('row')).toHaveCount(3);
+  await expect(tv.locator('.tva line')).not.toHaveCount(0);
+  // flèches dans leur case : la flèche a une largeur et une hauteur réelles
+  const box = await tv.locator('.tva svg').first().boundingBox();
+  expect(box?.width).toBeGreaterThan(20);
+  expect(box?.height).toBeGreaterThan(40);
+});
+
+test('courbe : le tracé s’arrête à la pause, l’escalier vient ensuite', async ({ page }) => {
+  await page.keyboard.press('k');
+  const dialog = page.getByRole('dialog', { name: 'Rythme d’écriture et pauses' });
+  await dialog.getByRole('button', { name: 'Sans pause' }).click();
+  await dialog.getByRole('button', { name: 'Très rapide' }).click();
+  await page.keyboard.press('Escape');
+  await openStep(page, 14); // Illustration graphique
+  const cv = page.locator('.card.live .cv');
+  await expect(page.locator('.stat')).toContainText('arrêt marqué', { timeout: 20_000 });
+  // à la pause : les courbes sont tracées, l'escalier pas encore
+  await expect(cv.locator('.cv-f .draw:not(.h)')).toHaveCount(1);
+  expect(await cv.locator('.cv-esc .gu.h').count()).toBeGreaterThan(0);
+  await page.keyboard.press('f');
+  await expect(page.locator('.stat')).toContainText('terminée');
+  await expect(cv.locator('.cv-esc .draw')).toHaveCount(6);
+  await expect(cv.locator('.h')).toHaveCount(0);
+  await expect(cv.locator('.cv-l').first()).toBeVisible();
+});
