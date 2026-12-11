@@ -51,6 +51,7 @@
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.3",
     "@lezer/highlight": "1.2.5",
+    "@lucide/svelte": "1.90.0",
     "dexie": "4.4.7",
     "katex": "0.19.1",
     "mediabunny": "1.66.7",

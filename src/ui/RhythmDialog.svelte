@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { SlidersHorizontal, X } from './icons';
   import {
     LIMITS,
     PAUSE_GROUPS,
@@ -28,11 +29,12 @@
   };
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="ry-title">
+<dialog class="dlg l" bind:this={dialog} aria-labelledby="ry-title">
   <div class="box">
-    <header>
+    <header class="dh">
+      <span class="glyph" aria-hidden="true"><SlidersHorizontal /></span>
       <h2 id="ry-title">Rythme d’écriture et pauses</h2>
-      <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}>✕</button>
+      <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}><X size={18} /></button>
     </header>
 
     <section>
@@ -172,66 +174,15 @@
 </dialog>
 
 <style>
-  dialog {
-    border: 0;
-    padding: 0;
-    border-radius: 18px;
-    background: var(--raise);
-    color: var(--ink);
-    width: min(860px, calc(100% - 24px));
-    max-height: calc(100% - 24px);
-    box-shadow:
-      0 30px 80px rgb(0 0 0 / 45%),
-      0 0 0 1px var(--line);
-  }
-  dialog::backdrop {
-    background: rgb(5 10 8 / 55%);
-  }
-  .box {
-    padding: 0 18px 16px;
-  }
-  header {
-    position: sticky;
-    top: 0;
-    display: flex;
-    align-items: center;
-    padding: 16px 0 12px;
-    background: var(--raise);
-    border-bottom: 1px solid var(--line);
-    z-index: 1;
-  }
-  h2 {
-    margin: 0;
-    font-size: 20px;
-    flex: 1;
-  }
-  .x {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    border: 0;
-    background: var(--soft);
-    cursor: pointer;
-  }
   section {
-    background: var(--soft);
+    background: var(--fill);
     border-radius: 14px;
-    padding: 14px 16px;
-    margin-top: 14px;
-  }
-  h3 {
-    margin: 0 0 10px;
-    font-size: 16px;
+    padding: 16px 18px;
   }
   h4 {
     margin: 16px 0 6px;
     font-size: 13px;
     color: var(--mute);
-  }
-  .sub {
-    color: var(--mute);
-    font-size: 13px;
-    margin: 8px 0;
   }
   .chips {
     display: flex;
@@ -239,16 +190,16 @@
     flex-wrap: wrap;
     margin-bottom: 8px;
   }
-  .chip,
-  .btn {
-    padding: 8px 13px;
+  .chip {
+    padding: 0 14px;
     border-radius: 99px;
-    background: var(--soft);
-    border: 1px solid var(--line);
+    background: var(--raise);
+    border: 0;
+    box-shadow: var(--shadow-1);
     font-weight: 600;
     font-size: 14px;
     cursor: pointer;
-    min-height: 40px;
+    min-height: 38px;
   }
   .chip[aria-pressed='true'] {
     background: var(--acc);
@@ -291,10 +242,9 @@
   }
   .seg {
     display: flex;
-    background: var(--bg);
-    border-radius: 9px;
+    background: var(--fill);
+    border-radius: 10px;
     padding: 2px;
-    border: 1px solid var(--line);
   }
   .seg button {
     padding: 7px 10px;
@@ -308,8 +258,9 @@
     min-height: 36px;
   }
   .seg button[aria-checked='true'] {
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--raise);
+    color: var(--ink);
+    box-shadow: var(--shadow-1);
   }
   .seg button.stop[aria-checked='true'] {
     background: var(--acc);
@@ -346,7 +297,6 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-top: 14px;
     flex-wrap: wrap;
   }
   footer .sub {

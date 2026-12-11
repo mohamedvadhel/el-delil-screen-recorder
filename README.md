@@ -74,7 +74,7 @@ Le bouton **✎ Éditer** ouvre le texte du cours à côté du tableau (au-dessu
 
 ## Filmer
 
-- **Enregistrer** (ordinateur) : capture de l'onglet, encodage H.264 matériel (WebCodecs) et MP4 écrit au fil de l'eau dans le stockage privé du navigateur, micro en option, 720p ou 1080p. Repli automatique sur MediaRecorder. Chaque étape devient un chapitre ; **Mes vidéos** permet de télécharger la vidéo et de copier les chapitres au format YouTube.
+- **Enregistrer** (ordinateur) : capture de l'onglet, encodage H.264 matériel (WebCodecs) et MP4 écrit au fil de l'eau dans le stockage privé du navigateur, micro en option, 720p ou 1080p. Repli automatique sur MediaRecorder. Chaque étape devient un chapitre ; **Mes vidéos** (icône pellicule de l'en-tête) permet de télécharger la vidéo et de copier les chapitres au format YouTube. Les vidéos restent dans l'espace privé du navigateur sur cet appareil : effacer les données du site les supprime, d'où l'intérêt de les télécharger.
 - **Webcam** : une bulle ronde, déplaçable d'un coin à l'autre, filmée avec le tableau.
 - **Présentateur** : une seconde fenêtre (à mettre sur l'autre écran) avec l'étape en cours, les notes `> prof:`, l'étape suivante, le chrono et les boutons de pilotage.
 - Sur iPad, la capture d'onglet n'existe pas : utiliser l'enregistrement d'écran d'iPadOS avec le mode caméra (`M`).
@@ -89,7 +89,7 @@ Le bouton **Partager** propose :
 
 ## Bibliothèque et hors ligne
 
-- **Ouvrir…** ajoute un ou plusieurs fichiers `.tableau.md` ou `.tableau.zip` à la bibliothèque ; le dernier cours ouvert est rouvert au lancement.
+- **Ouvrir…** (icône dossier de l'en-tête) ajoute un ou plusieurs fichiers `.tableau.md` ou `.tableau.zip` à la bibliothèque ; le dernier cours ouvert est rouvert au lancement.
 - **Bibliothèque** : liste des cours, suppression, **Sauvegarder toute la bibliothèque** (un `.json` avec cours, annotations, brouillons et réglages) et **Restaurer une sauvegarde** (accepte aussi la sauvegarde du prototype `studio.html`).
 - Installation : bouton Partager de Safari puis « Sur l'écran d'accueil » sur iPad, icône d'installation de la barre d'adresse dans Chrome ou Edge. Après une première ouverture, l'application fonctionne en mode avion.
 

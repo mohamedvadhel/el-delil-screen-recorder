@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Archive, ChevronRight, FileCode, Printer, Share as ShareIcon, X } from './icons';
   import type { Lesson } from '../core';
   import type { InkJSON } from '../ink/model';
   import { fileBase } from '../storage/bundle';
@@ -53,97 +54,97 @@
   }
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="share-title">
+<dialog class="dlg s" bind:this={dialog} aria-labelledby="share-title">
   <div class="box">
-    <header>
+    <header class="dh">
+      <span class="glyph" aria-hidden="true"><ShareIcon /></span>
       <h2 id="share-title">Partager le cours</h2>
-      <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}>✕</button>
+      <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}><X size={18} /></button>
     </header>
     {#if notice}<p class="msg" role="status">{notice}</p>{/if}
     <button class="item" onclick={print}>
-      <b>Imprimer la fiche</b>
-      <span>
-        Toute la correction sur fond blanc, sans les boutons ; « Enregistrer au format PDF » dans la fenêtre
-        d’impression.
+      <span class="ic" aria-hidden="true"><Printer size={20} /></span>
+      <span class="tx">
+        <b>Imprimer la fiche</b>
+        <span>
+          Toute la correction sur fond blanc, sans les boutons ; « Enregistrer au format PDF » dans la fenêtre
+          d’impression.
+        </span>
       </span>
+      <ChevronRight size={18} class="go" />
     </button>
     <button class="item" onclick={() => void student()} disabled={busy}>
-      <b>Correction élève (.html)</b>
-      <span>Un fichier autonome : l’élève ouvre les étapes une par une. Sans tes notes ni tes annotations.</span>
+      <span class="ic" aria-hidden="true"><FileCode size={20} /></span>
+      <span class="tx">
+        <b>Correction élève (.html)</b>
+        <span>Un fichier autonome : l’élève ouvre les étapes une par une. Sans tes notes ni tes annotations.</span>
+      </span>
+      <ChevronRight size={18} class="go" />
     </button>
     <button class="item" onclick={bundle}>
-      <b>Cours et annotations (.tableau.zip)</b>
-      <span>Le texte, les annotations et les brouillons, pour continuer sur un autre appareil ou les transmettre.</span>
+      <span class="ic" aria-hidden="true"><Archive size={20} /></span>
+      <span class="tx">
+        <b>Cours et annotations (.tableau.zip)</b>
+        <span>
+          Le texte, les annotations et les brouillons, pour continuer sur un autre appareil ou les transmettre.
+        </span>
+      </span>
+      <ChevronRight size={18} class="go" />
     </button>
   </div>
 </dialog>
 
 <style>
-  dialog {
-    border: 0;
-    padding: 0;
-    border-radius: 18px;
-    background: var(--raise);
-    color: var(--ink);
-    width: min(560px, calc(100% - 24px));
-    max-height: calc(100% - 24px);
-    box-shadow:
-      0 30px 80px rgb(0 0 0 / 45%),
-      0 0 0 1px var(--line);
-  }
-  dialog::backdrop {
-    background: rgb(5 10 8 / 55%);
-  }
-  .box {
-    padding: 0 18px 18px;
-    display: grid;
-    gap: 10px;
-  }
-  header {
+  .item {
     display: flex;
     align-items: center;
-    padding: 16px 0 10px;
-    border-bottom: 1px solid var(--line);
-  }
-  h2 {
-    margin: 0;
-    font-size: 20px;
-    flex: 1;
-  }
-  .x {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    border: 0;
-    background: var(--soft);
-    cursor: pointer;
-  }
-  .item {
-    display: grid;
-    gap: 3px;
+    gap: 14px;
     text-align: left;
-    padding: 12px 14px;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-    background: var(--soft);
+    padding: 14px 14px 14px 14px;
+    border-radius: 14px;
+    border: 0;
+    background: var(--fill);
     cursor: pointer;
+    transition:
+      background 0.15s,
+      transform 0.15s var(--ease);
   }
   .item:hover {
-    border-color: var(--acc);
+    background: var(--fill-2);
+  }
+  .item:active {
+    transform: scale(0.99);
   }
   .item:disabled {
     opacity: 0.5;
     cursor: wait;
   }
-  .item span {
-    color: var(--mute);
-    font-size: 14px;
+  .ic {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: var(--raise);
+    color: var(--acc);
+    box-shadow: var(--shadow-1);
   }
-  .msg {
-    margin: 0;
-    padding: 9px 12px;
-    border-radius: 10px;
-    background: var(--okbg);
-    font-size: 14px;
+  .tx {
+    flex: 1;
+    display: grid;
+    gap: 2px;
+  }
+  .tx b {
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .tx span {
+    color: var(--mute);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .item :global(.go) {
+    color: var(--mute);
   }
 </style>

@@ -3,6 +3,7 @@
   import { formatTime } from '../record/chapters';
   import { Recorder, canRecord, type Quality } from '../record/recorder';
   import { listVideos, removeVideo, videoBlob, type VideoInfo } from '../record/videos';
+  import { Copy, Download, Film, HardDrive, Mic, Pause, Play, Square, Trash, Video, Webcam, X } from './icons';
 
   interface Props {
     /** Titre du cours (nom du fichier vidéo). */
@@ -85,7 +86,8 @@
     await openVideos();
   }
 
-  async function openVideos(): Promise<void> {
+  /** Ouvre « Mes vidéos » (aussi depuis l’en-tête). */
+  export async function openVideos(): Promise<void> {
     confirmName = '';
     videos = await listVideos();
     if (!dialog?.open) dialog?.showModal();
@@ -156,50 +158,78 @@
 {#if phase === 'idle' || phase === 'starting'}
   <button
     class="btn rec hide-p"
+    aria-label="Enregistrer"
     onclick={() => menu?.showModal()}
     disabled={phase === 'starting'}
-    title="Enregistrer une vidéo"
+    data-tip="Enregistrer une vidéo"
   >
-    <i aria-hidden="true"></i>Enregistrer
+    <i aria-hidden="true"></i><span class="lbl">Enregistrer</span>
   </button>
 {:else}
   <div class="chip" role="group" aria-label="Enregistrement">
-    <span class="t" class:paused={phase === 'paused'} role="timer">● {formatTime(elapsed)}</span>
-    <button onclick={togglePause} disabled={phase === 'saving'}>{phase === 'paused' ? 'Reprendre' : 'Pause'}</button>
-    <button onclick={() => void stop()} disabled={phase === 'saving'}>
-      {phase === 'saving' ? 'Enregistrement…' : 'Arrêter'}
+    <span class="t" class:paused={phase === 'paused'} role="timer">
+      <i aria-hidden="true"></i>{formatTime(elapsed)}
+    </span>
+    <button
+      onclick={togglePause}
+      disabled={phase === 'saving'}
+      aria-label={phase === 'paused' ? 'Reprendre' : 'Pause'}
+      data-tip={phase === 'paused' ? 'Reprendre' : 'Pause'}
+    >
+      {#if phase === 'paused'}<Play size={16} />{:else}<Pause size={16} />{/if}
+    </button>
+    <button
+      class="stop"
+      onclick={() => void stop()}
+      disabled={phase === 'saving'}
+      aria-label={phase === 'saving' ? 'Enregistrement…' : 'Arrêter'}
+      data-tip="Arrêter et enregistrer"
+    >
+      <Square size={14} />
     </button>
   </div>
 {/if}
 
-<dialog bind:this={menu} aria-labelledby="rec-title">
+<dialog class="dlg s" bind:this={menu} aria-labelledby="rec-title">
   <div class="box">
-    <header>
+    <header class="dh">
+      <span class="glyph rec-g" aria-hidden="true"><Video /></span>
       <h2 id="rec-title">Enregistrer une vidéo</h2>
-      <button class="x" aria-label="Fermer" onclick={() => menu?.close()}>✕</button>
+      <button class="x" aria-label="Fermer" onclick={() => menu?.close()}><X size={18} /></button>
     </header>
     {#if supported}
       <p class="sub">
         Choisis <b>cet onglet</b> dans la fenêtre du navigateur. La vidéo (MP4 H.264) est écrite au fil de l’eau sur cet appareil
         ; chaque étape devient un chapitre.
       </p>
-      <label class="opt"><input type="checkbox" bind:checked={mic} /> Micro</label>
-      <div class="seg" role="radiogroup" aria-label="Qualité">
-        {#each ['720p', '1080p'] as Quality[] as q (q)}
-          <button role="radio" aria-checked={quality === q} onclick={() => (quality = q)}>{q}</button>
-        {/each}
+      <div class="card-g rows">
+        <label class="row-opt">
+          <span class="ic" aria-hidden="true"><Mic size={18} /></span>
+          <span class="txt">Micro<small>Ta voix pendant l’explication</small></span>
+          <input class="switch" type="checkbox" role="switch" bind:checked={mic} />
+        </label>
+        <div class="row-opt">
+          <span class="ic" aria-hidden="true"><Film size={18} /></span>
+          <span class="txt" id="q-lbl">Qualité<small>1080p pour YouTube, 720p plus léger</small></span>
+          <div class="segc" role="radiogroup" aria-label="Qualité">
+            {#each ['720p', '1080p'] as Quality[] as q (q)}
+              <button role="radio" aria-checked={quality === q} onclick={() => (quality = q)}>{q}</button>
+            {/each}
+          </div>
+        </div>
       </div>
-      <button class="btn main" onclick={() => void start()}>● Démarrer l’enregistrement</button>
+      <button class="btn rec-btn go" onclick={() => void start()}>
+        <i aria-hidden="true"></i>Démarrer l’enregistrement
+      </button>
     {:else}
       <p class="sub">
         Ce navigateur ne sait pas capturer un onglet. Sur iPad, utilise l’enregistrement d’écran d’iPadOS (Centre de
         contrôle) : le mode caméra (M) cache l’interface.
       </p>
     {/if}
-    <hr />
     <div class="row">
       <button class="btn" onclick={() => void toggleCam()} aria-pressed={cam}>
-        {cam ? 'Masquer la webcam' : 'Afficher la webcam'}
+        <Webcam size={17} />{cam ? 'Masquer la webcam' : 'Afficher la webcam'}
       </button>
       <button
         class="btn"
@@ -208,35 +238,51 @@
           void openVideos();
         }}
       >
-        Mes vidéos…
+        <Film size={17} />Mes vidéos…
       </button>
     </div>
   </div>
 </dialog>
 
-<dialog bind:this={dialog} aria-labelledby="vid-title">
+<dialog class="dlg" bind:this={dialog} aria-labelledby="vid-title">
   <div class="box">
-    <header>
+    <header class="dh">
+      <span class="glyph" aria-hidden="true"><Film /></span>
       <h2 id="vid-title">Mes vidéos</h2>
-      <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}>✕</button>
+      <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}><X size={18} /></button>
     </header>
     {#if notice}<p class="msg" role="status">{notice}</p>{/if}
+    <p class="where">
+      <HardDrive size={16} />
+      <span>
+        Les vidéos restent <b>sur cet appareil</b>, dans l’espace privé du navigateur.
+        <b>Télécharger</b> en fait une copie dans le dossier Téléchargements : fais-le avant d’effacer les données du site.
+      </span>
+    </p>
     {#if !videos.length}
-      <p class="sub">Aucune vidéo pour l’instant.</p>
+      <div class="empty">
+        <span aria-hidden="true"><Video size={26} /></span>
+        <p class="sub">Aucune vidéo pour l’instant. Lance un enregistrement depuis le bouton <b>Enregistrer</b>.</p>
+      </div>
     {/if}
     <ul class="list">
       {#each videos as v (v.name)}
         <li>
-          <div class="meta">
-            <b>{v.name}</b>
-            <small>{size(v.size)}{v.ms ? ` · ${formatTime(v.ms)}` : ''}</small>
-            {#if v.chapters}<pre aria-label="Chapitres">{v.chapters}</pre>{/if}
+          <div class="head">
+            <span class="thumb" aria-hidden="true"><Play size={18} /></span>
+            <div class="meta">
+              <b>{v.name}</b>
+              <small>{size(v.size)}{v.ms ? ` · ${formatTime(v.ms)}` : ''}</small>
+            </div>
           </div>
+          {#if v.chapters}<pre aria-label="Chapitres">{v.chapters}</pre>{/if}
           <div class="acts">
-            <button class="btn" onclick={() => void download(v)}>Télécharger</button>
-            {#if v.chapters}<button class="btn" onclick={() => void copyChapters(v)}>Copier les chapitres</button>{/if}
-            <button class="btn" class:danger={confirmName === v.name} onclick={() => void remove(v)}>
-              {confirmName === v.name ? 'Confirmer ?' : 'Supprimer'}
+            <button class="btn main" onclick={() => void download(v)}><Download size={17} />Télécharger</button>
+            {#if v.chapters}<button class="btn" onclick={() => void copyChapters(v)}>
+                <Copy size={17} />Copier les chapitres
+              </button>{/if}
+            <button class="btn ghost del" class:danger={confirmName === v.name} onclick={() => void remove(v)}>
+              <Trash size={17} />{confirmName === v.name ? 'Confirmer ?' : 'Supprimer'}
             </button>
           </div>
         </li>
@@ -246,7 +292,7 @@
 </dialog>
 
 {#if error}<p class="toast" role="alert">
-    {error} <button aria-label="Fermer" onclick={() => (error = '')}>✕</button>
+    {error} <button aria-label="Fermer" onclick={() => (error = '')}><X size={16} /></button>
   </p>{/if}
 
 {#if cam && camStream}
@@ -256,141 +302,188 @@
 {/if}
 
 <style>
-  .btn {
-    background: var(--soft);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 7px 11px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    min-height: 40px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+  .rec {
+    background: color-mix(in srgb, var(--rec) 12%, transparent);
+    color: var(--ink);
+    padding: 0 14px 0 12px;
+  }
+  .rec:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--rec) 20%, transparent);
+  }
+  .rec i,
+  .go i,
+  .t i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
   }
   .rec i {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--warn);
-  }
-  .main {
-    background: var(--warn);
-    color: #fff;
-    border: 0;
-  }
-  .danger {
-    background: var(--warn);
-    color: #fff;
+    background: var(--rec);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--rec) 22%, transparent);
   }
   .chip {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 3px 4px 3px 10px;
+    gap: 4px;
+    padding: 3px 3px 3px 12px;
     border-radius: 99px;
-    background: color-mix(in srgb, var(--warn) 18%, transparent);
+    background: color-mix(in srgb, var(--rec) 14%, transparent);
   }
   .chip .t {
-    color: var(--warn);
-    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 4px;
+    color: var(--ink);
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
+  }
+  .chip .t i {
+    background: var(--rec);
+    animation: blink 1.2s ease-in-out infinite;
   }
   .chip .t.paused {
     opacity: 0.55;
   }
-  .chip button {
-    border: 0;
-    border-radius: 99px;
-    padding: 6px 10px;
-    background: var(--soft);
-    font-weight: 600;
-    cursor: pointer;
-    min-height: 32px;
+  .chip .t.paused i {
+    animation: none;
   }
-  dialog {
+  @keyframes blink {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  .chip button {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
     border: 0;
-    padding: 0;
-    border-radius: 18px;
+    border-radius: 50%;
     background: var(--raise);
     color: var(--ink);
-    width: min(640px, calc(100% - 24px));
-    max-height: calc(100% - 24px);
-    box-shadow:
-      0 30px 80px rgb(0 0 0 / 45%),
-      0 0 0 1px var(--line);
+    cursor: pointer;
   }
-  dialog::backdrop {
-    background: rgb(5 10 8 / 55%);
+  .chip .stop {
+    background: #c62828;
+    color: #fff;
   }
-  .box {
-    padding: 0 18px 18px;
+  .glyph.rec-g {
+    background: color-mix(in srgb, var(--rec) 14%, transparent);
+    color: var(--rec);
+  }
+  .rows {
     display: grid;
+    padding: 4px 16px;
+  }
+  .row-opt {
+    display: flex;
+    align-items: center;
     gap: 12px;
+    padding: 10px 0;
   }
-  header {
-    display: flex;
-    align-items: center;
-    padding: 16px 0 10px;
-    border-bottom: 1px solid var(--line);
+  .row-opt + .row-opt {
+    border-top: 1px solid var(--hair);
   }
-  h2 {
-    margin: 0;
-    font-size: 20px;
+  .ic {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: var(--raise);
+    color: var(--ink2);
+    box-shadow: var(--shadow-1);
+    flex: none;
+  }
+  .txt {
     flex: 1;
+    display: grid;
+    font-weight: 600;
   }
-  .x {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    border: 0;
-    background: var(--soft);
-    cursor: pointer;
-  }
-  .sub {
+  .txt small {
+    font-weight: 400;
+    font-size: 13px;
     color: var(--mute);
-    font-size: 14px;
+  }
+  /* interrupteur façon iOS */
+  .switch {
+    appearance: none;
+    width: 46px;
+    height: 28px;
     margin: 0;
-  }
-  .opt {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    font-weight: 600;
-  }
-  .seg {
-    display: flex;
-    gap: 6px;
-  }
-  .seg button {
-    padding: 7px 14px;
     border-radius: 99px;
-    border: 1px solid var(--line);
-    background: var(--soft);
+    background: var(--fill-2);
+    position: relative;
     cursor: pointer;
-    font-weight: 600;
+    transition: background 0.2s var(--ease);
+    flex: none;
   }
-  .seg button[aria-checked='true'] {
-    background: var(--ink);
-    color: var(--bg);
+  .switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 25%);
+    transition: transform 0.2s var(--ease);
   }
-  hr {
-    border: 0;
-    border-top: 1px solid var(--line);
-    width: 100%;
+  .switch:checked {
+    background: var(--ok);
+  }
+  .switch:checked::after {
+    transform: translateX(18px);
+  }
+  .go {
+    min-height: 50px;
+    border-radius: 14px;
+    font-size: 16px;
+    gap: 10px;
   }
   .row {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
   }
-  .msg {
+  .row .btn {
+    flex: 1;
+  }
+  .where {
     margin: 0;
-    padding: 9px 12px;
-    border-radius: 10px;
-    background: var(--okbg);
-    font-size: 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: var(--r);
+    background: var(--infobg);
+    color: var(--ink2);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .where :global(svg) {
+    margin-top: 2px;
+    color: var(--mathi);
+  }
+  .empty {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 24px 12px;
+    text-align: center;
+  }
+  .empty span {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    background: var(--fill);
+    color: var(--mute);
   }
   .list {
     list-style: none;
@@ -399,12 +492,34 @@
     display: grid;
     gap: 10px;
   }
+  .list:empty {
+    display: none;
+  }
   .list li {
-    background: var(--soft);
-    border-radius: 12px;
-    padding: 10px 12px;
+    border-radius: 14px;
+    padding: 14px;
     display: grid;
-    gap: 8px;
+    gap: 12px;
+    background: var(--fill);
+  }
+  .head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .thumb {
+    width: 64px;
+    height: 44px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    color: #fff;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--acc) 70%, #000),
+      color-mix(in srgb, var(--mathi) 55%, #000)
+    );
   }
   .meta {
     display: grid;
@@ -413,12 +528,18 @@
   }
   .meta b {
     overflow-wrap: anywhere;
+    font-size: 14px;
+    font-weight: 650;
   }
   .meta small {
     color: var(--mute);
+    font-variant-numeric: tabular-nums;
   }
   pre {
-    margin: 6px 0 0;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--raise);
     font-size: 12px;
     color: var(--ink2);
     white-space: pre-wrap;
@@ -430,25 +551,34 @@
     gap: 6px;
     flex-wrap: wrap;
   }
+  .acts .del {
+    margin-left: auto;
+  }
   .toast {
     position: fixed;
     left: 50%;
-    top: 70px;
+    top: 74px;
     transform: translateX(-50%);
     z-index: 20;
     margin: 0;
-    padding: 10px 14px;
-    border-radius: 12px;
+    padding: 10px 10px 10px 16px;
+    border-radius: 14px;
     background: var(--raise);
     color: var(--warn);
-    box-shadow: 0 0 0 1px var(--line);
+    box-shadow: var(--shadow-pop);
     display: flex;
     gap: 10px;
     align-items: center;
+    font-size: 14px;
   }
   .toast button {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
     border: 0;
-    background: none;
+    border-radius: 50%;
+    background: var(--fill);
     cursor: pointer;
     color: var(--mute);
   }
@@ -486,6 +616,19 @@
   .c3 {
     right: 80px;
     top: 74px;
+  }
+  @media (max-width: 1180px) {
+    .rec {
+      width: 40px;
+      padding: 0;
+    }
+    .rec .lbl {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
   @media (max-width: 560px) {
     .hide-p {
