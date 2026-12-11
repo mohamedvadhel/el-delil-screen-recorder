@@ -28,6 +28,24 @@ export const CSP = [
   "frame-src 'none'"
 ].join('; ');
 
+/**
+ * Ne garde que les polices woff2 de KaTeX (lues par tous les navigateurs visés) :
+ * 296 Ko servis au lieu de 1,2 Mo, et un cache hors ligne plus léger.
+ */
+function katexWoff2Only(): Plugin {
+  return {
+    name: 'katex-woff2-only',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!id.includes('katex') || !id.split('?')[0]?.endsWith('.css')) return null;
+      return code.replace(
+        /,url\(fonts\/[\w-]+\.woff\) format\("woff"\),url\(fonts\/[\w-]+\.ttf\) format\("truetype"\)/g,
+        ''
+      );
+    }
+  };
+}
+
 function cspMeta(): Plugin {
   return {
     name: 'studio-csp',
@@ -42,7 +60,7 @@ function cspMeta(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [svelte(), cspMeta()],
+  plugins: [katexWoff2Only(), svelte(), cspMeta()],
   build: {
     target: 'es2022',
     sourcemap: false,
@@ -57,7 +75,13 @@ export default defineConfig({
     environment: 'node',
     coverage: {
       provider: 'v8',
-      include: ['src/core/**'],
+      include: [
+        'src/core/**',
+        'src/engine/pauses.ts',
+        'src/engine/timeline.ts',
+        'src/engine/units.ts',
+        'src/render/**'
+      ],
       thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 }
     }
   }
