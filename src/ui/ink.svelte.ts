@@ -1,5 +1,5 @@
-import type { Lesson } from '../core';
 import { COLORS, inkFromJSON, inkToJSON, type InkColor, type InkData, type Tool, type WidthId } from '../ink/model';
+import { askPersist, db } from '../storage/db';
 
 /** État de la palette d'annotations (outil, couleur, épaisseur, projecteur, loupe, page blanche). */
 export const ink = $state({
@@ -18,7 +18,8 @@ export const ink = $state({
 });
 
 const PREFS_KEY = 'studio-tableau:ink-prefs:v1';
-const DATA_PREFIX = 'studio-tableau:ink:v1:';
+/** Ancien emplacement (étape 3) : repris une fois dans IndexedDB puis supprimé. */
+const LEGACY_PREFIX = 'studio-tableau:ink:v1:';
 
 /** Couleur et épaisseur reprises d'une séance à l'autre. */
 export function loadInkPrefs(): void {
@@ -39,28 +40,47 @@ export function saveInkPrefs(): void {
   }
 }
 
-/** Clé d'un cours : son `id` s'il en a un, sinon son titre. */
-export function lessonKey(l: Lesson): string {
-  return (l.meta.id || l.meta.titre || 'sans-titre').slice(0, 120);
-}
-
-export function loadInk(key: string): InkData {
+function legacy(id: string): unknown {
   try {
-    return inkFromJSON(JSON.parse(localStorage.getItem(DATA_PREFIX + key) ?? 'null'));
+    return JSON.parse(localStorage.getItem(LEGACY_PREFIX + id) ?? 'null');
   } catch {
-    return inkFromJSON(null);
+    return null;
   }
 }
 
-/** Enregistre dans ce navigateur ; renvoie un message d'erreur si le stockage est plein. */
-export function saveInk(key: string, d: InkData): string {
+/** Annotations d'un cours (IndexedDB ; reprise de l'ancien stockage si besoin). */
+export async function loadInk(id: string): Promise<InkData> {
   try {
-    const j = inkToJSON(d);
-    if (!Object.keys(j.anchors).length && !Object.keys(j.sheets ?? {}).length && j.pages === 1)
-      localStorage.removeItem(DATA_PREFIX + key);
-    else localStorage.setItem(DATA_PREFIX + key, JSON.stringify(j));
+    const row = await db().ink.get(id);
+    if (row) return inkFromJSON(row.data);
+    const old = legacy(id);
+    if (old) {
+      const d = inkFromJSON(old);
+      await saveInk(id, d);
+      localStorage.removeItem(LEGACY_PREFIX + id);
+      return d;
+    }
+  } catch {
+    /* base indisponible (navigation privée…) : on part de zéro */
+  }
+  return inkFromJSON(null);
+}
+
+const isEmpty = (d: InkData): boolean =>
+  ![...d.anchors.values()].some((l) => l.length) &&
+  ![...d.sheets.values()].some((s) => s.open || s.text) &&
+  d.pages === 1;
+
+/** Enregistre ; renvoie un message d'erreur si l'enregistrement échoue. */
+export async function saveInk(id: string, d: InkData): Promise<string> {
+  try {
+    if (isEmpty(d)) await db().ink.delete(id);
+    else {
+      await db().ink.put({ lessonId: id, data: inkToJSON(d), updatedAt: Date.now() });
+      askPersist();
+    }
     return '';
   } catch {
-    return 'Mémoire du navigateur pleine : les dernières annotations ne sont pas enregistrées.';
+    return 'Enregistrement impossible (mémoire pleine ou navigation privée) : les dernières annotations sont perdues à la fermeture.';
   }
 }

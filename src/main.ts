@@ -8,3 +8,12 @@ const target = document.getElementById('app');
 if (!target) throw new Error('Élément #app introuvable');
 
 export default mount(App, { target });
+
+// hors ligne : le service worker met l'application en cache (build de production seulement)
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      /* navigation privée ou contexte non sécurisé : l'application marche, sans mode hors ligne */
+    });
+  });
+}

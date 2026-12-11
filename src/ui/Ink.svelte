@@ -14,17 +14,19 @@
   } from '../ink/model';
   import { InkStore, type Change } from '../ink/store';
   import { renderSheet, renderSheetToggle } from '../render/dom';
-  import { ink, lessonKey, loadInk, loadInkPrefs, saveInk, saveInkPrefs } from './ink.svelte';
+  import { ink, loadInk, loadInkPrefs, saveInk, saveInkPrefs } from './ink.svelte';
 
   interface Props {
     stage: HTMLElement | undefined;
     col: HTMLElement | undefined;
     lesson: Lesson;
+    /** Identifiant du cours dans la bibliothèque : clé de ses annotations. */
+    lessonId: string;
     /** Étape en cours (-1 avant le début) : cible de la touche B. */
     step: number;
     skin: string;
   }
-  const { stage, col, lesson, step, skin }: Props = $props();
+  const { stage, col, lesson, lessonId, step, skin }: Props = $props();
 
   let dry: HTMLCanvasElement | undefined = $state();
   let wet: HTMLCanvasElement | undefined = $state();
@@ -35,6 +37,8 @@
   // eslint-disable-next-line svelte/prefer-svelte-reactivity
   let sheets = new Map<string, Sheet>();
   let current = '';
+  /** Les annotations du cours courant sont chargées : on peut les enregistrer. */
+  let loaded = false;
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
   const pointer = { x: -1, y: -1 };
   let spotAt = $state({ x: -1000, y: -1000 });
@@ -104,16 +108,23 @@
   /* ---------- données du cours ---------- */
 
   $effect(() => {
-    const k = lessonKey(lesson);
+    const k = lessonId;
     untrack(() => {
-      if (k !== current) open(k);
+      if (k !== current) void open(k);
     });
   });
 
-  function open(k: string): void {
+  async function open(k: string): Promise<void> {
     flush();
     current = k;
-    const d = loadInk(k);
+    loaded = false;
+    store = new InkStore();
+    sheets = new Map();
+    sync();
+    layer?.refresh();
+    const d = await loadInk(k);
+    if (current !== k) return; // un autre cours a été ouvert entre-temps
+    loaded = true;
     store = new InkStore(d.anchors);
     sheets = d.sheets;
     ink.pages = d.pages;
@@ -121,6 +132,12 @@
     if (ink.zoom) toggleZoom();
     sync();
     layer?.refresh();
+    // les cartes déjà affichées reçoivent leurs brouillons
+    for (const c of col?.querySelectorAll<HTMLElement>(':scope > .card') ?? []) {
+      c.querySelector('.sheet-btn')?.remove();
+      c.querySelector(':scope > .sheet')?.remove();
+      decorate(c, Number(c.dataset['i']));
+    }
   }
 
   function sync(): void {
@@ -138,8 +155,9 @@
   function flush(): void {
     clearTimeout(saveTimer);
     saveTimer = undefined;
-    if (!current) return;
-    ink.saveError = saveInk(current, { anchors: store.snapshot(), sheets, pages: ink.pages });
+    if (!current || !loaded) return;
+    const id = current;
+    void saveInk(id, { anchors: store.snapshot(), sheets, pages: ink.pages }).then((e) => (ink.saveError = e));
   }
 
   onMount(() => {
@@ -252,6 +270,14 @@
     const el = renderSheet(sheetAnchor(stepId), sh.height, sh.text);
     card.append(el);
     sheetRO.observe(el);
+  }
+
+  /** Relit les annotations du cours ouvert (après la restauration d'une sauvegarde). */
+  export function reload(): void {
+    const k = current;
+    current = '';
+    loaded = false;
+    void open(k);
   }
 
   /** Appelé par le moteur d'écriture pour chaque carte créée. */

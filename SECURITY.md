@@ -24,4 +24,8 @@ Merci de ne pas ouvrir de ticket public. Utilise l'onglet **Security → Report 
 - les expressions des courbes sont analysées par un analyseur maison : aucune évaluation de code (`eval` et `new Function` sont interdits par ESLint) ; longueur et imbrication bornées ;
 - taille des fichiers limitée (2 Mo) ; clés d'en-tête filtrées contre la pollution de prototype.
 
+**Sauvegardes et stockage.** Les cours et annotations sont rangés dans IndexedDB (Dexie), sur l'appareil. Un fichier de sauvegarde importé est lui aussi non fiable : il est validé champ par champ (`src/storage/backup.ts`), taille bornée à 60 Mo, nombre de tracés, de points et d'ancres limité ; ce qui est invalide est ignoré.
+
+**Hors ligne.** Le service worker (`src/pwa/sw.js`, sans dépendance) ne met en cache que les fichiers de l'application, listés au build ; il ignore toute requête vers une autre origine.
+
 **Chaîne d'approvisionnement.** Versions exactes dans `package.json` et `package-lock.json` ; `npm ci --ignore-scripts` en CI ; `npm audit --audit-level=high` bloquant ; Dependabot hebdomadaire ; actions GitHub épinglées par empreinte de commit, permissions minimales (`contents: read`).

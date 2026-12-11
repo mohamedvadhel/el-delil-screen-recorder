@@ -1,0 +1,167 @@
+/* eslint-disable svelte/prefer-svelte-reactivity -- ensembles et dates locaux à une fonction, jamais réactifs */
+import { MAX_SOURCE_LENGTH } from '../core';
+import { inkToJSON, type InkJSON } from '../ink/model';
+import { MAX_BACKUP_BYTES, lessonRow, makeBackup, readBackup, type LessonRow } from '../storage/backup';
+import { askPersist, db } from '../storage/db';
+import suites from '../../lessons/suites-rattrapage-2026-ex1.tableau.md?raw';
+import guide from '../../lessons/guide-demarrage.tableau.md?raw';
+import { applyPrefs, prefs } from './prefs.svelte';
+
+/** Cours fournis avec l'application (toujours disponibles, non supprimables). */
+export const BUILTIN: readonly LessonRow[] = [lessonRow(suites, 0), lessonRow(guide, 0)];
+const FIRST = BUILTIN[0] as LessonRow;
+const LAST_KEY = 'studio-tableau:dernier-cours';
+
+export const library = $state({
+  /** Cours ajoutés par l'utilisateur (IndexedDB), du plus récent au plus ancien. */
+  rows: [] as LessonRow[],
+  current: FIRST as LessonRow,
+  /** Message à afficher après une action (import, sauvegarde…). */
+  notice: '',
+  error: ''
+});
+
+export const isBuiltin = (id: string): boolean => BUILTIN.some((b) => b.id === id);
+
+/** Tous les cours : ceux de l'utilisateur d'abord ; un cours importé remplace l'exemple de même identifiant. */
+export function allLessons(): LessonRow[] {
+  const mine = new Set(library.rows.map((r) => r.id));
+  return [...library.rows, ...BUILTIN.filter((b) => !mine.has(b.id))];
+}
+
+function remember(id: string): void {
+  try {
+    localStorage.setItem(LAST_KEY, id);
+  } catch {
+    /* stockage indisponible */
+  }
+}
+
+export function openLesson(id: string): void {
+  const row = allLessons().find((r) => r.id === id);
+  if (!row) return;
+  library.current = row;
+  remember(id);
+}
+
+/** Charge la bibliothèque et rouvre le dernier cours. */
+export async function initLibrary(): Promise<void> {
+  try {
+    library.rows = (await db().lessons.orderBy('updatedAt').reverse().toArray()).filter(
+      (r) => typeof r.source === 'string'
+    );
+  } catch {
+    library.error =
+      'Bibliothèque indisponible dans ce navigateur (navigation privée ?) : les cours importés ne seront pas gardés.';
+  }
+  let last: string | null = null;
+  try {
+    last = localStorage.getItem(LAST_KEY);
+  } catch {
+    /* rien */
+  }
+  if (last && last !== library.current.id) openLesson(last);
+}
+
+async function store(row: LessonRow): Promise<void> {
+  library.rows = [row, ...library.rows.filter((r) => r.id !== row.id)];
+  try {
+    await db().lessons.put($state.snapshot(row));
+    askPersist();
+  } catch {
+    library.error = `« ${row.title} » est ouvert mais n’a pas pu être enregistré dans la bibliothèque.`;
+  }
+}
+
+/** Ajoute des fichiers .tableau.md à la bibliothèque et ouvre le dernier. */
+export async function importFiles(files: readonly File[]): Promise<void> {
+  library.error = '';
+  library.notice = '';
+  let last: LessonRow | null = null;
+  const refused: string[] = [];
+  for (const f of files) {
+    if (f.size > MAX_SOURCE_LENGTH) {
+      refused.push(`« ${f.name} » est trop volumineux (2 Mo au maximum)`);
+      continue;
+    }
+    let text: string;
+    try {
+      text = await f.text();
+    } catch {
+      refused.push(`« ${f.name} » est illisible`);
+      continue;
+    }
+    last = lessonRow(text, Date.now(), f.name.replace(/(\.tableau)?\.(md|txt)$/i, ''));
+    await store(last);
+  }
+  if (last) openLesson(last.id);
+  if (refused.length) library.error = refused.join(' ; ') + '.';
+  else if (files.length > 1) library.notice = `${files.length} cours ajoutés à la bibliothèque.`;
+}
+
+export async function removeLesson(id: string): Promise<void> {
+  if (!library.rows.some((r) => r.id === id)) return;
+  library.rows = library.rows.filter((r) => r.id !== id);
+  try {
+    await db().transaction('rw', db().lessons, db().ink, async () => {
+      await db().lessons.delete(id);
+      await db().ink.delete(id);
+    });
+  } catch {
+    library.error = 'Suppression impossible dans ce navigateur.';
+  }
+  if (library.current.id === id) openLesson(allLessons().find((r) => r.id === id)?.id ?? FIRST.id);
+}
+
+/** Télécharge une sauvegarde complète (.json) : cours, annotations, brouillons, réglages. */
+export async function exportBackup(): Promise<void> {
+  library.error = '';
+  const ink = new Map<string, InkJSON>();
+  try {
+    for (const r of await db().ink.toArray()) ink.set(r.lessonId, r.data);
+  } catch {
+    /* pas d'annotations lisibles */
+  }
+  const backup = makeBackup($state.snapshot(library.rows), ink, $state.snapshot(prefs));
+  const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `studio-tableau-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  library.notice = `Sauvegarde téléchargée : ${library.rows.length} cours, annotations de ${ink.size} cours.`;
+}
+
+/** Restaure une sauvegarde de l'application ou du prototype (les cours de même identifiant sont remplacés). */
+export async function importBackup(file: File): Promise<boolean> {
+  library.error = '';
+  library.notice = '';
+  if (file.size > MAX_BACKUP_BYTES) {
+    library.error = `« ${file.name} » est trop volumineux (60 Mo au maximum).`;
+    return false;
+  }
+  let data;
+  try {
+    data = readBackup(JSON.parse(await file.text()));
+  } catch (e) {
+    library.error =
+      e instanceof SyntaxError ? `« ${file.name} » n’est pas un fichier JSON valide.` : (e as Error).message;
+    return false;
+  }
+  for (const r of data.lessons)
+    if (!isBuiltin(r.id) || r.source !== BUILTIN.find((b) => b.id === r.id)?.source) await store(r);
+  try {
+    await db().ink.bulkPut(
+      [...data.ink].map(([lessonId, d]) => ({ lessonId, data: inkToJSON(d), updatedAt: Date.now() }))
+    );
+  } catch {
+    library.error = 'Les annotations n’ont pas pu être enregistrées.';
+  }
+  if (data.prefs) applyPrefs(data.prefs);
+  const what = data.format === 'prototype' ? 'Bibliothèque du prototype importée' : 'Sauvegarde restaurée';
+  library.notice = `${what} : ${data.lessons.length} cours, annotations de ${data.ink.size} cours.`;
+  const cur = library.current.id;
+  openLesson(allLessons().some((r) => r.id === cur) ? cur : (data.lessons[0]?.id ?? FIRST.id));
+  return true;
+}

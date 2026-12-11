@@ -14,7 +14,7 @@ Le plan complet est dans [docs/PLAN.md](docs/PLAN.md).
 | 1     | Format de cours : analyse typée, erreurs ligne par ligne | ✅      |
 | 2     | Rendu KaTeX et moteur d'écriture, rythme et pauses       | ✅      |
 | 3     | Annotations au stylet                                    | ✅      |
-| 4     | Application installable, bibliothèque, hors ligne        | à venir |
+| 4     | Application installable, bibliothèque, hors ligne        | ✅      |
 | 5–9   | Éditeur, graphiques, vidéo, partage, finition            | à venir |
 
 ## Démarrer
@@ -44,6 +44,8 @@ npm run dev
 src/core/     format de cours : types, analyse, expressions (TypeScript pur, sans DOM)
 src/render/   construction du DOM d'un cours, rendu KaTeX avec cache
 src/engine/   moteur d'écriture : rythme et pauses, horloge, découpage en unités, pilotage
+src/storage/  bibliothèque IndexedDB (Dexie), sauvegarde et restauration (backup.ts : pur TS)
+src/pwa/      service worker (cache de l'application pour le hors ligne)
 src/ink/      annotations : modèle, géométrie, index de la gomme, historique (pur TS) ; calques canvas (layer.ts)
 src/ui/       interface Svelte 5
 lessons/      cours d'exemple (servent aussi de fichiers de test)
@@ -51,6 +53,12 @@ tests/unit/   tests Vitest (format, expressions, erreurs, annotations, performan
 tests/e2e/    tests Playwright
 docs/         plan, format des cours, prompt pour générer un cours avec une IA
 ```
+
+## Bibliothèque et hors ligne
+
+- **Ouvrir…** ajoute un ou plusieurs fichiers `.tableau.md` à la bibliothèque ; le dernier cours ouvert est rouvert au lancement.
+- **Bibliothèque** : liste des cours, suppression, **Sauvegarder toute la bibliothèque** (un `.json` avec cours, annotations, brouillons et réglages) et **Restaurer une sauvegarde** (accepte aussi la sauvegarde du prototype `studio.html`).
+- Installation : bouton Partager de Safari puis « Sur l'écran d'accueil » sur iPad, icône d'installation de la barre d'adresse dans Chrome ou Edge. Après une première ouverture, l'application fonctionne en mode avion.
 
 ## Annotations
 

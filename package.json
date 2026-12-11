@@ -43,6 +43,7 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
+    "dexie": "4.4.7",
     "katex": "0.19.1",
     "perfect-freehand": "1.2.3",
     "rbush": "4.0.1"

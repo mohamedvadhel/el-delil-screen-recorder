@@ -1,22 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { MAX_SOURCE_LENGTH, parseInline, parseLesson, plainText, type Lesson } from '../core';
+  import { parseInline, parseLesson, plainText, type Lesson } from '../core';
   import { LIMITS, SPEEDS, SPEED_NAMES, matchSpeed, type SpeedId } from '../engine/pauses';
   import { Writer, type WriterState } from '../engine/writer';
   import Ink from './Ink.svelte';
+  import Library from './Library.svelte';
+  import { allLessons, importFiles, initLibrary, library, openLesson } from './library.svelte';
   import RhythmDialog from './RhythmDialog.svelte';
   import { SKINS, prefs, savePrefs } from './prefs.svelte';
-  import suites from '../../lessons/suites-rattrapage-2026-ex1.tableau.md?raw';
-  import guide from '../../lessons/guide-demarrage.tableau.md?raw';
 
-  const samples = [
-    { id: 'suites', name: 'Rattrapage 2026 — Exercice 1', src: suites },
-    { id: 'guide', name: 'Bien démarrer', src: guide }
-  ];
-
-  let src = $state(suites);
-  let fileName = $state('');
-  let loadError = $state('');
+  const src = $derived(library.current.source);
   let showDiag = $state(false);
   let planOpen = $state(false);
   let cam = $state(false);
@@ -24,6 +17,7 @@
   let col: HTMLElement | undefined = $state();
   let rhythmDialog: RhythmDialog | undefined = $state();
   let inkLayer: Ink | undefined = $state();
+  let libraryDialog: Library | undefined = $state();
   let writer: Writer | null = null;
   let ws: WriterState = $state({ step: -1, total: 0, phase: 'idle', waitLabel: '', progress: 0 });
 
@@ -73,6 +67,7 @@
       onChange: (s) => (ws = s)
     });
     writer.load(lesson);
+    void initLibrary();
     return () => writer?.destroy();
   });
 
@@ -90,21 +85,6 @@
   $effect(() => {
     document.body.classList.toggle('cam', cam);
   });
-
-  async function openFile(file: File | undefined): Promise<void> {
-    loadError = '';
-    if (!file) return;
-    if (file.size > MAX_SOURCE_LENGTH) {
-      loadError = `« ${file.name} » est trop volumineux (2 Mo au maximum).`;
-      return;
-    }
-    try {
-      src = await file.text();
-      fileName = file.name;
-    } catch {
-      loadError = `Impossible de lire « ${file.name} ».`;
-    }
-  }
 
   function setCps(v: number): void {
     prefs.rhythm.cps = Math.round(Math.min(LIMITS.cps[1], Math.max(LIMITS.cps[0], v)));
@@ -176,7 +156,7 @@
     </button>
     <div class="logo"><b aria-hidden="true">∫</b><span class="hide-s">Studio Tableau</span></div>
     <div class="crumb">
-      {lesson.meta.chapitre ?? 'Cours'} · <strong>{lesson.meta.titre || fileName || 'Sans titre'}</strong>
+      {lesson.meta.chapitre ?? 'Cours'} · <strong>{library.current.title}</strong>
     </div>
     <div class="seg hide-s" role="group" aria-label="Vitesse d’écriture">
       {#each ['lent', 'normal', 'rapide'] as SpeedId[] as id (id)}
@@ -195,29 +175,20 @@
         {errors ? `${errors} erreur${errors > 1 ? 's' : ''}` : `${lesson.diagnostics.length} avertissement(s)`}
       </button>
     {/if}
-    <select
-      aria-label="Cours"
-      value={samples.find((s) => s.src === src)?.id ?? ''}
-      onchange={(e) => {
-        const s = samples.find((x) => x.id === e.currentTarget.value);
-        if (s) {
-          src = s.src;
-          fileName = '';
-        }
-      }}
-    >
-      {#if !samples.some((s) => s.src === src)}<option value="">{fileName || 'Fichier ouvert'}</option>{/if}
-      {#each samples as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
+    <select aria-label="Cours" value={library.current.id} onchange={(e) => openLesson(e.currentTarget.value)}>
+      {#each allLessons() as l (l.id)}<option value={l.id}>{l.title}</option>{/each}
     </select>
     <label class="btn hide-s">
       Ouvrir…
       <input
         type="file"
         accept=".md,.txt,text/markdown,text/plain"
+        multiple
         hidden
-        onchange={(e) => void openFile(e.currentTarget.files?.[0])}
+        onchange={(e) => void importFiles([...(e.currentTarget.files ?? [])])}
       />
     </label>
+    <button class="btn" onclick={() => void libraryDialog?.open()} title="Bibliothèque">Bibliothèque</button>
     <select aria-label="Thème (T)" bind:value={prefs.skin} onchange={savePrefs}>
       {#each SKINS as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
     </select>
@@ -226,7 +197,7 @@
     </button>
   </header>
 
-  {#if loadError}<p class="banner" role="alert">{loadError}</p>{/if}
+  {#if library.error}<p class="banner" role="alert">{library.error}</p>{/if}
   {#if showDiag}
     <ul class="diag" aria-label="Problèmes du fichier">
       {#each lesson.diagnostics as d, k (k)}<li class={d.severity}><b>Ligne {d.line}</b> {d.message}</li>{/each}
@@ -263,7 +234,7 @@
       <div class="stage" bind:this={stage}>
         <div class="col" bind:this={col}></div>
       </div>
-      <Ink bind:this={inkLayer} {stage} {col} {lesson} step={ws.step} skin={prefs.skin} />
+      <Ink bind:this={inkLayer} {stage} {col} {lesson} lessonId={library.current.id} step={ws.step} skin={prefs.skin} />
     </div>
   </div>
 
@@ -321,6 +292,7 @@
 </div>
 
 <RhythmDialog bind:this={rhythmDialog} />
+<Library bind:this={libraryDialog} onrestore={() => inkLayer?.reload()} />
 
 <style>
   .app {

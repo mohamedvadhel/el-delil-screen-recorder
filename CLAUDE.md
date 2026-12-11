@@ -2,7 +2,7 @@
 
 - Interface, messages d'erreur, commits et documentation en **français**.
 - Avant chaque commit : `npm run verify` (format, lint, types, tests, build, budget de taille) ; `npm run e2e` si l'interface change.
-- `src/core/`, `src/engine/pauses.ts`, `src/engine/timeline.ts` et `src/ink/` (sauf `layer.ts`) restent en TypeScript pur sans DOM ni Svelte : ils seront réutilisés par un worker, Tauri et Capacitor.
+- `src/core/`, `src/engine/pauses.ts`, `src/engine/timeline.ts` `src/ink/` (sauf `layer.ts`) et `src/storage/backup.ts` restent en TypeScript pur sans DOM ni Svelte : ils seront réutilisés par un worker, Tauri et Capacitor.
 - Le HTML n'est produit que dans `src/render/` (texte en nœuds texte, KaTeX seul en innerHTML).
 - Sécurité : pas de `eval`/`new Function`, pas de `{@html}` dans les composants, aucun script ou ressource distante (tout est auto-hébergé), CSP de `vite.config.ts` et `public/_headers` identiques (vérifié par `tests/unit/csp.test.ts`).
 - Performance : budgets dans `scripts/check-size.mjs` et `tests/unit/perf.test.ts` ; ne pas les relâcher sans le justifier dans la PR.
