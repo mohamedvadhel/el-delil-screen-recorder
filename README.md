@@ -13,7 +13,7 @@ Le plan complet est dans [docs/PLAN.md](docs/PLAN.md).
 | 0     | Fondations : outillage, tests, CI, sécurité              | ✅      |
 | 1     | Format de cours : analyse typée, erreurs ligne par ligne | ✅      |
 | 2     | Rendu KaTeX et moteur d'écriture, rythme et pauses       | ✅      |
-| 3     | Annotations au stylet                                    | à venir |
+| 3     | Annotations au stylet                                    | ✅      |
 | 4     | Application installable, bibliothèque, hors ligne        | à venir |
 | 5–9   | Éditeur, graphiques, vidéo, partage, finition            | à venir |
 
@@ -35,7 +35,7 @@ npm run dev
 | `npm run coverage`               | tests avec couverture (seuils dans `vite.config.ts`) |
 | `npm run e2e`                    | tests navigateur (Chromium et iPad WebKit)           |
 | `npm run lint` / `npm run check` | ESLint / vérification TypeScript et Svelte           |
-| `npm run size`                   | budget de taille du build (JS ≤ 120 Ko gzip)         |
+| `npm run size`                   | budgets de taille du build (JS hors KaTeX ≤ 120 Ko)  |
 | `npm run verify`                 | tout ce que la CI vérifie, en une commande           |
 
 ## Organisation
@@ -44,12 +44,32 @@ npm run dev
 src/core/     format de cours : types, analyse, expressions (TypeScript pur, sans DOM)
 src/render/   construction du DOM d'un cours, rendu KaTeX avec cache
 src/engine/   moteur d'écriture : rythme et pauses, horloge, découpage en unités, pilotage
+src/ink/      annotations : modèle, géométrie, index de la gomme, historique (pur TS) ; calques canvas (layer.ts)
 src/ui/       interface Svelte 5
 lessons/      cours d'exemple (servent aussi de fichiers de test)
-tests/unit/   tests Vitest (format, expressions, erreurs, performance)
+tests/unit/   tests Vitest (format, expressions, erreurs, annotations, performance)
 tests/e2e/    tests Playwright
 docs/         plan, format des cours, prompt pour générer un cours avec une IA
 ```
+
+## Annotations
+
+Une palette à droite du tableau regroupe les outils ; chacun a sa touche.
+
+| Touche                  | Outil                                                         |
+| ----------------------- | ------------------------------------------------------------- |
+| `D` / `H`               | stylo (sensible à la pression de l'Apple Pencil) / surligneur |
+| `A` / `O` / `Q`         | flèche / cercle / cadre                                       |
+| `E` / `L`               | gomme / laser                                                 |
+| `1` `2` `3` / `G`       | couleur / épaisseur                                           |
+| `V` ou `Échap`          | pointeur (le tableau redevient cliquable)                     |
+| `Ctrl+Z` / `Ctrl+Maj+Z` | annuler / rétablir                                            |
+| `C`                     | effacer toutes les annotations du cours (annulable)           |
+| `B`                     | brouillon sous l'étape en cours (stylet ou clavier)           |
+| `W`                     | pages blanches                                                |
+| `S` / `Z`               | projecteur / loupe sur le pointeur                            |
+
+Les tracés sont attachés à l'étape où ils ont été faits (coordonnées relatives à sa largeur) et enregistrés dans ce navigateur, par cours. Dès qu'un stylet est détecté, le doigt fait défiler le tableau au lieu de dessiner.
 
 ## Sécurité et performance
 

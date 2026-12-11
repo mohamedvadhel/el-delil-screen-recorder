@@ -1,6 +1,10 @@
 /* Jetons de thème. Un thème ne redéfinit que des variables. */
 :root,
 [data-skin='ardoise'] {
+  /* couleurs des annotations (touches 1, 2, 3) */
+  --pen1: #f4d35e;
+  --pen2: #8fd6e8;
+  --pen3: #ff8a7a;
   color-scheme: dark;
   --bg: #17231e;
   --glow: rgb(255 255 255 / 4.5%);
@@ -24,6 +28,10 @@
   --grid: rgb(143 214 232 / 8%);
 }
 [data-skin='vert'] {
+  /* couleurs des annotations (touches 1, 2, 3) */
+  --pen1: #ffe08a;
+  --pen2: #a9e1f0;
+  --pen3: #ff9a8a;
   color-scheme: dark;
   --bg: #1f3a2c;
   --glow: rgb(255 255 255 / 5%);
@@ -47,6 +55,10 @@
   --grid: rgb(169 225 240 / 9%);
 }
 [data-skin='nuit'] {
+  /* couleurs des annotations (touches 1, 2, 3) */
+  --pen1: #ffd166;
+  --pen2: #7cc4ff;
+  --pen3: #ff8fa3;
   color-scheme: dark;
   --bg: #0f1626;
   --glow: rgb(124 196 255 / 5%);
@@ -70,6 +82,10 @@
   --grid: rgb(124 196 255 / 8%);
 }
 [data-skin='blanc'] {
+  /* couleurs des annotations (touches 1, 2, 3) */
+  --pen1: #1d3fbf;
+  --pen2: #0f8a5f;
+  --pen3: #e11d48;
   color-scheme: light;
   --bg: #fbfcfd;
   --glow: rgb(29 63 191 / 2.5%);
@@ -93,6 +109,10 @@
   --grid: rgb(29 63 191 / 7%);
 }
 [data-skin='cahier'] {
+  /* couleurs des annotations (touches 1, 2, 3) */
+  --pen1: #1d4ed8;
+  --pen2: #0f8a5f;
+  --pen3: #c2185b;
   color-scheme: light;
   --bg: #f6f8fb;
   --glow: transparent;

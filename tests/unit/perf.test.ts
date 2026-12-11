@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { compile, parseLesson } from '../../src/core';
+import type { Point, Stroke } from '../../src/ink/model';
+import { InkStore } from '../../src/ink/store';
 
 /** Médiane du temps d'exécution (ms) : plus stable que la moyenne sur une machine de CI partagée. */
 function median(fn: () => void, runs = 15): number {
@@ -36,5 +38,31 @@ describe('budgets de performance', () => {
       })
     ).toBeLessThan(2);
     expect(Number.isFinite(s)).toBe(true);
+  });
+});
+
+describe('budget de la gomme', () => {
+  it('passage de la gomme sur une ancre de 2 000 tracés < 2 ms', () => {
+    // 2 000 traits de 40 points répartis sur une page (pseudo-aléatoire, reproductible)
+    let seed = 7;
+    const rnd = (): number => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const strokes: Stroke[] = Array.from({ length: 2000 }, () => {
+      const x = rnd();
+      const y = rnd() * 1.5;
+      return {
+        t: 'pen',
+        c: 'c1',
+        w: 0.006,
+        pts: Array.from({ length: 40 }, (_, i) => [x + i * 0.002, y + Math.sin(i / 4) * 0.01, 0.5] as Point)
+      };
+    });
+    const store = new InkStore(new Map([['e', strokes]]));
+    let k = 0;
+    // un mouvement de gomme = une recherche dans l'index puis le test précis des tracés proches
+    const t = median(() => {
+      const x = (k++ % 100) / 100;
+      store.erase('e', [x, 0.7], [x + 0.004, 0.702], 0.018);
+    }, 31);
+    expect(t).toBeLessThan(2);
   });
 });

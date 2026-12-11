@@ -25,6 +25,8 @@ export interface WriterOptions {
   rhythm: () => Rhythm;
   onChange: (s: WriterState) => void;
   follow?: () => boolean;
+  /** Appelé pour chaque carte créée (ajout du bouton et du brouillon des annotations). */
+  decorate?: (card: HTMLElement, index: number) => void;
 }
 
 interface Run {
@@ -150,6 +152,7 @@ export class Writer {
     if (!step) return;
     const card = renderStep(step, k);
     card.classList.add('live');
+    this.o.decorate?.(card, k);
     this.insert(card);
     const body = card.querySelector<HTMLElement>('.body');
     const prep = body ? prepare(body, this.o.rhythm()) : { items: [], units: [] };
@@ -169,6 +172,7 @@ export class Writer {
     if (!s) throw new Error(`étape ${i} introuvable`);
     const c = renderStep(s, i);
     c.classList.add('done');
+    this.o.decorate?.(c, i);
     return c;
   }
 

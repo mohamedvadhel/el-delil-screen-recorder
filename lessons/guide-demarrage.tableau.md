@@ -27,7 +27,7 @@ Les réglages (roue dentée) permettent de choisir les signes qui déclenchent u
 :::
 
 ::: rappel Annotations
-`D` active le stylo, `1` `2` `3` changent de couleur, `H` le surligneur, `A` la flèche, `O` le cercle, `L` le laser et `E` la gomme. `Ctrl+Z` annule et `C` efface tes annotations. Tes tracés restent attachés à l'étape où tu les as faits.
+`D` active le stylo, `1` `2` `3` changent de couleur, `G` l'épaisseur, `H` le surligneur, `A` la flèche, `O` le cercle, `Q` le cadre, `L` le laser et `E` la gomme. `Échap` revient au pointeur. `Ctrl+Z` annule et `C` efface tes annotations. Tes tracés restent attachés à l'étape où tu les as faits.
 :::
 
 ::: etape 3 Le brouillon
