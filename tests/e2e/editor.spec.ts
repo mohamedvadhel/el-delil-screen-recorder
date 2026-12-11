@@ -2,7 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   const problems: string[] = [];
-  page.on('pageerror', (e) => problems.push(e.message));
+  // « ResizeObserver loop » : avertissement bénin de WebKit quand l'éditeur change de taille
+  page.on('pageerror', (e) => {
+    if (!/ResizeObserver loop/.test(e.message)) problems.push(e.message);
+  });
   page.on('console', (m) => {
     if (m.type() === 'error') problems.push(m.text());
   });
@@ -16,6 +19,22 @@ test.afterEach(async ({ page }) => {
   // aucune erreur, y compris de la politique de sécurité (styles de CodeMirror, worker)
   expect((page as Page & { problems: string[] }).problems).toEqual([]);
 });
+
+/**
+ * Tape du texte ligne par ligne. Sur iPad, CodeMirror diffère la touche Entrée d'environ 50 ms
+ * (clavier virtuel d'iOS) : on attend entre les lignes, et Échap ferme d'abord une suggestion
+ * qui, sinon, serait acceptée par Entrée.
+ */
+async function write(page: Page, text: string): Promise<void> {
+  const lines = text.split('\n');
+  for (const [k, l] of lines.entries()) {
+    if (l) await page.keyboard.type(l);
+    if (k === lines.length - 1) break;
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(120);
+  }
+}
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Texte du cours' });
 const status = (page: Page) => page.getByRole('region', { name: 'Éditeur du cours' }).getByRole('status');
@@ -38,7 +57,7 @@ test('modifie le cours : le tableau et la bibliothèque suivent', async ({ page 
 test('souligne une erreur à la bonne ligne', async ({ page }) => {
   await editor(page).click();
   await page.keyboard.press('ControlOrMeta+End');
-  await page.keyboard.type('\n::: etape 9 Essai\n$$ a = b\n:::\n');
+  await write(page, '\n::: etape 9 Essai\n$$ a = b\n:::\n');
   await expect(status(page)).toHaveText('1 erreur');
   await expect(page.locator('.cm-lintRange-error')).toHaveCount(1);
   await expect(page.locator('.cm-lint-marker-error')).toHaveCount(1);
@@ -47,7 +66,7 @@ test('souligne une erreur à la bonne ligne', async ({ page }) => {
 test('suggère les types de blocs et crée un cours depuis un modèle', async ({ page }) => {
   await editor(page).click();
   await page.keyboard.press('ControlOrMeta+End');
-  await page.keyboard.type('\n::: eta');
+  await write(page, '\n::: eta');
   await expect(page.locator('.cm-tooltip-autocomplete')).toContainText('etape');
   await page.keyboard.press('Escape');
 
