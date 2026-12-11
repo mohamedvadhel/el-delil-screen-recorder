@@ -60,7 +60,8 @@ export async function initLibrary(): Promise<void> {
   } catch {
     /* rien */
   }
-  if (last && last !== library.current.id) openLesson(last);
+  // rouvre le dernier cours (ou la version modifiée d'un exemple)
+  openLesson(last && allLessons().some((r) => r.id === last) ? last : library.current.id);
 }
 
 async function store(row: LessonRow): Promise<void> {
@@ -164,4 +165,29 @@ export async function importBackup(file: File): Promise<boolean> {
   const cur = library.current.id;
   openLesson(allLessons().some((r) => r.id === cur) ? cur : (data.lessons[0]?.id ?? FIRST.id));
   return true;
+}
+
+let editTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Texte du cours ouvert modifié dans l'éditeur. L'identifiant ne change pas pendant l'édition
+ * (les annotations restent attachées) ; un exemple modifié devient un cours de l'utilisateur.
+ */
+export function updateSource(source: string): void {
+  const row: LessonRow = { ...lessonRow(source, Date.now()), id: library.current.id };
+  library.current = row;
+  library.rows = [row, ...library.rows.filter((r) => r.id !== row.id)];
+  clearTimeout(editTimer);
+  editTimer = setTimeout(() => void store(row), 600);
+}
+
+/** Nouveau cours créé à partir d'un modèle (identifiant rendu unique). */
+export async function createLesson(source: string): Promise<void> {
+  const base = lessonRow(source, Date.now());
+  const taken = new Set(allLessons().map((r) => r.id));
+  let id = base.id;
+  for (let n = 2; taken.has(id); n++) id = `${base.id} (${n})`;
+  const row = { ...base, id };
+  await store(row);
+  openLesson(id);
 }

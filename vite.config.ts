@@ -126,7 +126,8 @@ export default defineConfig({
         'src/ink/geometry.ts',
         'src/ink/outline.ts',
         'src/ink/store.ts',
-        'src/storage/backup.ts'
+        'src/storage/backup.ts',
+        'src/editor/**'
       ],
       thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 }
     }

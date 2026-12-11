@@ -5,7 +5,16 @@
   import { Writer, type WriterState } from '../engine/writer';
   import Ink from './Ink.svelte';
   import Library from './Library.svelte';
-  import { allLessons, importFiles, initLibrary, library, openLesson } from './library.svelte';
+  import {
+    allLessons,
+    createLesson,
+    importFiles,
+    initLibrary,
+    library,
+    openLesson,
+    updateSource
+  } from './library.svelte';
+  import { tick, type Component } from 'svelte';
   import RhythmDialog from './RhythmDialog.svelte';
   import { SKINS, prefs, savePrefs } from './prefs.svelte';
 
@@ -18,6 +27,50 @@
   let rhythmDialog: RhythmDialog | undefined = $state();
   let inkLayer: Ink | undefined = $state();
   let libraryDialog: Library | undefined = $state();
+  /** Éditeur chargé à la demande (CodeMirror n'est pas téléchargé au démarrage). */
+  let EditorPanel: Component<{
+    source: string;
+    title: string;
+    onedit: (s: string) => void;
+    oncursor: (line: number) => void;
+    onnew: (s: string) => void;
+    onclose: () => void;
+  }> | null = $state(null);
+  let editing = $state(false);
+  let editLoading = $state(false);
+
+  async function toggleEditor(): Promise<void> {
+    if (editing) {
+      editing = false;
+      return;
+    }
+    if (!EditorPanel) {
+      editLoading = true;
+      try {
+        EditorPanel = (await import('./EditorPanel.svelte')).default;
+      } finally {
+        editLoading = false;
+      }
+    }
+    editing = true;
+  }
+
+  /** Aperçu : affiche le cours jusqu'à l'étape qui contient la ligne du curseur. */
+  async function preview(line: number): Promise<void> {
+    await tick();
+    let k = -1;
+    lesson.steps.forEach((s, i) => {
+      if (s.line <= line) k = i;
+    });
+    if (k < 0) return;
+    writer?.go(k);
+    writer?.finish();
+  }
+  let previewLine = 0;
+  async function edited(s: string): Promise<void> {
+    updateSource(s);
+    await preview(previewLine);
+  }
   let writer: Writer | null = null;
   let ws: WriterState = $state({ step: -1, total: 0, phase: 'idle', waitLabel: '', progress: 0 });
 
@@ -101,7 +154,8 @@
   }
 
   function onKey(e: KeyboardEvent): void {
-    const t = e.target as HTMLElement | null;
+    // composedPath : la vraie cible, même dans le shadow DOM de l’éditeur
+    const t = (e.composedPath()[0] ?? e.target) as HTMLElement | null;
     if (t?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open]'))
       return;
     if (inkLayer?.key(e)) {
@@ -189,6 +243,15 @@
       />
     </label>
     <button class="btn" onclick={() => void libraryDialog?.open()} title="Bibliothèque">Bibliothèque</button>
+    <button
+      class="btn"
+      aria-pressed={editing}
+      disabled={editLoading}
+      onclick={() => void toggleEditor()}
+      title="Éditeur du cours"
+    >
+      ✎ <span class="hide-s">Éditer</span>
+    </button>
     <select aria-label="Thème (T)" bind:value={prefs.skin} onchange={savePrefs}>
       {#each SKINS as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
     </select>
@@ -204,7 +267,20 @@
     </ul>
   {/if}
 
-  <div class="mid">
+  <div class="mid" class:editing>
+    {#if editing && EditorPanel}
+      <EditorPanel
+        source={library.current.source}
+        title={library.current.title}
+        onedit={(s) => void edited(s)}
+        oncursor={(l) => {
+          previewLine = l;
+          void preview(l);
+        }}
+        onnew={(s) => void createLesson(s)}
+        onclose={() => (editing = false)}
+      />
+    {/if}
     <nav class="plan" aria-label="Plan de la correction">
       <h2>Plan de la correction</h2>
       {#each lesson.groups as g (g.title + g.steps[0])}
@@ -517,6 +593,12 @@
     min-height: 0;
     overflow: hidden;
   }
+  .mid.editing {
+    grid-template-columns: minmax(340px, 42%) minmax(0, 1fr);
+  }
+  .mid.editing .plan {
+    display: none;
+  }
   .stage {
     height: 100%;
     overflow: auto;
@@ -646,6 +728,10 @@
     }
     .plan-open .plan {
       transform: none;
+    }
+    .mid.editing {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 45% minmax(0, 1fr);
     }
     .only-s {
       display: inline-block;
