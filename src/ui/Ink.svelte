@@ -5,9 +5,11 @@
   import {
     DEFAULT_SHEET_HEIGHT,
     LIMITS,
+    inkToJSON,
     pageAnchor,
     sheetAnchor,
     type InkColor,
+    type InkJSON,
     type Sheet,
     type Tool,
     type WidthId
@@ -124,9 +126,15 @@
     layer?.refresh();
     const d = await loadInk(k);
     if (current !== k) return; // un autre cours a été ouvert entre-temps
+    // ce qui a été fait pendant le chargement (tracé, brouillon ouvert) s'ajoute aux données lues
+    const early = store.snapshot();
+    const changed = early.size > 0 || sheets.size > 0;
+    for (const [a, list] of early) d.anchors.set(a, [...(d.anchors.get(a) ?? []), ...list]);
+    for (const [id, sh] of sheets) d.sheets.set(id, sh);
     loaded = true;
     store = new InkStore(d.anchors);
     sheets = d.sheets;
+    if (changed) commit();
     ink.pages = d.pages;
     ink.page = 0;
     if (ink.zoom) toggleZoom();
@@ -270,6 +278,11 @@
     const el = renderSheet(sheetAnchor(stepId), sh.height, sh.text);
     card.append(el);
     sheetRO.observe(el);
+  }
+
+  /** Annotations et brouillons du cours ouvert (export .tableau.zip). */
+  export function snapshot(): InkJSON | null {
+    return loaded ? inkToJSON({ anchors: store.snapshot(), sheets, pages: ink.pages }) : null;
   }
 
   /** Relit les annotations du cours ouvert (après la restauration d'une sauvegarde). */

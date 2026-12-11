@@ -81,3 +81,15 @@ escalier: ln(2) ; 3 | u
 - Expressions « calculatrice » (pas de LaTeX) : `x`, nombres, `+ - * / ^`, parenthèses, `ln log exp sqrt abs sin cos tan arctan ent`, `e`, `pi`, multiplication implicite (`2x`).
 - Options après `|` : étiquette LaTeX, couleur `1`/`2`/`3`, `pointillé`.
 - `escalier: u0 ; n | nom` : construction des `n` premiers termes de `u_{n+1} = f(u_n)` avec la première `fonction`.
+
+## Archive `.tableau.zip`
+
+Pour transmettre un cours avec ses annotations (bouton **Partager**), l'application produit une archive zip ordinaire :
+
+| Fichier | Contenu |
+|---|---|
+| `cours.tableau.md` | le texte du cours, au format décrit ci-dessus |
+| `annotations.json` | facultatif : `{ "v": 1, "anchors": { ancre: [tracés] }, "sheets": { étape: brouillon }, "pages": n }` |
+| `studio-tableau.json` | `{ "app": "studio-tableau", "v": 1, "id": …, "exportedAt": … }` : garde l'identifiant du cours, donc le lien avec ses annotations |
+
+À l'import (**Ouvrir…**), seul le cours est obligatoire : une archive refaite à la main avec un unique `.md`, éventuellement dans un dossier et compressée, est acceptée. Les annotations invalides sont ignorées.

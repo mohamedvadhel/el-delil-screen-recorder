@@ -547,3 +547,92 @@ body.cam .pause-badge {
 .cv-l.cv-left {
   transform: translate(calc(-100% - 8px), -115%);
 }
+
+/* fiche imprimable : toute la correction, sur fond blanc, sans l'interface ni les annotations */
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+  html[data-skin] {
+    color-scheme: light;
+    --bg: #fff;
+    --glow: transparent;
+    --raise: #fff;
+    --ink: #111;
+    --ink2: #222;
+    --mute: #555;
+    --line: rgb(0 0 0 / 18%);
+    --soft: rgb(0 0 0 / 4%);
+    --acc: #1d3fbf;
+    --hl: #1d3fbf;
+    --math: #111;
+    --mathi: #1d3fbf;
+    --ok: #0f7a52;
+    --okbg: rgb(15 122 82 / 6%);
+    --infobg: rgb(29 63 191 / 5%);
+    --warn: #c0153c;
+    --mark: rgb(255 214 0 / 45%);
+    --pen1: #1d3fbf;
+    --pen2: #0f7a52;
+    --pen3: #c0153c;
+  }
+  html,
+  body,
+  #app,
+  .app,
+  .mid,
+  .board,
+  .stage {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  body {
+    background: #fff;
+  }
+  .stage {
+    background: none !important;
+  }
+  .top,
+  .trans,
+  .plan,
+  .banner,
+  .diag,
+  .pill,
+  .ed,
+  .inkbar,
+  .pagebar,
+  .pagewrap,
+  .ink-err,
+  .spot,
+  canvas,
+  dialog,
+  .sheet,
+  .sheet-btn,
+  .pen,
+  .pause-badge,
+  .k-page {
+    display: none !important;
+  }
+  .col {
+    max-width: none;
+    padding: 0;
+    transform: none !important;
+    font-size: 12pt;
+  }
+  .card,
+  .card.done:not(.live) {
+    content-visibility: visible;
+    break-inside: avoid;
+    margin-bottom: 16px;
+  }
+  .enonce,
+  .tv,
+  .cv,
+  .dm .row {
+    break-inside: avoid;
+  }
+  .u.h {
+    opacity: 1;
+  }
+}

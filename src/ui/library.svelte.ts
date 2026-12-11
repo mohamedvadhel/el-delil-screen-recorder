@@ -2,6 +2,7 @@
 import { MAX_SOURCE_LENGTH } from '../core';
 import { inkToJSON, type InkJSON } from '../ink/model';
 import { MAX_BACKUP_BYTES, lessonRow, makeBackup, readBackup, type LessonRow } from '../storage/backup';
+import { fileBase, makeBundle, readBundle } from '../storage/bundle';
 import { askPersist, db } from '../storage/db';
 import suites from '../../lessons/suites-rattrapage-2026-ex1.tableau.md?raw';
 import guide from '../../lessons/guide-demarrage.tableau.md?raw';
@@ -74,13 +75,39 @@ async function store(row: LessonRow): Promise<void> {
   }
 }
 
-/** Ajoute des fichiers .tableau.md à la bibliothèque et ouvre le dernier. */
-export async function importFiles(files: readonly File[]): Promise<void> {
+/** Taille maximale d'une archive .tableau.zip importée. */
+const MAX_ZIP_BYTES = 40 * 1024 * 1024;
+
+/**
+ * Ajoute des fichiers .tableau.md ou .tableau.zip à la bibliothèque et ouvre le dernier.
+ * Renvoie `true` si des annotations ont été importées (le calque doit les relire).
+ */
+export async function importFiles(files: readonly File[]): Promise<boolean> {
   library.error = '';
   library.notice = '';
   let last: LessonRow | null = null;
+  let inked = false;
   const refused: string[] = [];
   for (const f of files) {
+    const name = f.name.replace(/(\.tableau)?\.(md|txt|zip)$/i, '');
+    if (/\.zip$/i.test(f.name)) {
+      if (f.size > MAX_ZIP_BYTES) {
+        refused.push(`« ${f.name} » est trop volumineux (40 Mo au maximum)`);
+        continue;
+      }
+      try {
+        const b = await readBundle(new Uint8Array(await f.arrayBuffer()), name);
+        last = b.lesson;
+        await store(last);
+        if (b.ink) {
+          await db().ink.put({ lessonId: last.id, data: inkToJSON(b.ink), updatedAt: Date.now() });
+          inked = true;
+        }
+      } catch (e) {
+        refused.push(`« ${f.name} » : ${(e as Error).message.replace(/\.$/, '')}`);
+      }
+      continue;
+    }
     if (f.size > MAX_SOURCE_LENGTH) {
       refused.push(`« ${f.name} » est trop volumineux (2 Mo au maximum)`);
       continue;
@@ -92,12 +119,34 @@ export async function importFiles(files: readonly File[]): Promise<void> {
       refused.push(`« ${f.name} » est illisible`);
       continue;
     }
-    last = lessonRow(text, Date.now(), f.name.replace(/(\.tableau)?\.(md|txt)$/i, ''));
+    last = lessonRow(text, Date.now(), name);
     await store(last);
   }
   if (last) openLesson(last.id);
   if (refused.length) library.error = refused.join(' ; ') + '.';
   else if (files.length > 1) library.notice = `${files.length} cours ajoutés à la bibliothèque.`;
+  return inked;
+}
+
+function save(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** Télécharge le cours ouvert avec ses annotations et brouillons (.tableau.zip). */
+export function exportBundle(ink: InkJSON | null): void {
+  const row = $state.snapshot(library.current);
+  const bytes = makeBundle(row, ink);
+  save(new Blob([bytes as BlobPart], { type: 'application/zip' }), `${fileBase(row.title)}.tableau.zip`);
+}
+
+/** Télécharge un fichier produit à partir du cours ouvert (correction élève…). */
+export function downloadText(text: string, name: string, type: string): void {
+  save(new Blob([text], { type }), name);
 }
 
 export async function removeLesson(id: string): Promise<void> {
@@ -124,13 +173,10 @@ export async function exportBackup(): Promise<void> {
     /* pas d'annotations lisibles */
   }
   const backup = makeBackup($state.snapshot(library.rows), ink, $state.snapshot(prefs));
-  const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `studio-tableau-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  save(
+    new Blob([JSON.stringify(backup)], { type: 'application/json' }),
+    `studio-tableau-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`
+  );
   library.notice = `Sauvegarde téléchargée : ${library.rows.length} cours, annotations de ${ink.size} cours.`;
 }
 

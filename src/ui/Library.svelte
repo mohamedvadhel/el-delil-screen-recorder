@@ -67,6 +67,10 @@
     if (f && (await importBackup(f))) onrestore();
   }
 
+  async function add(files: File[]): Promise<void> {
+    if (await importFiles(files)) onrestore();
+  }
+
   async function install(): Promise<void> {
     await installEvent?.prompt();
     installEvent = null;
@@ -106,13 +110,13 @@
 
     <section>
       <label class="btn">
-        Ajouter des cours (.md)…
+        Ajouter des cours (.md, .zip)…
         <input
           type="file"
-          accept=".md,.txt,text/markdown,text/plain"
+          accept=".md,.txt,.zip,text/markdown,text/plain,application/zip"
           multiple
           hidden
-          onchange={(e) => void importFiles([...(e.currentTarget.files ?? [])])}
+          onchange={(e) => void add([...(e.currentTarget.files ?? [])])}
         />
       </label>
       <button class="btn" onclick={() => void exportBackup()}>Sauvegarder toute la bibliothèque</button>
