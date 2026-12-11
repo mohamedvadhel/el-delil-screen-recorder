@@ -6,6 +6,7 @@
   import Ink from './Ink.svelte';
   import Library from './Library.svelte';
   import Share from './Share.svelte';
+  import Shortcuts from './Shortcuts.svelte';
   import Studio from './Studio.svelte';
   import { CHANNEL, openPresenter, type PresenterState, type StepInfo, type ToBoard } from '../presenter/channel';
   import {
@@ -32,6 +33,7 @@
   let libraryDialog: Library | undefined = $state();
   let studio: Studio | undefined = $state();
   let share: Share | undefined = $state();
+  let shortcuts: Shortcuts | undefined = $state();
   /** Éditeur chargé à la demande (CodeMirror n'est pas téléchargé au démarrage). */
   let EditorPanel: Component<{
     source: string;
@@ -189,6 +191,8 @@
       onChange: (s) => (ws = s)
     });
     writer.load(lesson);
+    // repère mesuré par les tests de performance (ouverture hors ligne < 400 ms)
+    performance.mark('studio:pret');
     void initLibrary();
     return () => writer?.destroy();
   });
@@ -249,6 +253,7 @@
       r: () => writer?.replay(),
       k: () => rhythmDialog?.open(),
       t: nextSkin,
+      '?': () => shortcuts?.open(),
       m: () => (cam = !cam),
       '+': () => setFont(prefs.fontScale + 0.1),
       '=': () => setFont(prefs.fontScale + 0.1),
@@ -413,6 +418,14 @@
     >
       Terminer l’étape
     </button>
+    <button
+      class="btn hide-s"
+      onclick={() => shortcuts?.open()}
+      title="Raccourcis clavier (?)"
+      aria-label="Raccourcis clavier"
+    >
+      ?
+    </button>
     <span class="stat" aria-live="polite">{status}</span>
     <span
       class="prog"
@@ -444,6 +457,7 @@
 </div>
 
 <RhythmDialog bind:this={rhythmDialog} />
+<Shortcuts bind:this={shortcuts} />
 <Share bind:this={share} {lesson} onprint={() => void printSheet()} ink={() => inkLayer?.snapshot() ?? null} />
 <Library bind:this={libraryDialog} onrestore={() => inkLayer?.reload()} />
 
@@ -533,7 +547,8 @@
     border-radius: 10px;
     border: 0;
     background: var(--warn);
-    color: #fff;
+    /* fond du thème : texte contrasté sur le rouge clair (thèmes sombres) comme foncé (thèmes clairs) */
+    color: var(--bg);
     font-weight: 700;
     font-size: 14px;
     cursor: pointer;

@@ -208,4 +208,6 @@ Durées pour un développeur à temps plein, à titre indicatif.
 ## 10. Suivi
 
 - Dépôt : `mohamedvadhel/el-delil-screen-recorder`. Chaque étape est livrée par une pull request, avec les tests et la CI.
-- Reprise des données du prototype : dans `studio.html`, Bibliothèque → **Sauvegarder toute la bibliothèque** ; l'import de ce fichier arrive à l'étape 4.
+- Reprise des données du prototype : dans `studio.html`, Bibliothèque → **Sauvegarder toute la bibliothèque**, puis **Restaurer une sauvegarde** dans l'application (étape 4).
+- Les étapes 0 à 9 sont livrées (PR 1 à 11). Les budgets du §1 sont vérifiés en CI (taille, analyse, gomme, premier affichage simulé, ouverture hors ligne, 30 étapes, tâches longues, mémoire) ; la latence du stylet et le 120 i/s se vérifient à la main sur iPad avec [TESTS-IPAD.md](TESTS-IPAD.md).
+- Le premier affichage est mesuré par Playwright (protocole DevTools : processeur ×4, 4G lente) plutôt que par Lighthouse CI, pour ne pas ajouter de dépendance lourde.

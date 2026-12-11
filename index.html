@@ -17,7 +17,12 @@
     <title>Studio Tableau</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!-- écran d'attente peint dès l'arrivée du CSS, remplacé au démarrage de l'application -->
+      <div class="boot" role="status">
+        <b aria-hidden="true">∫</b><span>Studio Tableau</span><small>Chargement…</small>
+      </div>
+    </div>
     <noscript>Studio Tableau a besoin de JavaScript.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>

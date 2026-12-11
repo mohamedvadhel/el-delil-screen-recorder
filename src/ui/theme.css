@@ -93,7 +93,7 @@
   --raise: #fff;
   --ink: #14202b;
   --ink2: #2c3a47;
-  --mute: #5d6b78;
+  --mute: #505d69;
   --line: rgb(20 32 43 / 11%);
   --soft: rgb(20 32 43 / 5%);
   --acc: #1d3fbf;
@@ -120,12 +120,12 @@
   --raise: #fff;
   --ink: #1b2a4a;
   --ink2: #2b3b5c;
-  --mute: #5f6e88;
+  --mute: #4c5a73;
   --line: rgb(27 42 74 / 12%);
   --soft: rgb(27 42 74 / 5%);
-  --acc: #c2185b;
+  --acc: #ad1457;
   --acc-ink: #fff;
-  --hl: #c2185b;
+  --hl: #ad1457;
   --math: #1b2a4a;
   --mathi: #1d4ed8;
   --ok: #0f8a5f;
@@ -178,4 +178,29 @@ textarea {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* écran d'attente (index.html) */
+.boot {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  color: var(--mute);
+}
+.boot b {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--acc);
+  color: var(--acc-ink);
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+}
+.boot span {
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 20px;
 }
