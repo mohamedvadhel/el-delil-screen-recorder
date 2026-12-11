@@ -87,6 +87,8 @@ export function prepare(root: HTMLElement, r: Rhythm): Prepared {
     if (!(n instanceof Element)) return;
     const cl = n.classList;
     if (cl.contains('pz')) return gate(null, '', 'stop');
+    // unité graphique (case de tableau, flèche, trait de courbe) : apparaît d'un coup
+    if (cl.contains('gu')) return add(n, (cl.contains('draw') ? 14 : 3) / r.gfxK);
     if (cl.contains('katex')) {
       const html = n.querySelector('.katex-html');
       if (html) walkMath(html, !!n.closest('.dm'));
@@ -111,9 +113,13 @@ export function prepare(root: HTMLElement, r: Rhythm): Prepared {
         ? b.previousElementSibling
           ? 'ligne'
           : 'formule'
-        : b.classList.contains('todo')
+        : b.classList.contains('todo') || b.classList.contains('cv')
           ? 'figure'
-          : 'para';
+          : b.classList.contains('tvr')
+            ? b.previousElementSibling
+              ? 'tableau'
+              : 'figure'
+            : 'para';
   const withStructure: Raw[] = [];
   let last: Element | null | undefined;
   for (const it of seq) {

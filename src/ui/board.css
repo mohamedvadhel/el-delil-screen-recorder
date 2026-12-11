@@ -343,3 +343,207 @@ body.cam .pause-badge {
     padding-bottom: 70vh;
   }
 }
+
+/* tableaux de variations et de signes (src/render/graph.ts) */
+.tv {
+  display: grid;
+  width: fit-content;
+  min-width: min(100%, 420px);
+  max-width: 100%;
+  margin: 0.5em auto 0.8em;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent);
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 0.95em;
+}
+.tvr,
+.tv > .tvr.pend {
+  display: contents !important;
+}
+.tvc {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.3em;
+  padding: 0.15em 0.35em;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  color: var(--math);
+}
+.tvx .tvc {
+  border-top: 0;
+}
+.tvl {
+  justify-content: flex-start;
+  padding: 0.15em 0.7em;
+  border-right: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent);
+}
+.tvs {
+  font-weight: 700;
+  font-size: 1.1em;
+}
+.tvline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.tvline > * {
+  position: relative;
+  background: var(--bg);
+  padding: 0 0.1em;
+}
+.tvbar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 3px);
+  width: 6px;
+  border-left: 1.5px solid var(--ink);
+  border-right: 1.5px solid var(--ink);
+}
+.tvvar .tvc {
+  height: 5em;
+}
+.tvvar .tvv > .mi {
+  position: absolute;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.tvp-h {
+  top: 16%;
+}
+.tvp-m {
+  top: 50%;
+}
+.tvp-b {
+  top: 84%;
+}
+.tvforb {
+  min-width: 5.5em;
+}
+.tvvar .tvl-side {
+  right: calc(50% + 6px);
+}
+.tvvar .tvr-side {
+  left: calc(50% + 6px);
+}
+.tva {
+  padding: 0;
+}
+.tva svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--ink2);
+}
+.tva line {
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+/* courbes */
+.cv {
+  position: relative;
+  max-width: 640px;
+  margin: 0.5em auto 0.8em;
+}
+.cv svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.cv-grid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+.cv-axis {
+  stroke: var(--mute);
+  stroke-width: 1.3;
+}
+.cv-tick {
+  fill: var(--mute);
+  font:
+    13px system-ui,
+    sans-serif;
+}
+.cv path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cv-f path {
+  stroke-width: 2.6;
+}
+.cv .c1 {
+  stroke: var(--pen1);
+  color: var(--pen1);
+}
+.cv .c2 {
+  stroke: var(--pen2);
+  color: var(--pen2);
+}
+.cv .c3 {
+  stroke: var(--pen3);
+  color: var(--pen3);
+}
+.cv .c1 .katex,
+.cv .c2 .katex,
+.cv .c3 .katex {
+  color: inherit;
+}
+.cv .dash {
+  stroke-dasharray: 7 6;
+}
+.cv .draw {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+}
+.cv .draw.u {
+  transition: stroke-dashoffset 0.9s ease-out;
+}
+.cv .draw.u.h {
+  opacity: 1;
+  stroke-dashoffset: 1;
+  transition: none;
+}
+.cv-esc path {
+  stroke: var(--acc);
+  stroke-width: 1.7;
+}
+.cv-esc .cv-proj {
+  stroke: var(--mute);
+  stroke-width: 1;
+}
+.cv-un {
+  fill: var(--mathi);
+  font:
+    italic 15px Georgia,
+    serif;
+}
+.cv-pt circle {
+  fill: var(--ink);
+}
+.cv-l {
+  position: absolute;
+  transform: translate(6px, -115%);
+  white-space: nowrap;
+  font-size: 0.9em;
+  pointer-events: none;
+}
+.cv-ptl {
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv .draw.u {
+    transition: none;
+  }
+}
+.cv-l.cv-left {
+  transform: translate(calc(-100% - 8px), -115%);
+}

@@ -1,4 +1,5 @@
 import { parseInline, type Block, type Inline, type Lesson, type Step } from '../core';
+import { renderCourbe, renderTableau } from './graph';
 import { texToHtml } from './math';
 
 /**
@@ -49,12 +50,6 @@ export function renderInline(nodes: readonly Inline[], parent: HTMLElement): voi
   }
 }
 
-function placeholder(text: string, line: number): HTMLElement {
-  const d = h('div', 'todo bk', text);
-  d.dataset['line'] = String(line);
-  return d;
-}
-
 export function renderBlock(b: Block): HTMLElement {
   switch (b.t) {
     case 'p': {
@@ -96,15 +91,9 @@ export function renderBlock(b: Block): HTMLElement {
     case 'pause':
       return h('i', 'pz');
     case 'tableau':
-      return placeholder(
-        `Tableau de variations (${b.xs.length} valeurs de ${b.xLabel}) : affichage à l’étape 6`,
-        b.line
-      );
+      return renderTableau(b);
     case 'courbe':
-      return placeholder(
-        `Courbe (${b.items.filter((i) => i.t !== 'pause').length} éléments) : affichage à l’étape 6`,
-        b.line
-      );
+      return renderCourbe(b);
     case 'blank': {
       const d = h('div', 'blank bk');
       d.style.height = `${b.height}px`;
