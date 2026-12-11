@@ -2,6 +2,19 @@ import { expect, test, type Page } from '@playwright/test';
 
 const status = (page: Page) => page.locator('.stat');
 
+/**
+ * Ouvre une étape depuis le plan. Sous 1000 px de large (iPad en portrait), le plan est un
+ * tiroir masqué : on l’ouvre d’abord avec le bouton « Plan », comme le ferait l’enseignant.
+ */
+async function openStep(page: Page, index: number): Promise<void> {
+  const toggle = page.getByRole('button', { name: 'Plan', exact: true });
+  if (await toggle.isVisible()) {
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  }
+  await page.locator('.ps').nth(index).click();
+}
+
 /** Écrit l'étape en cours jusqu'au bout en franchissant les arrêts ; renvoie les arrêts rencontrés. */
 async function writeToEnd(page: Page, timeout = 30_000): Promise<string[]> {
   const stops: string[] = [];
@@ -39,7 +52,7 @@ test('charge le cours d’exemple', async ({ page }) => {
 });
 
 test('écrit une étape, s’arrête avant « = », continue, termine', async ({ page }) => {
-  await page.locator('.ps').nth(2).click(); // 1.1 Monotonie de f
+  await openStep(page, 2); // 1.1 Monotonie de f
   await expect(status(page)).toContainText('arrêt avant « = »', { timeout: 15_000 });
   await expect(page.locator('.pause-badge.on')).toContainText('Pause avant « = »');
   await page.keyboard.press('Space');
@@ -61,7 +74,7 @@ test('le rythme « Sans pause » écrit une étape d’un trait', async ({ page 
   await dialog.getByRole('button', { name: 'Sans pause' }).click();
   await dialog.getByRole('button', { name: 'Très rapide' }).click();
   await page.keyboard.press('Escape');
-  await page.locator('.ps').nth(2).click();
+  await openStep(page, 2);
   // seul le « @pause » écrit dans le fichier arrête l'écriture
   expect(await writeToEnd(page)).toEqual(['marqué']);
   // le réglage est conservé après rechargement
