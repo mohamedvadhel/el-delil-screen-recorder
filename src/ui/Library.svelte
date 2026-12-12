@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { DESKTOP } from '../platform';
   import { BookOpen, Download, FolderOpen, RotateCcw, X } from './icons';
   import { onMount } from 'svelte';
   import {
@@ -22,7 +23,8 @@
   let confirmId = $state('');
   let usage = $state('');
   let installEvent: (Event & { prompt: () => Promise<void> }) | null = $state(null);
-  const standalone = typeof matchMedia !== 'undefined' && matchMedia('(display-mode: standalone)').matches;
+  // déjà installée : PWA en mode autonome, ou application de bureau
+  const standalone = DESKTOP || (typeof matchMedia !== 'undefined' && matchMedia('(display-mode: standalone)').matches);
   const ios =
     typeof navigator !== 'undefined' && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
 

@@ -96,8 +96,10 @@ function cspMeta(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [katexWoff2Only(), svelte(), cspMeta(), serviceWorker()],
+export default defineConfig(({ mode }) => ({
+  // application de bureau (Tauri) : la CSP est envoyée par Tauri (src-tauri/tauri.conf.json),
+  // et les fichiers sont déjà sur le disque, sans service worker
+  plugins: mode === 'desktop' ? [katexWoff2Only(), svelte()] : [katexWoff2Only(), svelte(), cspMeta(), serviceWorker()],
   build: {
     target: 'es2022',
     sourcemap: false,
@@ -135,4 +137,4 @@ export default defineConfig({
       thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 }
     }
   }
-});
+}));

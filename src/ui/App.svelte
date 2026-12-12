@@ -21,6 +21,9 @@
   import { tick, type Component } from 'svelte';
   import RhythmDialog from './RhythmDialog.svelte';
   import { SKINS, prefs, savePrefs } from './prefs.svelte';
+  import { desktop } from '../platform';
+  import type { MenuCommand } from '../platform/menu';
+  import { lessonFileName, saveBlob } from './files';
   import { setLucideProps } from '@lucide/svelte/context';
   import {
     ArrowRight,
@@ -207,6 +210,68 @@
     window.print();
   }
 
+  /* ---------- application de bureau : menu natif et fichiers ouverts depuis le système ---------- */
+
+  async function openFiles(files: File[]): Promise<void> {
+    if (files.length && (await importFiles(files))) inkLayer?.reload();
+  }
+
+  function presenter(): void {
+    const d = desktop();
+    if (d) void d.then((m) => m.openPresenterWindow());
+    else openPresenter();
+  }
+
+  /** Commandes du menu natif : les mêmes actions que les boutons et les raccourcis. */
+  function command(id: MenuCommand): void {
+    if (document.querySelector('dialog[open]') && !['open', 'save-as'].includes(id)) return;
+    const d = desktop();
+    const run: Record<MenuCommand, () => void> = {
+      open: () => void d?.then(async (m) => openFiles(await m.pickLessonFiles())),
+      'save-as': () =>
+        void saveBlob(
+          new Blob([library.current.source], { type: 'text/markdown' }),
+          lessonFileName(library.current.title)
+        ),
+      library: () => void libraryDialog?.open(),
+      share: () => share?.open(),
+      editor: () => void toggleEditor(),
+      camera: () => (cam = !cam),
+      theme: nextSkin,
+      'font-up': () => setFont(prefs.fontScale + 0.1),
+      'font-down': () => setFont(prefs.fontScale - 0.1),
+      primary: () => writer?.primary(),
+      back: () => writer?.back(),
+      pause: () => writer?.togglePause(),
+      replay: () => writer?.replay(),
+      finish: () => writer?.finish(),
+      rhythm: () => rhythmDialog?.open(),
+      record: () => studio?.openRecord(),
+      videos: () => void studio?.openVideos(),
+      'videos-folder': () => void d?.then((m) => m.openVideosFolder()),
+      presenter,
+      shortcuts: () => shortcuts?.open()
+    };
+    run[id]();
+  }
+
+  onMount(() => {
+    const d = desktop();
+    if (!d) return;
+    let off: (() => void) | undefined;
+    let gone = false;
+    void d
+      .then((m) => m.connect({ menu: command, open: openFiles }))
+      .then((f) => {
+        if (gone) f();
+        else off = f;
+      });
+    return () => {
+      gone = true;
+      off?.();
+    };
+  });
+
   onMount(() => {
     if (!stage || !col) return;
     writer = new Writer({
@@ -375,12 +440,7 @@
       <button class="ib" aria-label="Partager" data-tip="Imprimer ou partager" onclick={() => share?.open()}>
         <ShareIcon />
       </button>
-      <button
-        class="ib hide-t"
-        aria-label="Présentateur"
-        data-tip="Fenêtre présentateur"
-        onclick={() => openPresenter()}
-      >
+      <button class="ib hide-t" aria-label="Présentateur" data-tip="Fenêtre présentateur" onclick={presenter}>
         <Presentation />
       </button>
       <button

@@ -7,6 +7,7 @@
 //   enregistrement…) et 220 Ko au total (rien de tout cela n'est téléchargé au démarrage) ;
 // - CSS : 30 Ko.
 // « Au démarrage » = les fichiers cités par dist/index.html (script et modulepreload).
+// Le code de l'application de bureau (Tauri) ne doit pas se retrouver dans le paquet web.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -40,7 +41,12 @@ for (const f of files) {
   if (f.endsWith('.css')) kind = 'css';
   else if (f.endsWith('.js')) kind = f.startsWith('katex-') ? 'katex' : startup.has(f) ? 'app' : 'lazy';
   if (!kind) continue;
-  const gz = gzipSync(readFileSync(p), { level: 9 }).length;
+  const bytes = readFileSync(p);
+  if (kind !== 'css' && bytes.includes('__TAURI_INTERNALS__')) {
+    console.log(`✗ ${f} : code de l'application de bureau dans le paquet web`);
+    lazyOk = false;
+  }
+  const gz = gzipSync(bytes, { level: 9 }).length;
   totals[kind] += gz;
   if (kind === 'lazy' && gz > LAZY_FILE) {
     console.log(`✗ ${f} : ${(gz / KO).toFixed(1)} Ko / budget ${LAZY_FILE / KO} Ko par fichier chargé à la demande`);

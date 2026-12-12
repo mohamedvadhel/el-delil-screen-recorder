@@ -198,7 +198,8 @@ Durées pour un développeur à temps plein, à titre indicatif.
 ## 9. Après la PWA
 
 1. **Bureau** (Tauri 2) : vrais fichiers sur disque, enregistrement fiable, fenêtre présentateur
-   sur second écran, conversion ffmpeg ; même code `src/`.
+   sur second écran, conversion ffmpeg ; même code `src/`. **Livré** (voir [BUREAU.md](BUREAU.md)),
+   sauf la conversion ffmpeg, écartée : les vidéos sortent déjà en MP4 H.264.
 2. **iPad App Store** (Capacitor) : enregistrement intégré (ReplayKit), fichiers iCloud.
 3. **Synchronisation** (facultative) : Supabase ou PocketBase, ou simplement un dossier
    iCloud/Drive avec l'application de bureau ; présentateur sur téléphone.
@@ -209,5 +210,5 @@ Durées pour un développeur à temps plein, à titre indicatif.
 
 - Dépôt : `mohamedvadhel/el-delil-screen-recorder`. Chaque étape est livrée par une pull request, avec les tests et la CI.
 - Reprise des données du prototype : dans `studio.html`, Bibliothèque → **Sauvegarder toute la bibliothèque**, puis **Restaurer une sauvegarde** dans l'application (étape 4).
-- Les étapes 0 à 9 sont livrées (PR 1 à 11). Les budgets du §1 sont vérifiés en CI (taille, analyse, gomme, premier affichage simulé, ouverture hors ligne, 30 étapes, tâches longues, mémoire) ; la latence du stylet et le 120 i/s se vérifient à la main sur iPad avec [TESTS-IPAD.md](TESTS-IPAD.md).
+- Les étapes 0 à 9 sont livrées (PR 1 à 11), puis l'application de bureau (§9.1, [BUREAU.md](BUREAU.md)). Les budgets du §1 sont vérifiés en CI (taille, analyse, gomme, premier affichage simulé, ouverture hors ligne, 30 étapes, tâches longues, mémoire) ; la latence du stylet et le 120 i/s se vérifient à la main sur iPad avec [TESTS-IPAD.md](TESTS-IPAD.md).
 - Le premier affichage est mesuré par Playwright (protocole DevTools : processeur ×4, 4G lente) plutôt que par Lighthouse CI, pour ne pas ajouter de dépendance lourde.

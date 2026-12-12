@@ -3,7 +3,7 @@
   import type { Lesson } from '../core';
   import type { InkJSON } from '../ink/model';
   import { fileBase } from '../storage/bundle';
-  import { downloadText, exportBundle, library } from './library.svelte';
+  import { SAVED, downloadText, exportBundle, library } from './library.svelte';
 
   interface Props {
     lesson: Lesson;
@@ -39,8 +39,8 @@
       ]);
       const title = library.current.title;
       const html = studentHtml(lesson, title, theme.default + board.default);
-      downloadText(html, `${fileBase(title)}-correction.html`, 'text/html');
-      notice = 'Correction élève téléchargée : un seul fichier .html, à envoyer tel quel (il s’ouvre hors ligne).';
+      if (await downloadText(html, `${fileBase(title)}-correction.html`, 'text/html'))
+        notice = `Correction élève ${SAVED} : un seul fichier .html, à envoyer tel quel (il s’ouvre hors ligne).`;
     } catch {
       notice = 'La correction élève n’a pas pu être produite.';
     } finally {
@@ -48,9 +48,9 @@
     }
   }
 
-  function bundle(): void {
-    exportBundle(ink());
-    notice = 'Archive .tableau.zip téléchargée : elle s’ouvre avec « Ouvrir… » sur un autre appareil.';
+  async function bundle(): Promise<void> {
+    if (await exportBundle(ink()))
+      notice = `Archive .tableau.zip ${SAVED} : elle s’ouvre avec « Ouvrir… » sur un autre appareil.`;
   }
 </script>
 
@@ -80,7 +80,7 @@
       </span>
       <ChevronRight size={18} class="go" />
     </button>
-    <button class="item" onclick={bundle}>
+    <button class="item" onclick={() => void bundle()}>
       <span class="ic" aria-hidden="true"><Archive size={20} /></span>
       <span class="tx">
         <b>Cours et annotations (.tableau.zip)</b>
