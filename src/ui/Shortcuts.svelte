@@ -25,9 +25,17 @@
       [
         ['T', 'thème suivant'],
         ['+ / −', 'agrandir / réduire le texte'],
-        ['M', 'mode caméra (cache l’interface)'],
+        ['M', 'mode caméra : rien à l’écran, commandes en approchant la souris du bas'],
         ['Échap', 'quitter le mode caméra, fermer une fenêtre'],
         ['?', 'cette aide']
+      ]
+    ],
+    [
+      'Enregistrement',
+      [
+        ['Maj+P', 'pause / reprise de la vidéo'],
+        ['Maj+S', 'arrêter la vidéo'],
+        ['Fenêtre présentateur', 'mêmes commandes, invisibles dans la vidéo']
       ]
     ],
     [

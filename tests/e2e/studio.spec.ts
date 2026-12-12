@@ -66,6 +66,51 @@ test('enregistre l’onglet en MP4 avec des chapitres', async ({ page, browserNa
   await expect(videos.getByText('Aucune vidéo')).toBeVisible();
 });
 
+test('mode caméra : pause et arrêt de la vidéo au clavier et depuis le présentateur, sans rien à l’écran', async ({
+  page,
+  context,
+  browserName
+}) => {
+  test.skip(browserName !== 'chromium', 'la capture d’onglet n’existe pas sur iPad (enregistrement d’écran d’iPadOS)');
+  test.setTimeout(60_000);
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  const menu = page.getByRole('dialog', { name: 'Enregistrer une vidéo' });
+  // quatre qualités, avec la taille maximale par minute
+  for (const q of ['360p', '480p', '720p', '1080p']) await expect(menu.getByRole('radio', { name: q })).toBeVisible();
+  await menu.getByRole('radio', { name: '360p' }).click();
+  await expect(menu).toContainText(/Mo\s+par minute/);
+  await menu.getByRole('button', { name: /Démarrer/ }).click();
+  await expect(page.getByRole('timer')).toBeVisible();
+  const pres = await context.newPage();
+  await pres.goto('/?presentateur');
+  const recGroup = pres.getByRole('group', { name: 'Enregistrement' });
+  await expect(recGroup.getByRole('button', { name: /Pause vidéo/ })).toBeVisible();
+
+  await page.keyboard.press('m');
+  const pill = page.getByRole('toolbar', { name: 'Mode caméra' });
+  await page.mouse.move(600, 300);
+  await expect(pill).toBeHidden();
+  // Maj+P : pause de la vidéo, visible dans les commandes du bas et chez le présentateur
+  await page.keyboard.press('Shift+P');
+  await expect(recGroup.getByRole('button', { name: /Reprendre/ })).toBeVisible();
+  const size = page.viewportSize() ?? { width: 1280, height: 720 };
+  await page.mouse.move(size.width / 2, size.height - 30);
+  await expect(pill.getByRole('button', { name: 'Reprendre la vidéo' })).toBeVisible();
+  await pill.getByRole('button', { name: 'Reprendre la vidéo' }).click();
+  await expect(pill.getByRole('button', { name: 'Mettre la vidéo en pause' })).toBeVisible();
+  // arrêt depuis la fenêtre présentateur (hors de la vidéo)
+  await recGroup.getByRole('button', { name: 'Arrêter' }).click();
+  // (dans le test, les deux fenêtres sont des onglets : on revient sur le tableau, caché sinon)
+  await page.bringToFront();
+  const videos = page.getByRole('dialog', { name: 'Mes vidéos' });
+  await expect(videos.getByRole('status')).toContainText('Vidéo enregistrée');
+  await expect(recGroup).toBeHidden();
+  const item = videos.getByRole('listitem').first();
+  await item.getByRole('button', { name: 'Supprimer' }).click();
+  await item.getByRole('button', { name: 'Confirmer ?' }).click();
+  await pres.close();
+});
+
 test('« Mes vidéos » s’ouvre directement depuis l’en-tête et dit où sont les fichiers', async ({ page }) => {
   await page.getByRole('button', { name: 'Mes vidéos' }).click();
   const videos = page.getByRole('dialog', { name: 'Mes vidéos' });

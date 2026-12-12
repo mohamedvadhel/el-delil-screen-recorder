@@ -78,9 +78,10 @@ Le bouton **✎ Éditer** ouvre le texte du cours à côté du tableau (au-dessu
 
 ## Filmer
 
-- **Enregistrer** (ordinateur) : capture de l'onglet, encodage H.264 matériel (WebCodecs) et MP4 écrit au fil de l'eau dans le stockage privé du navigateur, micro en option, 720p ou 1080p. Repli automatique sur MediaRecorder. Chaque étape devient un chapitre ; **Mes vidéos** (icône pellicule de l'en-tête) permet de télécharger la vidéo et de copier les chapitres au format YouTube. Les vidéos restent dans l'espace privé du navigateur sur cet appareil : effacer les données du site les supprime, d'où l'intérêt de les télécharger.
+- **Enregistrer** (ordinateur) : capture de l'onglet, encodage H.264 matériel (WebCodecs) et MP4 écrit au fil de l'eau dans le stockage privé du navigateur, micro en option, 360p, 480p, 720p ou 1080p (débits réglés pour un tableau : environ 7 Mo par minute au plus en 720p, images clés espacées, encodeur réglé pour le texte ; voir `src/record/quality.ts`). Repli automatique sur MediaRecorder. Chaque étape devient un chapitre ; **Mes vidéos** (icône pellicule de l'en-tête) permet de télécharger la vidéo et de copier les chapitres au format YouTube. Les vidéos restent dans l'espace privé du navigateur sur cet appareil : effacer les données du site les supprime, d'où l'intérêt de les télécharger.
 - **Webcam** : une bulle ronde, déplaçable d'un coin à l'autre, filmée avec le tableau.
-- **Présentateur** : une seconde fenêtre (à mettre sur l'autre écran) avec l'étape en cours, les notes `> prof:`, l'étape suivante, le chrono et les boutons de pilotage.
+- **Présentateur** : une seconde fenêtre (à mettre sur l'autre écran) avec l'étape en cours, les notes `> prof:`, l'étape suivante, le chrono, les boutons de pilotage, et la pause et l'arrêt de la vidéo : hors de l'onglet filmé, rien de tout cela n'apparaît dans la vidéo.
+- **Mode caméra** (`M`) : plus rien à l'écran. Les commandes (étapes, pause et arrêt de la vidéo) n'apparaissent que si la souris approche du bas, la barre d'annotations du bord droit ; au doigt, un appui près du bord les montre 4 s. `Maj+P` / `Maj+S` mettent en pause et arrêtent la vidéo sans rien afficher.
 - Sur iPad, la capture d'onglet n'existe pas : utiliser l'enregistrement d'écran d'iPadOS avec le mode caméra (`M`).
 
 ## Partager

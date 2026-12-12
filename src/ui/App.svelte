@@ -18,7 +18,7 @@
     openLesson,
     updateSource
   } from './library-store.svelte';
-  import { tick, type Component } from 'svelte';
+  import { tick, untrack, type Component } from 'svelte';
   import RhythmDialog from './RhythmDialog.svelte';
   import { SKINS, prefs, savePrefs } from './prefs.svelte';
   import { desktop } from '../platform';
@@ -46,6 +46,7 @@
     Share as ShareIcon,
     SkipForward,
     SlidersHorizontal,
+    Square,
     X
   } from './icons';
 
@@ -171,7 +172,8 @@
       status,
       current: stepInfo(ws.step),
       next: stepInfo(ws.step + 1),
-      recording: studio?.recordingMs() ?? null
+      recording: studio?.recordingMs() ?? null,
+      recPaused: studio?.recordingPaused() ?? false
     };
   }
   $effect(() => {
@@ -190,7 +192,9 @@
           if (m.cmd === 'primary') writer?.primary();
           else if (m.cmd === 'back') writer?.back();
           else if (m.cmd === 'pause') writer?.togglePause();
-          else writer?.finish();
+          else if (m.cmd === 'finish') writer?.finish();
+          else if (m.cmd === 'rec-pause') studio?.toggleRecordingPause();
+          else if (m.cmd === 'rec-stop') studio?.stopRecording();
         }
       };
     }
@@ -246,8 +250,15 @@
       replay: () => writer?.replay(),
       finish: () => writer?.finish(),
       rhythm: () => rhythmDialog?.open(),
-      record: () => studio?.openRecord(),
-      videos: () => void studio?.openVideos(),
+      // les fenêtres de l’enregistrement sont dans l’en-tête, caché en mode caméra
+      record: () => {
+        cam = false;
+        studio?.openRecord();
+      },
+      videos: () => {
+        cam = false;
+        void studio?.openVideos();
+      },
       'videos-folder': () => void d?.then((m) => m.openVideosFolder()),
       presenter,
       shortcuts: () => shortcuts?.open()
@@ -304,6 +315,47 @@
     document.body.classList.toggle('cam', cam);
   });
 
+  /* ---------- mode caméra : rien à l’écran ; les commandes n’apparaissent qu’au bord ---------- */
+  /** Commandes du bas (navigation, enregistrement) / barre d’annotations à droite. */
+  let camBottom = $state(false);
+  let camRight = $state(false);
+  let camHint = $state(false);
+  let camTimer: ReturnType<typeof setTimeout> | undefined;
+  const EDGE = 110;
+  function camPointer(e: PointerEvent): void {
+    if (!cam) return;
+    const bottom = e.clientY > innerHeight - EDGE;
+    const right = e.clientX > innerWidth - EDGE;
+    if (e.pointerType === 'mouse') {
+      // à la souris : visibles tant qu’elle est près du bord
+      camBottom = bottom;
+      camRight = right;
+      return;
+    }
+    // au doigt ou au stylet (pas de survol) : un appui près du bord les montre 4 s
+    if (e.type !== 'pointerdown' || !(bottom || right)) return;
+    camBottom ||= bottom;
+    camRight ||= right;
+    clearTimeout(camTimer);
+    camTimer = setTimeout(() => (camBottom = camRight = false), 4000);
+  }
+  $effect(() => {
+    document.body.classList.toggle('cam-right', cam && camRight);
+  });
+  $effect(() => {
+    if (!cam) {
+      camBottom = camRight = false;
+      return;
+    }
+    // aide de 3 s à l’entrée, seulement hors enregistrement (sinon elle serait dans la vidéo)
+    if ((untrack(() => studio?.recordingMs()) ?? null) !== null) return;
+    camHint = true;
+    const t = setTimeout(() => (camHint = false), 3000);
+    return () => clearTimeout(t);
+  });
+  const recOn = $derived(cam && (studio?.recordingMs() ?? null) !== null);
+  const recPaused = $derived(studio?.recordingPaused() ?? false);
+
   function setCps(v: number): void {
     prefs.rhythm.cps = Math.round(Math.min(LIMITS.cps[1], Math.max(LIMITS.cps[0], v)));
     savePrefs();
@@ -323,6 +375,15 @@
     const t = (e.composedPath()[0] ?? e.target) as HTMLElement | null;
     if (t?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open]'))
       return;
+    // Maj+P / Maj+S : pause et arrêt de la vidéo, même en mode caméra (avant les outils d’annotation)
+    if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'P' || e.key === 'S')) {
+      if (studio && studio.recordingMs() !== null) {
+        e.preventDefault();
+        if (e.key === 'P') studio.toggleRecordingPause();
+        else studio.stopRecording();
+        return;
+      }
+    }
     if (inkLayer?.key(e)) {
       e.preventDefault();
       return;
@@ -367,7 +428,7 @@
     i === ws.step ? 'cur' : i < ws.step || (i === ws.step && (ws.phase === 'done' || ws.phase === 'end')) ? 'done' : '';
 </script>
 
-<svelte:window onkeydown={onKey} onbeforeprint={beforePrint} />
+<svelte:window onkeydown={onKey} onbeforeprint={beforePrint} onpointermove={camPointer} onpointerdown={camPointer} />
 
 <div class="app" class:plan-open={planOpen}>
   <header class="top">
@@ -453,7 +514,12 @@
       </button>
     </div>
     <span class="sep" aria-hidden="true"></span>
-    <Studio bind:this={studio} title={library.current.title} chapter={stepTitle(Math.max(0, ws.step))} />
+    <Studio
+      bind:this={studio}
+      title={library.current.title}
+      chapter={stepTitle(Math.max(0, ws.step))}
+      onstop={() => (cam = false)}
+    />
     <button class="btn camb" onclick={() => (cam = true)} aria-label="Mode caméra" data-tip="Masquer l’interface · M">
       <ScanEye /><span class="hide-s">Caméra</span>
     </button>
@@ -581,7 +647,7 @@
   </footer>
 
   {#if cam}
-    <div class="pill" role="toolbar" aria-label="Mode caméra">
+    <div class="pill" class:show={camBottom} role="toolbar" aria-label="Mode caméra">
       <button aria-label="Précédent" onclick={() => writer?.back()}><ChevronLeft size={20} /></button>
       <span
         class="dot"
@@ -589,8 +655,28 @@
         class:type={ws.phase === 'writing' || ws.phase === 'holding'}
       ></span>
       <button class="nx" onclick={() => writer?.primary()}>Suivant →</button>
+      {#if recOn}
+        <span class="sep" aria-hidden="true"></span>
+        <span class="recdot" class:paused={recPaused} aria-hidden="true"></span>
+        <button
+          aria-label={recPaused ? 'Reprendre la vidéo' : 'Mettre la vidéo en pause'}
+          title="Maj+P"
+          onclick={() => studio?.toggleRecordingPause()}
+        >
+          {#if recPaused}<Play size={18} />{:else}<Pause size={18} />{/if}
+        </button>
+        <button aria-label="Arrêter la vidéo" title="Maj+S" onclick={() => studio?.stopRecording()}>
+          <Square size={16} />
+        </button>
+      {/if}
+      <span class="sep" aria-hidden="true"></span>
       <button aria-label="Quitter le mode caméra" onclick={() => (cam = false)}><X size={18} /></button>
     </div>
+    {#if camHint}
+      <p class="camhint" role="status">
+        Interface masquée · souris en bas : commandes · à droite : annotations · Échap : quitter
+      </p>
+    {/if}
   {/if}
 </div>
 
@@ -1004,6 +1090,51 @@
     box-shadow: var(--shadow-pop);
     z-index: 5;
   }
+  /* caché tant que la souris n’approche pas du bas : rien dans la vidéo */
+  .pill:not(.show):not(:focus-within) {
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 12px);
+  }
+  .pill {
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease,
+      visibility 0.18s;
+  }
+  .pill .sep {
+    width: 1px;
+    height: 22px;
+    margin: 0 4px;
+    background: var(--line);
+  }
+  .recdot {
+    width: 9px;
+    height: 9px;
+    margin: 0 4px 0 6px;
+    border-radius: 50%;
+    background: var(--rec);
+  }
+  .recdot.paused {
+    opacity: 0.4;
+  }
+  .camhint {
+    position: fixed;
+    left: 50%;
+    top: 18px;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--chrome) 88%, transparent);
+    backdrop-filter: blur(20px);
+    box-shadow: var(--shadow-pop);
+    color: var(--ink2);
+    font-size: 13px;
+    z-index: 6;
+    pointer-events: none;
+    white-space: nowrap;
+  }
   .pill button {
     min-width: 40px;
     height: 40px;
@@ -1046,6 +1177,19 @@
   :global(body.cam) .trans,
   :global(body.cam) .plan {
     display: none;
+  }
+  :global(body.cam .sheet-btn) {
+    visibility: hidden;
+  }
+  /* barre d’annotations : seulement quand la souris approche du bord droit */
+  :global(body.cam:not(.cam-right) .inkbar:not(:focus-within)) {
+    opacity: 0;
+    visibility: hidden;
+  }
+  :global(body.cam .inkbar) {
+    transition:
+      opacity 0.18s ease,
+      visibility 0.18s;
   }
   :global(body.cam) .mid {
     grid-template-columns: minmax(0, 1fr);
