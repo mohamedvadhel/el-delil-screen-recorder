@@ -11,7 +11,7 @@
     library,
     openLesson,
     removeLesson
-  } from './library.svelte';
+  } from './library-store.svelte';
 
   interface Props {
     /** Après la restauration d'une sauvegarde (relire les annotations affichées). */
