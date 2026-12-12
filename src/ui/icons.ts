@@ -3,6 +3,7 @@
  * Trait fin et taille unique réglés dans App.svelte (setLucideProps).
  */
 export { default as ArrowRight } from '@lucide/svelte/icons/arrow-right';
+export { default as Check } from '@lucide/svelte/icons/check';
 export { default as ChevronDown } from '@lucide/svelte/icons/chevron-down';
 export { default as ChevronLeft } from '@lucide/svelte/icons/chevron-left';
 export { default as CircleAlert } from '@lucide/svelte/icons/circle-alert';
@@ -51,3 +52,4 @@ export { default as ZoomIn } from '@lucide/svelte/icons/zoom-in';
 export { default as File } from '@lucide/svelte/icons/file';
 export { default as Undo } from '@lucide/svelte/icons/undo-2';
 export { default as Redo } from '@lucide/svelte/icons/redo-2';
+export { default as SquarePlay } from '@lucide/svelte/icons/square-play';

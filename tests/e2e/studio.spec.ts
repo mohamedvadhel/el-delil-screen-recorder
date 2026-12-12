@@ -52,6 +52,21 @@ test('enregistre l’onglet en MP4 avec des chapitres', async ({ page, browserNa
   const item = videos.getByRole('listitem').first();
   await expect(item).toContainText(/rattrapage-2026-exercice-1-.*\.(mp4|webm)/);
   await expect(item.getByLabel('Chapitres')).toContainText('00:00');
+  // kit YouTube : titre, description avec les chapitres, miniature PNG
+  await item.getByRole('button', { name: 'Kit YouTube' }).click();
+  const kit = page.getByRole('dialog', { name: 'Kit YouTube' });
+  await expect(kit.getByLabel('Titre', { exact: true })).toHaveValue(/Rattrapage 2026/);
+  await expect(kit.getByLabel('Description', { exact: true })).toHaveValue(/Chapitres :\n00:00/);
+  const thumb = page.waitForEvent('download');
+  await kit.getByRole('button', { name: /Télécharger la miniature/ }).click();
+  const png = await (await thumb).path();
+  const { readFileSync: readPng } = await import('node:fs');
+  const header = readPng(png);
+  expect(header.subarray(1, 4).toString('latin1')).toBe('PNG');
+  // largeur et hauteur dans l’en-tête IHDR
+  expect([header.readUInt32BE(16), header.readUInt32BE(20)]).toEqual([1280, 720]);
+  await kit.getByRole('button', { name: 'Fermer' }).click();
+  await expect(kit).toBeHidden();
   const download = page.waitForEvent('download');
   await item.getByRole('button', { name: 'Télécharger' }).click();
   const file = await download;
