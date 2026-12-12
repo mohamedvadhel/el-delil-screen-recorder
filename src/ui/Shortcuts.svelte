@@ -47,6 +47,7 @@
         ['1 2 3 / G', 'couleur / épaisseur'],
         ['V', 'pointeur (clic sur une image pour la modifier)'],
         ['I', 'poser une image (exercice, extrait de cours)'],
+        ['Échap', 'masquer l’image de rappel affichée'],
         ['Ctrl+Z / Ctrl+Maj+Z', 'annuler / rétablir'],
         ['C', 'effacer les annotations du cours'],
         ['B', 'brouillon de l’étape'],

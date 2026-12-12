@@ -40,6 +40,8 @@ export interface InkLayerOptions {
   width: () => WidthId;
   /** Après chaque modification des tracés (enregistrer, mettre à jour les boutons). */
   onCommit: () => void;
+  /** Calque au-dessus du tableau (images de rappel) : ses ancres passent avant celles du tableau. */
+  overlay?: () => ParentNode | null;
   /** Images posées, par ancre (dessinées sous les tracés). */
   pictures?: () => ReadonlyMap<string, readonly Picture[]>;
 }
@@ -178,6 +180,17 @@ export class InkLayer {
     }
   }
 
+  /**
+   * Ancres affichées. Quand une image de rappel est affichée, seul son calque compte (dessin,
+   * saisie) : le tableau est dessous, voilé. `all` : toutes, pour retrouver une ancre par son nom.
+   */
+  private anchorEls(all = false): Element[] {
+    const o = this.o.overlay?.();
+    const top = o ? [...o.querySelectorAll('[data-anchor]')] : [];
+    if (top.length && !all) return top;
+    return [...this.o.root().querySelectorAll('[data-anchor]'), ...top];
+  }
+
   /** Position d'une ancre à l'écran (null si elle n'est pas affichée). */
   anchorRect(id: string): DOMRect | null {
     const r = this.anchorEl(id)?.getBoundingClientRect();
@@ -189,7 +202,7 @@ export class InkLayer {
     const all = this.o.pictures?.();
     if (!all?.size) return null;
     let found: { anchor: string; pic: Picture } | null = null;
-    for (const el of this.o.root().querySelectorAll('[data-anchor]')) {
+    for (const el of this.anchorEls()) {
       const id = (el as HTMLElement).dataset['anchor'] ?? '';
       const list = all.get(id);
       if (!list?.length) continue;
@@ -243,8 +256,7 @@ export class InkLayer {
   }
 
   private anchorEl(id: string): Element | null {
-    for (const el of this.o.root().querySelectorAll('[data-anchor]'))
-      if ((el as HTMLElement).dataset['anchor'] === id) return el;
+    for (const el of this.anchorEls(true)) if ((el as HTMLElement).dataset['anchor'] === id) return el;
     return null;
   }
 
@@ -310,7 +322,7 @@ export class InkLayer {
     if (pics?.size) this.drawPictures(ctx, pics, area);
     if (ids.size) {
       const origin = this.o.dry.getBoundingClientRect();
-      for (const el of this.o.root().querySelectorAll('[data-anchor]')) {
+      for (const el of this.anchorEls()) {
         const id = (el as HTMLElement).dataset['anchor'] ?? '';
         if (!ids.has(id)) continue;
         const r = el.getBoundingClientRect();
@@ -339,7 +351,7 @@ export class InkLayer {
   private drawPictures(ctx: CanvasRenderingContext2D, pics: ReadonlyMap<string, readonly Picture[]>, area: Rect): void {
     const origin = this.o.dry.getBoundingClientRect();
     const used = new Set<string>();
-    for (const el of this.o.root().querySelectorAll('[data-anchor]')) {
+    for (const el of this.anchorEls()) {
       const id = (el as HTMLElement).dataset['anchor'] ?? '';
       const list = pics.get(id);
       if (!list?.length) continue;
@@ -397,7 +409,7 @@ export class InkLayer {
   private pick(x: number, y: number): Anchor | null {
     let best: Anchor | null = null;
     let bestD = Infinity;
-    for (const el of this.o.root().querySelectorAll('[data-anchor]')) {
+    for (const el of this.anchorEls()) {
       const r = el.getBoundingClientRect();
       if (!r.width) continue;
       const id = (el as HTMLElement).dataset['anchor'] ?? '';
