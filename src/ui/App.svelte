@@ -519,6 +519,7 @@
       title={library.current.title}
       chapter={stepTitle(Math.max(0, ws.step))}
       onstop={() => (cam = false)}
+      meta={lesson.meta}
     />
     <button class="btn camb" onclick={() => (cam = true)} aria-label="Mode caméra" data-tip="Masquer l’interface · M">
       <ScanEye /><span class="hide-s">Caméra</span>

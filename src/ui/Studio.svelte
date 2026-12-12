@@ -11,6 +11,7 @@
     type Quality
   } from '../record/quality';
   import { disk, listVideos, removeVideo, videoBlob, type VideoInfo } from '../record/videos';
+  import type { Meta } from '../core';
   import { DESKTOP } from '../platform';
   import { saveBlob } from './files';
   import {
@@ -26,7 +27,8 @@
     Trash,
     Video,
     Webcam,
-    X
+    X,
+    SquarePlay
   } from './icons';
 
   interface Props {
@@ -36,8 +38,18 @@
     chapter: string;
     /** Fin d'un enregistrement (pour quitter le mode caméra et montrer « Mes vidéos »). */
     onstop?: () => void;
+    /** En-tête du cours (niveau, chapitre), pour le kit YouTube. */
+    meta?: Meta;
   }
-  const { title, chapter, onstop }: Props = $props();
+  const { title, chapter, onstop, meta = {} }: Props = $props();
+
+  // kit YouTube : chargé seulement quand on l’ouvre (hors du JavaScript de démarrage)
+  let Kit = $state<typeof import('./YoutubeKit.svelte').default | null>(null);
+  let kitFor = $state<VideoInfo | null>(null);
+  async function openKit(v: VideoInfo): Promise<void> {
+    Kit ??= (await import('./YoutubeKit.svelte')).default;
+    kitFor = v;
+  }
 
   const recorder = new Recorder();
   let phase = $state<'idle' | 'starting' | 'recording' | 'paused' | 'saving'>('idle');
@@ -372,6 +384,7 @@
             <button class="btn main" onclick={() => void download(v)}>
               {#if DESKTOP}<FolderOpen size={17} />Afficher dans le dossier{:else}<Download size={17} />Télécharger{/if}
             </button>
+            <button class="btn" onclick={() => void openKit(v)}><SquarePlay size={17} />Kit YouTube</button>
             {#if v.chapters}<button class="btn" onclick={() => void copyChapters(v)}>
                 <Copy size={17} />Copier les chapitres
               </button>{/if}
@@ -384,6 +397,10 @@
     </ul>
   </div>
 </dialog>
+
+{#if Kit && kitFor}
+  <Kit {title} {meta} chapters={kitFor.chapters} video={kitFor.name} onclose={() => (kitFor = null)} />
+{/if}
 
 {#if error}<p class="toast" role="alert">
     {error} <button aria-label="Fermer" onclick={() => (error = '')}><X size={16} /></button>
