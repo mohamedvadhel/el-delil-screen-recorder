@@ -10,6 +10,8 @@
     sheetAnchor,
     type InkColor,
     type InkJSON,
+    type Picture,
+    PICTURE_LIMITS,
     type Sheet,
     type Tool,
     type WidthId
@@ -25,6 +27,7 @@
     File,
     Flashlight,
     Highlighter,
+    ImagePlus,
     MousePointer,
     MoveUpRight,
     Pen,
@@ -48,8 +51,10 @@
     /** Étape en cours (-1 avant le début) : cible de la touche B. */
     step: number;
     skin: string;
+    /** Choix ou modification d'une image : la vidéo est mise en pause pendant ce temps. */
+    onediting?: (on: boolean) => void;
   }
-  const { stage, col, lesson, lessonId, step, skin }: Props = $props();
+  const { stage, col, lesson, lessonId, step, skin, onediting }: Props = $props();
 
   let dry: HTMLCanvasElement | undefined = $state();
   let wet: HTMLCanvasElement | undefined = $state();
@@ -59,6 +64,15 @@
   // état interne non réactif : le DOM des brouillons est mis à jour à la main
   // eslint-disable-next-line svelte/prefer-svelte-reactivity
   let sheets = new Map<string, Sheet>();
+  // images posées, par ancre (dessinées par le calque sec)
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity
+  let pics = new Map<string, Picture[]>();
+  let editing = $state<{ anchor: string; pic: Picture } | null>(null);
+  let Editor = $state<typeof import('./PictureEditor.svelte').default | null>(null);
+  let fileInput: HTMLInputElement | undefined = $state();
+  let picMsg = $state('');
+  let removed = $state<{ anchor: string; pic: Picture; i: number } | null>(null);
+  let removedTimer: ReturnType<typeof setTimeout> | undefined;
   let current = '';
   /** Les annotations du cours courant sont chargées : on peut les enregistrer. */
   let loaded = false;
@@ -107,7 +121,8 @@
       tool: () => ink.tool,
       color: () => ink.color,
       width: () => ink.width,
-      onCommit: commit
+      onCommit: commit,
+      pictures: () => pics
     });
     layer = l;
     untrack(readColors);
@@ -145,6 +160,8 @@
     loaded = false;
     store = new InkStore();
     sheets = new Map();
+    pics = new Map();
+    if (editing) endEditing();
     ink.page = 0;
     ink.pages = 1;
     sync();
@@ -157,12 +174,15 @@
     const changed = early.size > 0 || sheets.size > 0 || ink.pages > d.pages;
     for (const [a, list] of early) d.anchors.set(a, [...(d.anchors.get(a) ?? []), ...list]);
     for (const [id, sh] of sheets) d.sheets.set(id, sh);
+    for (const [a, list] of pics) d.pics?.set(a, [...(d.pics.get(a) ?? []), ...list]);
+    const changedPics = pics.size > 0;
     loaded = true;
+    pics = d.pics ?? new Map();
     store = new InkStore(d.anchors);
     sheets = d.sheets;
     ink.pages = Math.max(d.pages, ink.pages);
     ink.page = Math.min(ink.page, ink.pages);
-    if (changed) commit();
+    if (changed || changedPics) commit();
     if (ink.zoom) toggleZoom();
     sync();
     layer?.refresh();
@@ -191,7 +211,7 @@
     saveTimer = undefined;
     if (!current || !loaded) return;
     const id = current;
-    void saveInk(id, { anchors: store.snapshot(), sheets, pages: ink.pages }).then((e) => (ink.saveError = e));
+    void saveInk(id, { anchors: store.snapshot(), sheets, pages: ink.pages, pics }).then((e) => (ink.saveError = e));
   }
 
   onMount(() => {
@@ -280,6 +300,121 @@
   }
   const togglePage = (): Promise<void> => showPage(ink.page ? 0 : 1);
 
+  /* ---------- images ---------- */
+
+  const picCount = (): number => [...pics.values()].reduce((n, l) => n + l.length, 0);
+
+  /** Choisir une image dans les fichiers : la vidéo est en pause pendant le choix. */
+  function addPicture(): void {
+    if (editing) endEditing();
+    if (picCount() >= PICTURE_LIMITS.count) {
+      picMsg = `${PICTURE_LIMITS.count} images au plus par cours : supprime-en une d’abord.`;
+      return;
+    }
+    if (!fileInput) return;
+    fileInput.value = '';
+    onediting?.(true);
+    fileInput.click();
+  }
+
+  async function picked(): Promise<void> {
+    const file = fileInput?.files?.[0];
+    if (!file) return onediting?.(false);
+    try {
+      const [{ loadPicture }, ed] = await Promise.all([import('./picture'), import('./PictureEditor.svelte')]);
+      Editor = ed.default;
+      const img = await loadPicture(file);
+      const c = layer?.centerAnchor();
+      if (!c) throw new Error('aucune zone du tableau n’est affichée');
+      let w = Math.min(0.7, c.width * 0.6);
+      w = Math.max(PICTURE_LIMITS.w[0], Math.min(w, (c.height * 0.7) / img.ratio));
+      const pic: Picture = {
+        id: `img-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        src: img.src,
+        ratio: img.ratio,
+        x: c.x,
+        y: c.y,
+        w,
+        rot: 0,
+        crop: [0, 0, 0, 0]
+      };
+      pics.set(c.anchor, [...(pics.get(c.anchor) ?? []), pic]);
+      editing = { anchor: c.anchor, pic };
+      layer?.refresh();
+      commit();
+    } catch (e) {
+      picMsg = `Image non ajoutée : ${(e as Error).message}.`;
+      onediting?.(false);
+    }
+  }
+
+  async function select(anchor: string, pic: Picture): Promise<void> {
+    Editor ??= (await import('./PictureEditor.svelte')).default;
+    onediting?.(true);
+    editing = { anchor, pic };
+  }
+
+  function updatePic(p: Picture): void {
+    const e = editing;
+    if (!e) return;
+    const list = pics.get(e.anchor) ?? [];
+    pics.set(
+      e.anchor,
+      list.map((x) => (x.id === p.id ? p : x))
+    );
+    editing = { anchor: e.anchor, pic: p };
+    layer?.refresh();
+  }
+
+  function endEditing(): void {
+    editing = null;
+    onediting?.(false);
+  }
+
+  function deletePic(): void {
+    const e = editing;
+    if (!e) return;
+    const list = pics.get(e.anchor) ?? [];
+    const i = list.findIndex((x) => x.id === e.pic.id);
+    pics.set(
+      e.anchor,
+      list.filter((x) => x.id !== e.pic.id)
+    );
+    removed = { anchor: e.anchor, pic: e.pic, i };
+    clearTimeout(removedTimer);
+    removedTimer = setTimeout(() => (removed = null), 8000);
+    endEditing();
+    layer?.refresh();
+    commit();
+  }
+
+  function restorePic(): void {
+    const r = removed;
+    if (!r) return;
+    const list = [...(pics.get(r.anchor) ?? [])];
+    list.splice(Math.max(0, r.i), 0, r.pic);
+    pics.set(r.anchor, list);
+    removed = null;
+    layer?.refresh();
+    commit();
+  }
+
+  // pointeur : un clic sur une image la sélectionne
+  $effect(() => {
+    const host = stage?.parentElement;
+    if (!host) return;
+    const down = (e: PointerEvent): void => {
+      if (ink.tool !== 'none' || editing || !layer) return;
+      const hit = layer.pictureAt(e.clientX, e.clientY);
+      if (!hit) return;
+      e.preventDefault();
+      e.stopPropagation();
+      void select(hit.anchor, hit.pic);
+    };
+    host.addEventListener('pointerdown', down, true);
+    return () => host.removeEventListener('pointerdown', down, true);
+  });
+
   /* ---------- brouillons ---------- */
 
   const sheetRO = new ResizeObserver((entries) => {
@@ -308,7 +443,7 @@
 
   /** Annotations et brouillons du cours ouvert (export .tableau.zip). */
   export function snapshot(): InkJSON | null {
-    return loaded ? inkToJSON({ anchors: store.snapshot(), sheets, pages: ink.pages }) : null;
+    return loaded ? inkToJSON({ anchors: store.snapshot(), sheets, pages: ink.pages, pics }) : null;
   }
 
   /** Relit les annotations du cours ouvert (après la restauration d'une sauvegarde). */
@@ -375,6 +510,17 @@
   /** Raccourcis des annotations ; renvoie true si la touche a été utilisée. */
   export function key(e: KeyboardEvent): boolean {
     const k = e.key.toLowerCase();
+    if (editing) {
+      if (e.ctrlKey || e.metaKey) return false;
+      if (k === 'escape' || k === 'enter') endEditing();
+      else if (k === 'delete' || k === 'backspace') deletePic();
+      // pendant la modification d'une image, les autres touches ne pilotent pas le tableau
+      return true;
+    }
+    if (k === 'i' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      addPicture();
+      return true;
+    }
     if (e.ctrlKey || e.metaKey) {
       if (e.altKey) return false;
       if (k === 'z' && !e.shiftKey) undo();
@@ -418,6 +564,38 @@
 </script>
 
 <canvas class="ink-dry" bind:this={dry} aria-hidden="true"></canvas>
+
+<input
+  class="pic-file"
+  type="file"
+  accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif,image/*"
+  bind:this={fileInput}
+  onchange={() => void picked()}
+  oncancel={() => onediting?.(false)}
+  aria-hidden="true"
+  tabindex="-1"
+/>
+
+{#if Editor && editing}
+  <Editor
+    pic={editing.pic}
+    rect={() => (editing ? (layer?.anchorRect(editing.anchor) ?? null) : null)}
+    onchange={updatePic}
+    oncommit={commit}
+    ondelete={deletePic}
+    ondone={endEditing}
+  />
+{/if}
+
+{#if picMsg}
+  <p class="pic-toast" role="alert">
+    {picMsg}<button aria-label="Fermer" onclick={() => (picMsg = '')}><X size={16} /></button>
+  </p>
+{:else if removed}
+  <p class="pic-toast" role="status">
+    Image supprimée.<button class="undo" onclick={restorePic}>Remettre</button>
+  </p>
+{/if}
 
 {#if ink.page}
   <div class="pagewrap" bind:this={pageWrap}>
@@ -488,6 +666,10 @@
       <span class="lb" aria-hidden="true">{t.label}</span>
     </button>
   {/each}
+  <button class="tb" aria-label="Image" title="Poser une image (I)" onclick={addPicture}>
+    <ImagePlus size={18} strokeWidth={1.75} />
+    <span class="lb" aria-hidden="true">Image</span>
+  </button>
   <hr />
   <div class="grid2">
     {#each COLOR_LIST as c, i (c)}
@@ -548,6 +730,46 @@
 {#if ink.saveError}<p class="ink-err" role="alert">{ink.saveError}</p>{/if}
 
 <style>
+  .pic-file {
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    left: -10px;
+    top: -10px;
+  }
+  .pic-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 96px;
+    transform: translateX(-50%);
+    z-index: 31;
+    margin: 0;
+    padding: 8px 8px 8px 16px;
+    border-radius: 10px;
+    background: var(--raise);
+    color: var(--ink);
+    box-shadow: var(--shadow-pop);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 14px;
+  }
+  .pic-toast button {
+    display: grid;
+    place-items: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--fill);
+    cursor: pointer;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+  }
   canvas {
     position: absolute;
     left: 0;

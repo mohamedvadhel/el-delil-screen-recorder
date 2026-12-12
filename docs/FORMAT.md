@@ -89,7 +89,9 @@ Pour transmettre un cours avec ses annotations (bouton **Partager**), l'applicat
 | Fichier | Contenu |
 |---|---|
 | `cours.tableau.md` | le texte du cours, au format décrit ci-dessus |
-| `annotations.json` | facultatif : `{ "v": 1, "anchors": { ancre: [tracés] }, "sheets": { étape: brouillon }, "pages": n }` |
+| `annotations.json` | facultatif : `{ "v": 1, "anchors": { ancre: [tracés] }, "sheets": { étape: brouillon }, "pages": n, "pics": { ancre: [images] } }` |
 | `studio-tableau.json` | `{ "app": "studio-tableau", "v": 1, "id": …, "exportedAt": … }` : garde l'identifiant du cours, donc le lien avec ses annotations |
+
+Une image posée sur le tableau (`pics`) est un objet `{ "id", "src", "ratio", "x", "y", "w", "rot", "crop" }` : `src` est une data URL PNG, JPEG ou WebP (environ 3 Mo au plus, jamais une adresse distante) ; `ratio` le rapport hauteur / largeur de l'image d'origine ; `x`, `y` le centre de la partie visible et `w` la largeur de l'image entière, en largeurs d'ancre comme les tracés ; `rot` l'angle en degrés ; `crop` la part retirée de chaque côté (gauche, haut, droite, bas, de 0 à 1). 60 images au plus par cours.
 
 À l'import (**Ouvrir…**), seul le cours est obligatoire : une archive refaite à la main avec un unique `.md`, éventuellement dans un dossier et compressée, est acceptée. Les annotations invalides sont ignorées.

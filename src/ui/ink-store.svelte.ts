@@ -69,6 +69,7 @@ export async function loadInk(id: string): Promise<InkData> {
 const isEmpty = (d: InkData): boolean =>
   ![...d.anchors.values()].some((l) => l.length) &&
   ![...d.sheets.values()].some((s) => s.open || s.text) &&
+  ![...(d.pics?.values() ?? [])].some((l) => l.length) &&
   d.pages === 1;
 
 /** Enregistre ; renvoie un message d'erreur si l'enregistrement échoue. */

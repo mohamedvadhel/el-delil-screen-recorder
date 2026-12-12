@@ -129,3 +129,72 @@ test('page blanche, projecteur et loupe', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('.spot')).toHaveCount(0);
 });
+
+/** Petite image PNG (rectangle clair avec une bande sombre), fabriquée dans la page. */
+async function samplePng(page: Page): Promise<Buffer> {
+  const url = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 400;
+    c.height = 200;
+    const g = c.getContext('2d');
+    if (!g) return '';
+    g.fillStyle = '#f6f1e3';
+    g.fillRect(0, 0, 400, 200);
+    g.fillStyle = '#123';
+    g.fillRect(40, 80, 320, 40);
+    return c.toDataURL('image/png');
+  });
+  return Buffer.from(url.split(',')[1] ?? '', 'base64');
+}
+
+test('pose une image, la rogne, la pivote, la retrouve après rechargement et la supprime', async ({ page }) => {
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Image', exact: true }).click();
+  await (await chooser).setFiles({ name: 'exercice.png', mimeType: 'image/png', buffer: await samplePng(page) });
+  const bar = page.getByRole('toolbar', { name: 'Modifier l’image' });
+  await expect(bar).toBeVisible();
+  const frame = page.getByRole('application', { name: /Image sélectionnée/ });
+  const before = await frame.boundingBox();
+  if (!before) throw new Error('cadre introuvable');
+  // rognage : le bas remonte jusqu'à ne garder qu'une bande
+  await bar.getByRole('button', { name: 'Rogner' }).click();
+  const bottom = frame.locator('.edge.b');
+  const hb = await bottom.boundingBox();
+  if (!hb) throw new Error('poignée introuvable');
+  await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(hb.x + hb.width / 2, hb.y - before.height * 0.4, { steps: 5 });
+  await page.mouse.up();
+  await bar.getByRole('button', { name: 'Fin du rognage' }).click();
+  const after = await frame.boundingBox();
+  expect(after?.height ?? 0).toBeLessThan(before.height * 0.7);
+  // angle précis
+  await bar.getByRole('spinbutton', { name: 'Angle' }).fill('-12');
+  await bar.getByRole('spinbutton', { name: 'Angle' }).press('Tab');
+  await expect(frame).toHaveAttribute('style', /rotate\(-12deg\)/);
+  await bar.getByRole('button', { name: 'Terminé' }).click();
+  await expect(bar).toBeHidden();
+  // l'image est dessinée sur le tableau
+  const box = (await page.locator('.stage').boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  await page.waitForTimeout(600);
+  await page.reload();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('f');
+  await expect(page.locator('.stat')).toContainText('terminée');
+  await page.waitForTimeout(300);
+  // pointeur : un clic sur l'image la sélectionne
+  await page.keyboard.press('v');
+  await page.mouse.click(after ? after.x + after.width / 2 : cx, after ? after.y + after.height / 2 : cy);
+  await expect(bar).toBeVisible();
+  await expect(bar.getByRole('spinbutton', { name: 'Angle' })).toHaveValue('-12');
+  await page.keyboard.press('Delete');
+  await expect(bar).toBeHidden();
+  await expect(page.getByRole('status').filter({ hasText: 'Image supprimée' })).toBeVisible();
+  await page.getByRole('button', { name: 'Remettre' }).click();
+  await page.mouse.click(after ? after.x + after.width / 2 : cx, after ? after.y + after.height / 2 : cy);
+  await expect(bar).toBeVisible();
+  await bar.getByRole('button', { name: 'Supprimer' }).click();
+  await expect(bar).toBeHidden();
+});

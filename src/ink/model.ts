@@ -57,6 +57,128 @@ export const LIMITS = {
 
 export const DEFAULT_SHEET_HEIGHT = 260;
 
+/**
+ * Image posée sur le tableau (exercice, extrait de cours). Mêmes coordonnées que les tracés.
+ * `x`, `y` : centre de la partie visible ; `w` : largeur de l'image entière (avant rognage) ;
+ * `rot` : angle en degrés, autour du centre visible ; `crop` : part retirée de chaque côté
+ * (gauche, haut, droite, bas), de 0 à 1, mesurée sur l'image d'origine.
+ */
+export interface Picture {
+  id: string;
+  /** Image en data URL (JPEG, PNG ou WebP), réduite à l'import. */
+  src: string;
+  /** Hauteur / largeur de l'image d'origine. */
+  ratio: number;
+  x: number;
+  y: number;
+  w: number;
+  rot: number;
+  crop: [l: number, t: number, r: number, b: number];
+}
+
+export const PICTURE_LIMITS = {
+  /** Images au plus par cours. */
+  count: 60,
+  /** Taille d'une image (caractères de la data URL, environ 3 Mo). */
+  src: 4_000_000,
+  /** Partie visible minimale, en fraction de l'image d'origine. */
+  minPart: 0.02,
+  w: [0.02, 4] as const
+} as const;
+
+const PICTURE_SRC = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
+
+/** Taille affichée de la partie visible (largeurs d'ancre). */
+export function pictureSize(p: Picture): { w: number; h: number } {
+  const [l, t, r, b] = p.crop;
+  return { w: p.w * (1 - l - r), h: p.w * p.ratio * (1 - t - b) };
+}
+
+/** Boîte englobante d'une image tournée (largeurs d'ancre). */
+export function pictureBox(p: Picture): { minX: number; minY: number; maxX: number; maxY: number } {
+  const { w, h } = pictureSize(p);
+  const a = (p.rot * Math.PI) / 180;
+  const c = Math.abs(Math.cos(a));
+  const sn = Math.abs(Math.sin(a));
+  const hw = (w * c + h * sn) / 2;
+  const hh = (w * sn + h * c) / 2;
+  return { minX: p.x - hw, minY: p.y - hh, maxX: p.x + hw, maxY: p.y + hh };
+}
+
+/** Le point (largeurs d'ancre) est-il sur la partie visible de l'image ? */
+export function hitPicture(p: Picture, x: number, y: number, margin = 0): boolean {
+  const { w, h } = pictureSize(p);
+  const a = (-p.rot * Math.PI) / 180;
+  const dx = x - p.x;
+  const dy = y - p.y;
+  const lx = dx * Math.cos(a) - dy * Math.sin(a);
+  const ly = dx * Math.sin(a) + dy * Math.cos(a);
+  return Math.abs(lx) <= w / 2 + margin && Math.abs(ly) <= h / 2 + margin;
+}
+
+/** Angle ramené dans ]-180, 180]. */
+export function normAngle(deg: number): number {
+  let a = deg % 360;
+  if (a > 180) a -= 360;
+  if (a <= -180) a += 360;
+  return Math.round(a * 10) / 10;
+}
+
+/**
+ * Rogne un bord de l'image : `side` (0 gauche, 1 haut, 2 droite, 3 bas) avance de `d` (largeurs
+ * d'ancre, vers l'intérieur si positif). Le bord opposé ne bouge pas : le centre se déplace.
+ */
+export function cropSide(p: Picture, side: 0 | 1 | 2 | 3, d: number): Picture {
+  const crop: Picture['crop'] = [...p.crop];
+  const full = side % 2 === 0 ? p.w : p.w * p.ratio;
+  const other = ((side + 2) % 4) as 0 | 1 | 2 | 3;
+  const max = 1 - crop[other] - PICTURE_LIMITS.minPart;
+  const next = Math.min(max, Math.max(0, crop[side] + d / full));
+  const moved = (next - crop[side]) * full;
+  crop[side] = next;
+  // déplacement du centre, dans le repère de l'image puis dans celui de l'ancre
+  const sign = side < 2 ? 1 : -1;
+  const lx = side % 2 === 0 ? (sign * moved) / 2 : 0;
+  const ly = side % 2 === 1 ? (sign * moved) / 2 : 0;
+  const a = (p.rot * Math.PI) / 180;
+  return {
+    ...p,
+    crop,
+    x: p.x + lx * Math.cos(a) - ly * Math.sin(a),
+    y: p.y + lx * Math.sin(a) + ly * Math.cos(a)
+  };
+}
+
+const round = (v: number, n = 10_000): number => Math.round(v * n) / n;
+
+export function pictureFromJSON(v: unknown): Picture | null {
+  if (!isObj(v)) return null;
+  const { id, src, ratio, x, y, w, rot, crop } = v;
+  if (typeof id !== 'string' || !/^[\w-]{1,40}$/.test(id)) return null;
+  if (typeof src !== 'string' || src.length > PICTURE_LIMITS.src || !PICTURE_SRC.test(src)) return null;
+  if (!finite(ratio) || ratio <= 0.01 || ratio > 100) return null;
+  if (!finite(x) || !finite(y) || Math.abs(x) > 10 || Math.abs(y) > 100) return null;
+  if (!finite(w) || w < PICTURE_LIMITS.w[0] || w > PICTURE_LIMITS.w[1]) return null;
+  const c = Array.isArray(crop) && crop.length === 4 && crop.every(finite) ? (crop as number[]) : [0, 0, 0, 0];
+  const [l, t, r, b] = c.map((k) => clamp(k ?? 0, 0, 1)) as Picture['crop'];
+  const m = PICTURE_LIMITS.minPart;
+  if (l + r > 1 - m || t + b > 1 - m) return null;
+  return { id, src, ratio, x, y, w, rot: normAngle(finite(rot) ? rot : 0), crop: [l, t, r, b] };
+}
+
+export function pictureToJSON(p: Picture): Picture {
+  return {
+    id: p.id,
+    src: p.src,
+    ratio: round(p.ratio, 1e6),
+    x: round(p.x),
+    y: round(p.y),
+    w: round(p.w),
+    rot: normAngle(p.rot),
+    crop: p.crop.map((k) => round(k)) as Picture['crop']
+  };
+}
+
 /** Suffixe de l'ancre du brouillon d'une étape. */
 export const sheetAnchor = (stepId: string): string => `${stepId}~brouillon`;
 /** Ancre de la page blanche numéro n (à partir de 1). */
@@ -90,6 +212,8 @@ export interface InkJSON {
   anchors: Record<string, StrokeJSON[]>;
   sheets?: Record<string, Sheet>;
   pages?: number;
+  /** Images posées, par ancre. */
+  pics?: Record<string, Picture[]>;
 }
 
 export function strokeToJSON(s: Stroke): StrokeJSON {
@@ -143,11 +267,12 @@ export interface InkData {
   anchors: Map<string, Stroke[]>;
   sheets: Map<string, Sheet>;
   pages: number;
+  pics?: Map<string, Picture[]>;
 }
 
 /** Valide des données enregistrées. Les parties invalides sont ignorées, jamais lancées en exception. */
 export function inkFromJSON(v: unknown): InkData {
-  const out: InkData = { anchors: new Map(), sheets: new Map(), pages: 1 };
+  const out: InkData = { anchors: new Map(), sheets: new Map(), pages: 1, pics: new Map() };
   if (!isObj(v) || v['v'] !== 1) return out;
   const anchors = v['anchors'];
   if (isObj(anchors)) {
@@ -170,6 +295,23 @@ export function inkFromJSON(v: unknown): InkData {
   }
   const pages = v['pages'];
   if (finite(pages)) out.pages = Math.round(clamp(pages, 1, LIMITS.pages));
+  const pics = v['pics'];
+  if (isObj(pics)) {
+    let n = 0;
+    const ids = new Set<string>();
+    for (const [id, list] of Object.entries(pics).slice(0, LIMITS.anchors)) {
+      if (!Array.isArray(list) || id.length > 200) continue;
+      const ok: Picture[] = [];
+      for (const j of list) {
+        const p = n < PICTURE_LIMITS.count ? pictureFromJSON(j) : null;
+        if (!p || ids.has(p.id)) continue;
+        ids.add(p.id);
+        ok.push(p);
+        n++;
+      }
+      if (ok.length) out.pics?.set(id, ok);
+    }
+  }
   return out;
 }
 
@@ -178,5 +320,9 @@ export function inkToJSON(d: InkData): InkJSON {
   for (const [id, list] of d.anchors) if (list.length) anchors[id] = list.map(strokeToJSON);
   const sheets: Record<string, Sheet> = {};
   for (const [id, s] of d.sheets) if (s.open || s.text || s.height !== DEFAULT_SHEET_HEIGHT) sheets[id] = { ...s };
-  return { v: 1, anchors, sheets, pages: d.pages };
+  const out: InkJSON = { v: 1, anchors, sheets, pages: d.pages };
+  const pics: Record<string, Picture[]> = {};
+  for (const [id, list] of d.pics ?? []) if (list.length) pics[id] = list.map(pictureToJSON);
+  if (Object.keys(pics).length) out.pics = pics;
+  return out;
 }

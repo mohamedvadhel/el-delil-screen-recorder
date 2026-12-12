@@ -54,3 +54,6 @@ export { default as Undo } from '@lucide/svelte/icons/undo-2';
 export { default as Redo } from '@lucide/svelte/icons/redo-2';
 export { default as SquarePlay } from '@lucide/svelte/icons/square-play';
 export { default as Scissors } from '@lucide/svelte/icons/scissors';
+export { default as ImagePlus } from '@lucide/svelte/icons/image-plus';
+export { default as Crop } from '@lucide/svelte/icons/crop';
+export { default as RotateCw } from '@lucide/svelte/icons/rotate-cw';
