@@ -81,6 +81,10 @@
   let removedTimer: ReturnType<typeof setTimeout> | undefined;
   // images de rappel : liste (pour le panneau) et rappel affiché
   let recalls = $state<{ anchor: string; src: string }[]>([]);
+  // miniatures pour la fenêtre présentateur, par image (data URL d'origine → miniature)
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity
+  const thumbCache = new Map<string, string>();
+  let thumbs = $state<Record<string, string>>({});
   let recall = $state<string | null>(null);
   let recallWrap: HTMLElement | undefined = $state();
   let trayOpen = $state(false);
@@ -331,6 +335,44 @@
       next.some((r, i) => r.anchor !== recalls[i]?.anchor || r.src !== recalls[i]?.src)
     )
       recalls = next;
+    for (const r of next) void makeThumb(r.src);
+  }
+
+  /** Miniature JPEG de 160 px (envoyée à la fenêtre présentateur à la place de l'image entière). */
+  async function makeThumb(src: string): Promise<void> {
+    if (!src || thumbCache.has(src)) return;
+    thumbCache.set(src, '');
+    const img = new Image();
+    img.src = src;
+    try {
+      await img.decode();
+    } catch {
+      return;
+    }
+    const k = 160 / Math.max(img.naturalWidth, img.naturalHeight, 1);
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k));
+    c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height);
+    const t = c.toDataURL('image/jpeg', 0.7);
+    thumbCache.set(src, t);
+    thumbs = { ...thumbs, [src]: t };
+  }
+
+  /** Rappels pour la fenêtre présentateur (réactif). */
+  export function recallsInfo(): { list: { anchor: string; thumb: string }[]; shown: string | null } {
+    return { list: recalls.map((r) => ({ anchor: r.anchor, thumb: thumbs[r.src] ?? '' })), shown: recall };
+  }
+
+  /** Fenêtre présentateur : affiche ce rappel (null : masque). */
+  export function showRecall(anchor: string | null): void {
+    if (anchor !== null && !recalls.some((r) => r.anchor === anchor)) return;
+    if (recall !== anchor) void toggleRecall(anchor ?? recall);
+  }
+
+  /** Fenêtre présentateur : place le rappel affiché. */
+  export function moveRecall(where: 'gauche' | 'centre' | 'droite'): void {
+    placeRecall(where);
   }
 
   /** Affiche ou masque une image de rappel (le tableau reste dessous). */

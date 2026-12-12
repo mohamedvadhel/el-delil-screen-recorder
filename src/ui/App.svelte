@@ -173,7 +173,9 @@
       current: stepInfo(ws.step),
       next: stepInfo(ws.step + 1),
       recording: studio?.recordingMs() ?? null,
-      recPaused: studio?.recordingPaused() ?? false
+      recPaused: studio?.recordingPaused() ?? false,
+      recalls: inkLayer?.recallsInfo().list ?? [],
+      recall: inkLayer?.recallsInfo().shown ?? null
     };
   }
   $effect(() => {
@@ -195,7 +197,8 @@
           else if (m.cmd === 'finish') writer?.finish();
           else if (m.cmd === 'rec-pause') studio?.toggleRecordingPause();
           else if (m.cmd === 'rec-stop') studio?.stopRecording();
-        }
+        } else if (m?.type === 'recall') inkLayer?.showRecall(m.anchor);
+        else if (m?.type === 'recall-place') inkLayer?.moveRecall(m.where);
       };
     }
     return () => channel?.close();
