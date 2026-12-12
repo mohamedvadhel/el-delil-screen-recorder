@@ -42,6 +42,7 @@
       'Annotations',
       [
         ['D / H', 'stylo / surligneur'],
+        ['Stylo immobile ½ s', 'le trait devient une forme nette (droite, cercle, rectangle, triangle)'],
         ['A / O / Q', 'flèche / cercle / cadre'],
         ['E / L', 'gomme / laser'],
         ['1 2 3 / G', 'couleur / épaisseur'],

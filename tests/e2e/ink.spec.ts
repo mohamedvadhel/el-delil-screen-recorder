@@ -238,3 +238,52 @@ test('image de rappel : affichée et masquée d’un clic, annotée, placée à 
   await expect(strokes(page)).toHaveAttribute('data-strokes', '0');
   await expect(tray.getByRole('button', { name: 'Rappel 1' })).toHaveCount(0);
 });
+
+/** Outils des tracés enregistrés (IndexedDB), dans l'ordre. */
+async function savedTools(page: Page): Promise<string[]> {
+  return page.evaluate(
+    () =>
+      new Promise<string[]>((resolve) => {
+        const req = indexedDB.open('studio-tableau');
+        req.onsuccess = () => {
+          const all = req.result.transaction('ink').objectStore('ink').getAll();
+          all.onsuccess = () =>
+            resolve(
+              (all.result as { data: { anchors: Record<string, { t: string }[]> } }[]).flatMap((r) =>
+                Object.values(r.data.anchors).flatMap((l) => l.map((s) => s.t))
+              )
+            );
+        };
+      })
+  );
+}
+
+test('forme nette : un cercle tenu immobile à la fin devient un vrai cercle, un trait rapide reste à main levée', async ({
+  page
+}) => {
+  await page.keyboard.press('d');
+  const box = await page.locator('.stage').boundingBox();
+  if (!box) throw new Error('tableau introuvable');
+  const cx = box.x + box.width * 0.5;
+  const cy = box.y + box.height * 0.6;
+  const r = 70;
+  await page.mouse.move(cx + r, cy);
+  await page.mouse.down();
+  for (let i = 1; i <= 40; i++) {
+    const t = (i / 40) * Math.PI * 2 * 1.04;
+    await page.mouse.move(cx + r * Math.cos(t) * (1 + 0.04 * Math.sin(5 * t)), cy + r * Math.sin(t));
+  }
+  // le stylet reste immobile : la forme apparaît
+  await page.waitForTimeout(800);
+  await page.mouse.up();
+  // trait libre, levé tout de suite (ordre des ancres non garanti : on trie)
+  await draw(page, [
+    [0.2, 0.3],
+    [0.25, 0.36],
+    [0.3, 0.31],
+    [0.36, 0.38]
+  ]);
+  await expect(strokes(page)).toHaveAttribute('data-strokes', '2');
+  await page.waitForTimeout(700);
+  expect((await savedTools(page)).sort()).toEqual(['ellipse', 'pen']);
+});

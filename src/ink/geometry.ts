@@ -39,6 +39,7 @@ export function polylines(s: Stroke): Vec[][] {
   switch (s.t) {
     case 'pen':
     case 'hl':
+    case 'poly':
       return [p.map(([x, y]) => [x, y] as Vec)];
     case 'rect':
       return [
