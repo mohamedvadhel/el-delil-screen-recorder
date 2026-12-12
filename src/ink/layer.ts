@@ -561,7 +561,8 @@ export class InkLayer {
         24 / w
       );
       if (!r) return;
-      g.snap = { t: r.t, c: g.s.c, w: g.s.w, pts: r.pts.map(([x, y]) => [x, y, 0.5] as Point) };
+      // trait d'une forme : un peu plus fin, pour garder le poids visuel du stylo (affiné par la vitesse)
+      g.snap = { t: r.t, c: g.s.c, w: g.s.w * 0.7, pts: r.pts.map(([x, y]) => [x, y, 0.5] as Point) };
       this.drawWet();
     }, HOLD_MS);
   }
