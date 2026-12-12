@@ -5,6 +5,7 @@
  */
 import { Chrono, chaptersText, videoName, type Mark } from './chapters';
 import { KEYFRAME_SECONDS, QUALITIES, type Quality, type QualitySpec } from './quality';
+import { pickAudio } from './audio';
 import { openVideoFile, saveChapters, saveSteps, type VideoFile } from './videos';
 
 export type { Quality } from './quality';
@@ -98,12 +99,10 @@ export class Recorder {
     const mb = await import('./mp4');
     if (!(await mb.canEncodeVideo('avc', { width: size.width, height: size.height, bitrate: size.bitrate })))
       throw new Error('H.264 indisponible');
-    const audioCodec = audio
-      ? (await mb.canEncodeAudio('aac'))
-        ? 'aac'
-        : (await mb.canEncodeAudio('opus'))
-          ? 'opus'
-          : null
+    // encodeur audio vérifié avec les vrais réglages du micro (sinon l'échec n'arrive qu'à la fin)
+    const set = audio?.getSettings();
+    const audioChoice = audio
+      ? await pickAudio(mb.canEncodeAudio, size.audio, set?.channelCount ?? 1, set?.sampleRate ?? 48_000)
       : null;
     this.file = await openVideoFile(videoName(this.title, new Date(), 'mp4'));
     const target = this.file.writable
@@ -125,10 +124,10 @@ export class Recorder {
     });
     output.addVideoTrack(v, { frameRate: 30 });
     this.sources = [v];
-    if (audio && audioCodec) {
+    if (audio && audioChoice) {
       const a = new mb.MediaStreamAudioTrackSource(audio as MediaStreamAudioTrack, {
-        codec: audioCodec,
-        bitrate: size.audio
+        codec: audioChoice.codec,
+        bitrate: audioChoice.bitrate
       });
       output.addAudioTrack(a);
       this.sources.push(a);
