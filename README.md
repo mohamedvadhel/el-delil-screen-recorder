@@ -2,7 +2,7 @@
 
 Studio de cours et de corrections de mathématiques pour l'enregistrement vidéo : le texte et les formules s'écrivent en direct au tableau, avec pauses configurables, annotations au stylet, tableaux de variations et courbes animés, et outils de présentation.
 
-Application web installable (PWA) pour ordinateur et iPad, qui fonctionne hors ligne. Les cours s'écrivent dans un simple fichier texte (`.tableau.md`) : voir [docs/FORMAT.md](docs/FORMAT.md).
+Application web installable (PWA) pour ordinateur, tablette et iPad, qui fonctionne hors ligne, et application de bureau Windows, macOS et Linux (vrais fichiers, vidéos dans le dossier Vidéos, présentateur sur second écran) : voir [docs/BUREAU.md](docs/BUREAU.md). Les cours s'écrivent dans un simple fichier texte (`.tableau.md`) : voir [docs/FORMAT.md](docs/FORMAT.md).
 
 ## État d'avancement
 
@@ -20,6 +20,7 @@ Le plan complet est dans [docs/PLAN.md](docs/PLAN.md).
 | 7     | Production vidéo : MP4, chapitres, webcam, présentateur      | ✅   |
 | 8     | Partage : fiche imprimable, correction élève, `.tableau.zip` | ✅   |
 | 9     | Finition : performance, accessibilité clavier, documentation | ✅   |
+| 10    | Application de bureau (Tauri 2) : fichiers, vidéos, menu     | ✅   |
 
 ## Démarrer
 
@@ -41,6 +42,7 @@ npm run dev
 | `npm run lint` / `npm run check` | ESLint / vérification TypeScript et Svelte           |
 | `npm run size`                   | budgets de taille du build (JS hors KaTeX ≤ 120 Ko)  |
 | `npm run verify`                 | tout ce que la CI vérifie, en une commande           |
+| `npm run tauri dev`              | application de bureau (voir docs/BUREAU.md)          |
 
 ## Mettre en ligne
 
@@ -58,6 +60,8 @@ src/editor/   éditeur CodeMirror : coloration du format, autocomplétion, modè
 src/workers/  analyse des cours hors du fil principal
 src/record/   enregistrement (WebCodecs + Mediabunny → MP4 dans OPFS), chrono et chapitres (chapters.ts : pur TS)
 src/presenter/ fenêtre présentateur (BroadcastChannel)
+src/platform/ application de bureau : fichiers, menu, vidéos sur le disque (absent du paquet web)
+src-tauri/    coque Rust de l'application de bureau (Tauri 2)
 src/storage/  bibliothèque IndexedDB (Dexie), sauvegarde, archives .tableau.zip (backup.ts, bundle.ts, zip.ts : pur TS)
 src/pwa/      service worker (cache de l'application pour le hors ligne)
 src/ink/      annotations : modèle, géométrie, index de la gomme, historique (pur TS) ; calques canvas (layer.ts)

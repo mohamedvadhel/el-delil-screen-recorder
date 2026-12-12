@@ -2,8 +2,24 @@
   import { onMount } from 'svelte';
   import { formatTime } from '../record/chapters';
   import { Recorder, canRecord, type Quality } from '../record/recorder';
-  import { listVideos, removeVideo, videoBlob, type VideoInfo } from '../record/videos';
-  import { Copy, Download, Film, HardDrive, Mic, Pause, Play, Square, Trash, Video, Webcam, X } from './icons';
+  import { disk, listVideos, removeVideo, videoBlob, type VideoInfo } from '../record/videos';
+  import { DESKTOP } from '../platform';
+  import { saveBlob } from './files';
+  import {
+    Copy,
+    Download,
+    Film,
+    FolderOpen,
+    HardDrive,
+    Mic,
+    Pause,
+    Play,
+    Square,
+    Trash,
+    Video,
+    Webcam,
+    X
+  } from './icons';
 
   interface Props {
     /** Titre du cours (nom du fichier vidéo). */
@@ -55,7 +71,9 @@
       phase = 'idle';
       error =
         (e as DOMException)?.name === 'NotAllowedError'
-          ? 'Enregistrement annulé : la capture de l’onglet a été refusée.'
+          ? DESKTOP
+            ? 'Capture refusée par le système : autorise l’enregistrement de l’écran pour Studio Tableau, ou utilise l’enregistreur du système (le mode caméra, M, cache l’interface).'
+            : 'Enregistrement annulé : la capture de l’onglet a été refusée.'
           : `Enregistrement impossible : ${(e as Error).message || 'erreur inconnue'}.`;
     }
   }
@@ -86,6 +104,11 @@
     await openVideos();
   }
 
+  /** Ouvre la fenêtre « Enregistrer une vidéo » (menu de l’application de bureau). */
+  export function openRecord(): void {
+    if (phase === 'idle' && !menu?.open) menu?.showModal();
+  }
+
   /** Ouvre « Mes vidéos » (aussi depuis l’en-tête). */
   export async function openVideos(): Promise<void> {
     confirmName = '';
@@ -93,18 +116,31 @@
     if (!dialog?.open) dialog?.showModal();
   }
 
+  /** Bureau : le fichier est déjà dans Vidéos/Studio Tableau, on le montre dans l’explorateur. */
+  async function reveal(v: VideoInfo): Promise<void> {
+    try {
+      await (await disk())?.revealVideo(v.name);
+    } catch (e) {
+      error = `Impossible d’ouvrir le dossier : ${String(e)}`;
+    }
+  }
+
+  async function openFolder(): Promise<void> {
+    try {
+      await (await disk())?.openVideosFolder();
+    } catch (e) {
+      error = `Impossible d’ouvrir le dossier : ${String(e)}`;
+    }
+  }
+
   async function download(v: VideoInfo): Promise<void> {
+    if (DESKTOP) return reveal(v);
     const blob = await videoBlob(v.name);
     if (!blob) {
       error = 'Vidéo introuvable.';
       return;
     }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = v.name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    await saveBlob(blob, v.name);
   }
 
   async function copyChapters(v: VideoInfo): Promise<void> {
@@ -198,8 +234,13 @@
     </header>
     {#if supported}
       <p class="sub">
-        Choisis <b>cet onglet</b> dans la fenêtre du navigateur. La vidéo (MP4 H.264) est écrite au fil de l’eau sur cet appareil
-        ; chaque étape devient un chapitre.
+        {#if DESKTOP}
+          Choisis <b>la fenêtre Studio Tableau</b> (ou l’écran) quand le système le demande. La vidéo (MP4 H.264) est
+          écrite au fil de l’eau dans <b>Vidéos › Studio Tableau</b> ; chaque étape devient un chapitre.
+        {:else}
+          Choisis <b>cet onglet</b> dans la fenêtre du navigateur. La vidéo (MP4 H.264) est écrite au fil de l’eau sur cet
+          appareil ; chaque étape devient un chapitre.
+        {/if}
       </p>
       <div class="card-g rows">
         <label class="row-opt">
@@ -222,8 +263,13 @@
       </button>
     {:else}
       <p class="sub">
-        Ce navigateur ne sait pas capturer un onglet. Sur iPad, utilise l’enregistrement d’écran d’iPadOS (Centre de
-        contrôle) : le mode caméra (M) cache l’interface.
+        {#if DESKTOP}
+          Ce système ne permet pas à l’application de capturer sa fenêtre. Utilise l’enregistreur d’écran du système
+          (Windows + Alt + R, Cmd + Maj + 5 sur Mac, ou OBS) : le mode caméra (M) cache l’interface.
+        {:else}
+          Ce navigateur ne sait pas capturer un onglet. Sur iPad, utilise l’enregistrement d’écran d’iPadOS (Centre de
+          contrôle) : le mode caméra (M) cache l’interface.
+        {/if}
       </p>
     {/if}
     <div class="row">
@@ -252,10 +298,18 @@
     {#if notice}<p class="msg" role="status">{notice}</p>{/if}
     <p class="where">
       <HardDrive size={16} />
-      <span>
-        Les vidéos restent <b>sur cet appareil</b>, dans l’espace privé du navigateur.
-        <b>Télécharger</b> en fait une copie dans le dossier Téléchargements : fais-le avant d’effacer les données du site.
-      </span>
+      {#if DESKTOP}
+        <span>
+          Les vidéos sont de vrais fichiers, dans le dossier <b>Vidéos › Studio Tableau</b> de cet ordinateur : prêtes à monter
+          ou à mettre en ligne.
+        </span>
+        <button class="btn" onclick={() => void openFolder()}><FolderOpen size={17} />Ouvrir le dossier</button>
+      {:else}
+        <span>
+          Les vidéos restent <b>sur cet appareil</b>, dans l’espace privé du navigateur.
+          <b>Télécharger</b> en fait une copie dans le dossier Téléchargements : fais-le avant d’effacer les données du site.
+        </span>
+      {/if}
     </p>
     {#if !videos.length}
       <div class="empty">
@@ -275,7 +329,9 @@
           </div>
           {#if v.chapters}<pre aria-label="Chapitres">{v.chapters}</pre>{/if}
           <div class="acts">
-            <button class="btn main" onclick={() => void download(v)}><Download size={17} />Télécharger</button>
+            <button class="btn main" onclick={() => void download(v)}>
+              {#if DESKTOP}<FolderOpen size={17} />Afficher dans le dossier{:else}<Download size={17} />Télécharger{/if}
+            </button>
             {#if v.chapters}<button class="btn" onclick={() => void copyChapters(v)}>
                 <Copy size={17} />Copier les chapitres
               </button>{/if}
@@ -463,9 +519,13 @@
     font-size: 13px;
     line-height: 1.5;
   }
-  .where :global(svg) {
+  .where > :global(svg) {
     margin-top: 2px;
     color: var(--acc);
+  }
+  .where .btn {
+    flex: none;
+    align-self: center;
   }
   .empty {
     display: grid;

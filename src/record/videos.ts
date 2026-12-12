@@ -1,8 +1,13 @@
 /**
  * Vidéos enregistrées : stockage privé du navigateur (OPFS, dossier « videos »), avec à côté
  * le fichier des chapitres. Sans OPFS en écriture (anciens Safari), la vidéo reste en mémoire
- * le temps de la séance et se télécharge aussitôt.
+ * le temps de la séance et se télécharge aussitôt. Dans l'application de bureau, les vidéos sont
+ * de vrais fichiers, dans Vidéos/Studio Tableau (src/platform/videos.ts).
  */
+import { diskVideos } from '../platform';
+
+/** Stockage sur disque de l'application de bureau ; `null` dans le navigateur (et hors du paquet web). */
+export const disk = diskVideos;
 
 export interface VideoInfo {
   name: string;
@@ -41,6 +46,19 @@ async function dir(): Promise<FileSystemDirectoryHandle | null> {
 }
 
 export async function openVideoFile(name: string): Promise<VideoFile> {
+  const desk = disk();
+  if (desk) {
+    const w = await (await desk).openWriter(name);
+    return {
+      name,
+      writable: w.writable as WritableStream,
+      size: () => Promise.resolve(w.size()),
+      discard: w.discard,
+      register(ms, chapters) {
+        session.set(name, { ms, chapters, date: Date.now() });
+      }
+    };
+  }
   const d = await dir();
   let handle: FileSystemFileHandle | null = null;
   let writable: WritableStream | null;
@@ -78,6 +96,8 @@ export async function openVideoFile(name: string): Promise<VideoFile> {
 export async function saveChapters(name: string, text: string): Promise<void> {
   if (!text) return;
   try {
+    const desk = disk();
+    if (desk) return await (await desk).saveChapters(name, text);
     const d = await dir();
     const h = (await d?.getFileHandle(name + CHAPTERS, { create: true })) as
       (FileSystemFileHandle & { createWritable?: () => Promise<FileSystemWritableFileStream> }) | undefined;
@@ -93,7 +113,15 @@ export async function saveChapters(name: string, text: string): Promise<void> {
 /** Liste des vidéos, de la plus récente à la plus ancienne. */
 export async function listVideos(): Promise<VideoInfo[]> {
   const out = new Map<string, VideoInfo>();
-  const d = await dir();
+  const desk = disk();
+  if (desk) {
+    try {
+      for (const v of await (await desk).listVideos()) out.set(v.name, v);
+    } catch {
+      /* dossier illisible */
+    }
+  }
+  const d = desk ? null : await dir();
   if (d) {
     try {
       const entries = (d as unknown as { values(): AsyncIterable<FileSystemHandle> }).values();
@@ -137,6 +165,8 @@ export async function videoBlob(name: string): Promise<Blob | null> {
 
 export async function removeVideo(name: string): Promise<void> {
   session.delete(name);
+  const desk = disk();
+  if (desk) return (await desk).removeVideo(name);
   const d = await dir();
   for (const n of [name, name + CHAPTERS]) await d?.removeEntry(n).catch(() => undefined);
 }

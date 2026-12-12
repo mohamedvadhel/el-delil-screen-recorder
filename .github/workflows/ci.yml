@@ -65,3 +65,43 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  desktop:
+    name: App de bureau (Rust, WebKitGTK)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: quality
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Bibliothèques système (WebKitGTK, pilote WebDriver, écran virtuel)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libgtk-3-dev \
+            libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev webkit2gtk-driver xvfb
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: 1.97.0
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+          cache-bin: true
+      - run: npm ci --ignore-scripts
+      - name: Format Rust
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
+      - name: Clippy (avertissements bloquants)
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked -- -D warnings
+      - name: Tests Rust
+        run: cargo test --manifest-path src-tauri/Cargo.toml --locked
+      - name: Build de l'app (interface embarquée)
+        run: npx tauri build --debug --no-bundle
+      - name: Pilote WebDriver de Tauri
+        run: cargo install tauri-driver --version 2.2.0 --locked
+      - name: Tests de bout en bout de l'app
+        run: xvfb-run -a node tests/desktop/e2e.mjs

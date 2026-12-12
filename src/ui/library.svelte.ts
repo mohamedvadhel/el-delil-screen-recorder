@@ -6,7 +6,9 @@ import { fileBase, makeBundle, readBundle } from '../storage/bundle';
 import { askPersist, db } from '../storage/db';
 import suites from '../../lessons/suites-rattrapage-2026-ex1.tableau.md?raw';
 import guide from '../../lessons/guide-demarrage.tableau.md?raw';
+import { saveBlob } from './files';
 import { applyPrefs, prefs } from './prefs.svelte';
+import { DESKTOP } from '../platform';
 
 /** Cours fournis avec l'application (toujours disponibles, non supprimables). */
 export const BUILTIN: readonly LessonRow[] = [lessonRow(suites, 0), lessonRow(guide, 0)];
@@ -131,25 +133,24 @@ export async function importFiles(files: readonly File[]): Promise<boolean> {
   return inked;
 }
 
-function save(blob: Blob, name: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
+/** « téléchargé(e) » dans le navigateur, « enregistré(e) » dans l'application de bureau. */
+export const SAVED = DESKTOP ? 'enregistrée' : 'téléchargée';
 
 /** Télécharge le cours ouvert avec ses annotations et brouillons (.tableau.zip). */
-export function exportBundle(ink: InkJSON | null): void {
+export async function exportBundle(ink: InkJSON | null): Promise<boolean> {
   const row = $state.snapshot(library.current);
   const bytes = makeBundle(row, ink);
-  save(new Blob([bytes as BlobPart], { type: 'application/zip' }), `${fileBase(row.title)}.tableau.zip`);
+  return (
+    (await saveBlob(
+      new Blob([bytes as BlobPart], { type: 'application/zip' }),
+      `${fileBase(row.title)}.tableau.zip`
+    )) !== null
+  );
 }
 
 /** Télécharge un fichier produit à partir du cours ouvert (correction élève…). */
-export function downloadText(text: string, name: string, type: string): void {
-  save(new Blob([text], { type }), name);
+export async function downloadText(text: string, name: string, type: string): Promise<boolean> {
+  return (await saveBlob(new Blob([text], { type }), name)) !== null;
 }
 
 export async function removeLesson(id: string): Promise<void> {
@@ -176,11 +177,12 @@ export async function exportBackup(): Promise<void> {
     /* pas d'annotations lisibles */
   }
   const backup = makeBackup($state.snapshot(library.rows), ink, $state.snapshot(prefs));
-  save(
+  const saved = await saveBlob(
     new Blob([JSON.stringify(backup)], { type: 'application/json' }),
     `studio-tableau-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`
   );
-  library.notice = `Sauvegarde téléchargée : ${library.rows.length} cours, annotations de ${ink.size} cours.`;
+  if (saved === null) return;
+  library.notice = `Sauvegarde ${SAVED} : ${library.rows.length} cours, annotations de ${ink.size} cours.`;
 }
 
 /** Restaure une sauvegarde de l'application ou du prototype (les cours de même identifiant sont remplacés). */

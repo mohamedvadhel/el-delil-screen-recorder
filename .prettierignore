@@ -5,3 +5,6 @@ test-results/
 package-lock.json
 lessons/
 docs/
+dist-desktop/
+src-tauri/target/
+src-tauri/gen/

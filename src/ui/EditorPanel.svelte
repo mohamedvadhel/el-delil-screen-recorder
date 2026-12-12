@@ -12,6 +12,7 @@
   import { TEMPLATES } from '../editor/templates';
   import type { ParseRequest, ParseResponse } from '../workers/parse.worker';
   import prompt from '../../docs/PROMPT-IA.md?raw';
+  import { lessonFileName, saveBlob } from './files';
   import { ChevronDown, Download, FilePlus, Sparkles, X } from './icons';
 
   interface Props {
@@ -197,12 +198,7 @@
 
   function download(): void {
     const src = view?.state.doc.toString() ?? source;
-    const url = URL.createObjectURL(new Blob([src], { type: 'text/markdown' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${(title || 'cours').replace(/[\\/:*?"<>|]+/g, '-')}.tableau.md`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    void saveBlob(new Blob([src], { type: 'text/markdown' }), lessonFileName(title));
   }
 
   function fromTemplate(id: string): void {
