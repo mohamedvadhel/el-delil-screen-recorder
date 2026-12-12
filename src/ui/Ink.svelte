@@ -37,7 +37,7 @@
     ZoomIn
   } from './icons';
   import type { Component } from 'svelte';
-  import { ink, loadInk, loadInkPrefs, saveInk, saveInkPrefs } from './ink.svelte';
+  import { ink, loadInk, loadInkPrefs, saveInk, saveInkPrefs } from './ink-store.svelte';
 
   interface Props {
     stage: HTMLElement | undefined;

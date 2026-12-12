@@ -3,7 +3,7 @@
   import type { Lesson } from '../core';
   import type { InkJSON } from '../ink/model';
   import { fileBase } from '../storage/bundle';
-  import { SAVED, downloadText, exportBundle, library } from './library.svelte';
+  import { SAVED, downloadText, exportBundle, library } from './library-store.svelte';
 
   interface Props {
     lesson: Lesson;

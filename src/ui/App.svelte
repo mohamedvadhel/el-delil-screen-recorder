@@ -17,7 +17,7 @@
     library,
     openLesson,
     updateSource
-  } from './library.svelte';
+  } from './library-store.svelte';
   import { tick, type Component } from 'svelte';
   import RhythmDialog from './RhythmDialog.svelte';
   import { SKINS, prefs, savePrefs } from './prefs.svelte';
