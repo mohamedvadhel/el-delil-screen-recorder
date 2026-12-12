@@ -23,6 +23,7 @@ import {
   VideoSampleSource,
   canEncodeAudio
 } from 'mediabunny';
+import { pickAudio } from './audio';
 import { KEYFRAME_SECONDS, QUALITIES, QUALITY_ORDER } from './quality';
 import type { VideoFile } from './videos';
 
@@ -111,8 +112,8 @@ export async function spliceVideo(
     });
     out.addVideoTrack(video, { frameRate: 30 });
     // le son seulement si l'original en a un (sinon la prise reste muette elle aussi)
-    const audioCodec = aa ? ((await canEncodeAudio('aac')) ? 'aac' : 'opus') : null;
-    const audio = audioCodec ? new AudioSampleSource({ codec: audioCodec, bitrate: rate.audio }) : null;
+    const choice = aa ? await pickAudio(canEncodeAudio, rate.audio, aa.numberOfChannels, aa.sampleRate) : null;
+    const audio = choice ? new AudioSampleSource({ codec: choice.codec, bitrate: choice.bitrate }) : null;
     if (audio) out.addAudioTrack(audio);
     await out.start();
 
