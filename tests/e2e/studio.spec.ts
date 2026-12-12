@@ -81,6 +81,54 @@ test('enregistre l’onglet en MP4 avec des chapitres', async ({ page, browserNa
   await expect(videos.getByText('Aucune vidéo')).toBeVisible();
 });
 
+test('couper le début d’une vidéo, puis refaire une étape', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'la capture d’onglet n’existe pas sur iPad (enregistrement d’écran d’iPadOS)');
+  test.setTimeout(90_000);
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  const menu = page.getByRole('dialog', { name: 'Enregistrer une vidéo' });
+  await menu.getByRole('radio', { name: '360p' }).click();
+  await menu.getByRole('button', { name: /Démarrer/ }).click();
+  await expect(page.getByRole('timer')).toBeVisible();
+  for (let i = 0; i < 3; i++) {
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(1200);
+    await page.keyboard.press('f');
+  }
+  await page.getByRole('group', { name: 'Enregistrement' }).getByRole('button', { name: 'Arrêter' }).click();
+  const videos = page.getByRole('dialog', { name: 'Mes vidéos' });
+  await expect(videos.getByRole('status')).toContainText('Vidéo enregistrée');
+
+  // couper : on retire la première demi-seconde
+  await videos.getByRole('listitem').first().getByRole('button', { name: 'Couper' }).click();
+  const cut = page.getByRole('dialog', { name: 'Couper la vidéo' });
+  await expect(cut.getByRole('slider', { name: 'Début' })).toBeVisible();
+  await cut.getByRole('slider', { name: 'Début' }).fill('0.5');
+  await cut.getByRole('button', { name: /^Garder/ }).click();
+  await expect(videos.getByRole('status')).toContainText('Vidéo coupée', { timeout: 20_000 });
+  await expect(videos.getByRole('listitem')).toHaveCount(1);
+  const trimmed = videos.getByRole('listitem').first();
+  await expect(trimmed).toContainText(/-coupee-\d\dh\d\dm\d\d\.mp4/);
+
+  // refaire l'étape 2 : l'enregistrement repart et s'arrête seul à l'étape suivante
+  await trimmed.getByRole('button', { name: 'Refaire une étape' }).click();
+  const redo = page.getByRole('dialog', { name: 'Refaire une étape' });
+  const rows = redo.getByRole('listitem');
+  expect(await rows.count()).toBeGreaterThanOrEqual(2);
+  await rows.nth(1).getByRole('button', { name: 'Refaire' }).click();
+  await expect(page.getByRole('timer')).toBeVisible();
+  await page.waitForTimeout(1500);
+  await page.keyboard.press('f');
+  await page.keyboard.press('Space');
+  await expect(videos.getByRole('status')).toContainText('Étape refaite', { timeout: 30_000 });
+  await expect(videos.getByRole('listitem')).toHaveCount(1);
+  await expect(videos.getByRole('listitem').first()).toContainText(/-corrigee-\d\dh\d\dm\d\d\.mp4/);
+  if (process.env['GARDER_VIDEO']) {
+    const dl = page.waitForEvent('download');
+    await videos.getByRole('listitem').first().getByRole('button', { name: 'Télécharger' }).click();
+    await (await dl).saveAs(process.env['GARDER_VIDEO']);
+  }
+});
+
 test('mode caméra : pause et arrêt de la vidéo au clavier et depuis le présentateur, sans rien à l’écran', async ({
   page,
   context,

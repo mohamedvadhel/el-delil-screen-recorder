@@ -5,12 +5,43 @@
  * de vrais fichiers, dans Vidéos/Studio Tableau (src/platform/videos.ts).
  */
 import { diskVideos } from '../platform';
+import type { Mark } from './chapters';
+
+const STEPS_KEY = 'studio-tableau:etapes:';
+
+/** Repères gardés dans le stockage local (quelques centaines d'octets par vidéo). */
+export function saveSteps(name: string, data: StepsData): void {
+  try {
+    localStorage.setItem(STEPS_KEY + name, JSON.stringify(data));
+  } catch {
+    /* stockage plein ou indisponible : la vidéo reste utilisable, sans « refaire une étape » */
+  }
+}
+
+export function loadSteps(name: string): StepsData | undefined {
+  try {
+    const raw = localStorage.getItem(STEPS_KEY + name);
+    const d = raw ? (JSON.parse(raw) as StepsData) : undefined;
+    return d && typeof d.ms === 'number' && Array.isArray(d.marks) ? d : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 /** Stockage sur disque de l'application de bureau ; `null` dans le navigateur (et hors du paquet web). */
 export const disk = diskVideos;
 
+/** Repères précis des étapes d'une vidéo (pour couper ou refaire une étape). */
+export interface StepsData {
+  /** Durée (ms). */
+  ms: number;
+  marks: Mark[];
+}
+
 export interface VideoInfo {
   name: string;
+  /** Repères des étapes, si la vidéo a été enregistrée par cette version de l'application. */
+  steps?: StepsData;
   size: number;
   /** Durée connue (vidéos de la séance). */
   ms?: number;
@@ -149,7 +180,13 @@ export async function listVideos(): Promise<VideoInfo[]> {
       v.chapters ||= s.chapters;
     } else if (s.blob) out.set(name, { name, size: s.blob.size, ms: s.ms, chapters: s.chapters, date: s.date });
   }
-  return [...out.values()].filter((v) => v.size > 0).sort((a, b) => b.date - a.date);
+  return [...out.values()]
+    .filter((v) => v.size > 0)
+    .map((v) => {
+      const steps = loadSteps(v.name);
+      return steps ? { ...v, steps } : v;
+    })
+    .sort((a, b) => b.date - a.date);
 }
 
 /** Fichier d'une vidéo, pour la télécharger. */
@@ -157,6 +194,8 @@ export async function videoBlob(name: string): Promise<Blob | null> {
   const s = session.get(name)?.blob;
   if (s) return s;
   try {
+    const desk = disk();
+    if (desk) return await (await desk).readVideo(name);
     return (await (await dir())?.getFileHandle(name))?.getFile() ?? null;
   } catch {
     return null;
@@ -165,6 +204,11 @@ export async function videoBlob(name: string): Promise<Blob | null> {
 
 export async function removeVideo(name: string): Promise<void> {
   session.delete(name);
+  try {
+    localStorage.removeItem(STEPS_KEY + name);
+  } catch {
+    /* rien à nettoyer */
+  }
   const desk = disk();
   if (desk) return (await desk).removeVideo(name);
   const d = await dir();

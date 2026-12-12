@@ -20,6 +20,7 @@
     "allow-video-open",
     "allow-video-write",
     "allow-video-close",
+    "allow-video-read",
     "allow-video-chapters",
     "allow-video-list",
     "allow-video-remove",

@@ -4,6 +4,8 @@ export interface Mark {
   /** Temps depuis le début de l'enregistrement (ms, pauses exclues). */
   t: number;
   title: string;
+  /** Numéro de l'étape du cours (pour refaire une étape). */
+  step?: number;
 }
 
 /** 75 000 ms → « 01:15 » ; au-delà d'une heure : « 1:02:03 ». */
@@ -96,4 +98,68 @@ export class Chrono {
     const end = this.paused ? this.pausedAt : this.now();
     return end - this.startedAt - this.pausedTotal;
   }
+}
+
+/* ---------- montage : étapes et chapitres après une coupe ou une nouvelle prise ---------- */
+
+/** Plage [from, to[ (ms) de l'étape `step` dans une vidéo de durée `total`, ou null. */
+export function stepRange(marks: readonly Mark[], step: number, total: number): { from: number; to: number } | null {
+  const sorted = [...marks].sort((a, b) => a.t - b.t);
+  const i = sorted.findIndex((m) => m.step === step);
+  const start = sorted[i];
+  if (!start) return null;
+  const next = sorted.slice(i + 1).find((m) => m.step !== undefined && m.step !== step);
+  return { from: start.t, to: Math.min(total, next?.t ?? total) };
+}
+
+/** Étapes d'une vidéo, dans l'ordre, avec leur plage (une seule entrée par étape). */
+export function stepsOf(
+  marks: readonly Mark[],
+  total: number
+): { step: number; title: string; from: number; to: number }[] {
+  const seen = new Set<number>();
+  const out: { step: number; title: string; from: number; to: number }[] = [];
+  for (const m of [...marks].sort((a, b) => a.t - b.t)) {
+    if (m.step === undefined || seen.has(m.step)) continue;
+    seen.add(m.step);
+    const r = stepRange(marks, m.step, total);
+    if (r && r.to - r.from >= 500) out.push({ step: m.step, title: m.title, ...r });
+  }
+  return out;
+}
+
+/** Repères après avoir gardé [start, end] (ms) : décalés, et le repère en cours au début ramené à 0. */
+export function trimMarks(marks: readonly Mark[], start: number, end: number): Mark[] {
+  const sorted = [...marks].sort((a, b) => a.t - b.t);
+  const before = sorted.filter((m) => m.t <= start).pop();
+  const inside = sorted.filter((m) => m.t > start && m.t < end);
+  return [...(before ? [{ ...before, t: start }] : []), ...inside].map((m) => ({ ...m, t: m.t - start }));
+}
+
+/**
+ * Repères après le remplacement de [from, to[ de l'original par [takeStart, takeEnd[ d'une nouvelle
+ * prise (ms) : début de l'original, repères de la prise, puis la suite décalée.
+ */
+export function spliceMarks(
+  original: readonly Mark[],
+  take: readonly Mark[],
+  from: number,
+  to: number,
+  takeStart: number,
+  takeEnd: number
+): Mark[] {
+  const len = takeEnd - takeStart;
+  const head = original.filter((m) => m.t < from);
+  const mid = take
+    .filter((m) => m.t >= takeStart - 50 && m.t < takeEnd)
+    .map((m) => ({ ...m, t: Math.max(from, m.t - takeStart + from) }));
+  const tail = original.filter((m) => m.t >= to).map((m) => ({ ...m, t: m.t - to + from + len }));
+  return [...head, ...mid, ...tail].sort((a, b) => a.t - b.t);
+}
+
+/** Nom d'une vidéo montée : « cours-…-coupee-14h05m12.mp4 » (jamais celui de la vidéo d'origine). */
+export function editedName(name: string, kind: 'coupee' | 'corrigee', date: Date): string {
+  const base = name.replace(/\.(mp4|webm)$/i, '').replace(/-(coupee|corrigee)-\d{2}h\d{2}m\d{2}$/, '');
+  const two = (n: number): string => String(n).padStart(2, '0');
+  return `${base}-${kind}-${two(date.getHours())}h${two(date.getMinutes())}m${two(date.getSeconds())}.mp4`;
 }

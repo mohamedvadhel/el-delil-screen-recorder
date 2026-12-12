@@ -124,6 +124,7 @@ pub fn run() {
             videos::video_open,
             videos::video_write,
             videos::video_close,
+            videos::video_read,
             videos::video_chapters,
             videos::video_list,
             videos::video_remove,
