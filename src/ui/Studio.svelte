@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { formatTime } from '../record/chapters';
+  import { onMount, tick } from 'svelte';
+  import { chaptersText, editedName, formatTime, spliceMarks, stepRange } from '../record/chapters';
   import { Recorder, canRecord } from '../record/recorder';
   import {
     DEFAULT_QUALITY,
@@ -10,7 +10,16 @@
     megabytesPerMinute,
     type Quality
   } from '../record/quality';
-  import { disk, listVideos, removeVideo, videoBlob, type VideoInfo } from '../record/videos';
+  import {
+    disk,
+    listVideos,
+    openVideoFile,
+    removeVideo,
+    saveChapters,
+    saveSteps,
+    videoBlob,
+    type VideoInfo
+  } from '../record/videos';
   import type { Meta } from '../core';
   import { DESKTOP } from '../platform';
   import { saveBlob } from './files';
@@ -28,7 +37,9 @@
     Video,
     Webcam,
     X,
-    SquarePlay
+    SquarePlay,
+    RotateCcw,
+    Scissors
   } from './icons';
 
   interface Props {
@@ -40,8 +51,40 @@
     onstop?: () => void;
     /** En-tête du cours (niveau, chapitre), pour le kit YouTube. */
     meta?: Meta;
+    /** Étape en cours (repères pour « Refaire une étape »). */
+    step?: number;
+    /** Nouvelle prise : se placer au début de l'étape et l'écrire. */
+    onretake?: (step: number) => void;
   }
-  const { title, chapter, onstop, meta = {} }: Props = $props();
+  const { title, chapter, onstop, meta = {}, step = -1, onretake }: Props = $props();
+
+  // montage (couper, refaire une étape) : chargé à la demande
+  let Tools = $state<typeof import('./VideoTools.svelte').default | null>(null);
+  let tools = $state<{ video: VideoInfo; mode: 'trim' | 'retake' } | null>(null);
+  async function openTools(video: VideoInfo, mode: 'trim' | 'retake'): Promise<void> {
+    Tools ??= (await import('./VideoTools.svelte')).default;
+    dialog?.close();
+    tools = { video, mode };
+  }
+  function toolsClosed(msg?: string): void {
+    tools = null;
+    if (msg) notice = msg;
+    void openVideos();
+  }
+  /** Nouvelle prise en cours : vidéo d'origine et étape refaite. */
+  let retake: { video: VideoInfo; step: number } | null = null;
+  async function startRetake(video: VideoInfo, k: number): Promise<void> {
+    tools = null;
+    retake = { video, step: k };
+    await start();
+    if (phase !== 'recording') {
+      retake = null;
+      return;
+    }
+    onretake?.(k);
+    await tick();
+    recorder.mark(chapter, k);
+  }
 
   // kit YouTube : chargé seulement quand on l’ouvre (hors du JavaScript de démarrage)
   let Kit = $state<typeof import('./YoutubeKit.svelte').default | null>(null);
@@ -104,8 +147,10 @@
   }
 
   /** Nouveau chapitre (appelé à chaque nouvelle étape). */
-  export function mark(t: string): void {
-    recorder.mark(t);
+  export function mark(t: string, k?: number): void {
+    recorder.mark(t, k);
+    // nouvelle prise : passer à l'étape suivante la termine
+    if (retake && k !== undefined && k > retake.step && phase === 'recording') void stop();
   }
 
   async function start(): Promise<void> {
@@ -115,7 +160,7 @@
     phase = 'starting';
     try {
       await recorder.start({ mic, quality }, title, () => void stop());
-      recorder.mark(chapter || 'Introduction');
+      if (!retake) recorder.mark(chapter || 'Introduction', step >= 0 ? step : undefined);
       phase = 'recording';
       timer = setInterval(() => (elapsed = recorder.chrono.elapsed), 250);
     } catch (e) {
@@ -146,7 +191,10 @@
     phase = 'saving';
     try {
       const r = await recorder.stop();
-      if (r)
+      const re = retake;
+      retake = null;
+      if (r && re) await splice(re.video, re.step, r);
+      else if (r)
         notice = `Vidéo enregistrée : ${formatTime(r.ms)}, ${(r.size / 1048576).toFixed(1)} Mo${r.engine === 'mediarecorder' ? ' (mode compatible)' : ''}.`;
     } catch (e) {
       error = `La vidéo n’a pas pu être finalisée : ${(e as Error).message}.`;
@@ -154,6 +202,56 @@
     phase = 'idle';
     elapsed = 0;
     await openVideos();
+  }
+
+  let splicing = $state(0);
+  /** Recolle la vidéo d'origine avec la nouvelle prise de l'étape `k`. */
+  async function splice(
+    orig: VideoInfo,
+    k: number,
+    take: { name: string; ms: number; marks: { t: number; title: string; step?: number }[] }
+  ): Promise<void> {
+    const steps = orig.steps;
+    const range = steps && stepRange(steps.marks, k, steps.ms);
+    const sorted = [...take.marks].sort((a, b) => a.t - b.t);
+    const takeStart = sorted.find((m) => m.step === k)?.t;
+    const takeEnd = Math.min(take.ms, sorted.find((m) => m.step !== undefined && m.step > k)?.t ?? take.ms);
+    if (!steps || !range || takeStart === undefined || takeEnd - takeStart < 300) {
+      error = 'Nouvelle prise trop courte : la vidéo d’origine est gardée telle quelle.';
+      await removeVideo(take.name);
+      return;
+    }
+    const name = editedName(orig.name, 'corrigee', new Date());
+    const file = await openVideoFile(name);
+    phase = 'saving';
+    splicing = 0.001;
+    try {
+      const [a, b] = [await videoBlob(orig.name), await videoBlob(take.name)];
+      if (!a || !b) throw new Error('vidéo introuvable');
+      const ed = await import('../record/edit');
+      await ed.spliceVideo(
+        a,
+        { blob: b, start: takeStart / 1000, end: takeEnd / 1000 },
+        range.from / 1000,
+        range.to / 1000,
+        file,
+        (p) => (splicing = Math.max(0.001, p))
+      );
+      const marks = spliceMarks(steps.marks, take.marks, range.from, range.to, takeStart, takeEnd);
+      const ms = Math.round(range.from + (takeEnd - takeStart) + (steps.ms - range.to));
+      const chapters = chaptersText(marks, ms);
+      await saveChapters(name, chapters);
+      saveSteps(name, { ms, marks });
+      file.register(ms, chapters);
+      await removeVideo(orig.name);
+      notice = `Étape refaite : nouvelle vidéo de ${formatTime(ms)}.`;
+    } catch (e) {
+      file.discard();
+      error = `La nouvelle prise n’a pas pu être recollée : ${(e as Error).message}. La vidéo d’origine est gardée.`;
+    } finally {
+      splicing = 0;
+      await removeVideo(take.name);
+    }
   }
 
   /** Ouvre la fenêtre « Enregistrer une vidéo » (menu de l’application de bureau). */
@@ -385,6 +483,10 @@
               {#if DESKTOP}<FolderOpen size={17} />Afficher dans le dossier{:else}<Download size={17} />Télécharger{/if}
             </button>
             <button class="btn" onclick={() => void openKit(v)}><SquarePlay size={17} />Kit YouTube</button>
+            <button class="btn" onclick={() => void openTools(v, 'trim')}><Scissors size={17} />Couper</button>
+            {#if v.steps}<button class="btn" onclick={() => void openTools(v, 'retake')}>
+                <RotateCcw size={17} />Refaire une étape
+              </button>{/if}
             {#if v.chapters}<button class="btn" onclick={() => void copyChapters(v)}>
                 <Copy size={17} />Copier les chapitres
               </button>{/if}
@@ -397,6 +499,17 @@
     </ul>
   </div>
 </dialog>
+
+{#if Tools && tools}
+  <Tools
+    video={tools.video}
+    mode={tools.mode}
+    onretake={(k) => tools && void startRetake(tools.video, k)}
+    onclose={toolsClosed}
+  />
+{/if}
+
+{#if splicing}<p class="toast info" role="status">Montage de la nouvelle prise… {Math.round(splicing * 100)} %</p>{/if}
 
 {#if Kit && kitFor}
   <Kit {title} {meta} chapters={kitFor.chapters} video={kitFor.name} onclose={() => (kitFor = null)} />
@@ -682,6 +795,9 @@
     gap: 10px;
     align-items: center;
     font-size: 14px;
+  }
+  .toast.info {
+    color: var(--ink);
   }
   .toast button {
     display: grid;

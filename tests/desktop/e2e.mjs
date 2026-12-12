@@ -112,7 +112,7 @@ try {
         `const done = arguments[arguments.length - 1];
          const [cmd, args, opts] = arguments;
          const body = args && args.bytes ? new Uint8Array(args.bytes) : args;
-         window.__TAURI_INTERNALS__.invoke(cmd, body, opts).then((v) => done({ ok: v ?? null }), (e) => done({ err: String(e) }));`,
+         window.__TAURI_INTERNALS__.invoke(cmd, body, opts).then((v) => done({ ok: v instanceof ArrayBuffer ? [...new Uint8Array(v)] : (v ?? null) }), (e) => done({ err: String(e) }));`,
         [cmd, args, opts]
       );
     const name = `essai-bureau-${process.pid}.mp4`;
@@ -133,6 +133,9 @@ try {
         { ok: 8 }
       );
       assert.deepEqual(await call('video_close', { id, keep: true }), { ok: null });
+      // relecture binaire (couper, refaire une étape), toujours limitée au dossier
+      assert.deepEqual(await call('video_read', { name }), { ok: [1, 2, 3, 4, 5, 6, 7, 8] });
+      assert.match((await call('video_read', { name: '../evasion.mp4' })).err ?? '', /refusé/);
       assert.deepEqual(await call('video_chapters', { name, text: '00:00 Introduction' }), { ok: null });
       const list = (await call('video_list')).ok;
       const v = list.find((x) => x.name === name);

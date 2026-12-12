@@ -5,7 +5,7 @@
  */
 import { Chrono, chaptersText, videoName, type Mark } from './chapters';
 import { KEYFRAME_SECONDS, QUALITIES, type Quality, type QualitySpec } from './quality';
-import { openVideoFile, saveChapters, type VideoFile } from './videos';
+import { openVideoFile, saveChapters, saveSteps, type VideoFile } from './videos';
 
 export type { Quality } from './quality';
 
@@ -21,6 +21,8 @@ export interface Recording {
   chapters: string;
   /** Moteur utilisé : WebCodecs (MP4 H.264) ou MediaRecorder. */
   engine: 'webcodecs' | 'mediarecorder';
+  /** Repères des étapes (ms). */
+  marks: Mark[];
 }
 
 /** Le navigateur sait-il capturer l'onglet ? (pas sur iPad : utiliser l'enregistrement d'écran d'iPadOS) */
@@ -182,12 +184,12 @@ export class Recorder {
   }
 
   /** Nouveau chapitre (début d'une étape). */
-  mark(title: string): void {
+  mark(title: string, step?: number): void {
     if (!this.recording) return;
     const t = this.chrono.elapsed;
     const last = this.marks[this.marks.length - 1];
-    if (last?.title === title) return;
-    this.marks.push({ t, title });
+    if (last?.title === title && last.step === step) return;
+    this.marks.push(step === undefined ? { t, title } : { t, title, step });
   }
 
   pause(): void {
@@ -215,8 +217,9 @@ export class Recorder {
     const chapters = chaptersText(this.marks, ms);
     const size = await this.file.size();
     await saveChapters(this.file.name, chapters);
+    saveSteps(this.file.name, { ms, marks: this.marks });
     this.file.register(ms, chapters);
-    const rec: Recording = { name: this.file.name, size, ms, chapters, engine: this.engine };
+    const rec: Recording = { name: this.file.name, size, ms, chapters, engine: this.engine, marks: [...this.marks] };
     this.file = null;
     this.finish = null;
     this.sources = [];

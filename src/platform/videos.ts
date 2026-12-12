@@ -53,6 +53,12 @@ export async function openWriter(name: string): Promise<DiskWriter> {
   };
 }
 
+/** Contenu d'une vidéo (montage). */
+export async function readVideo(name: string): Promise<Blob> {
+  const bytes = await invoke<ArrayBuffer>('video_read', { name });
+  return new Blob([bytes], { type: name.endsWith('.webm') ? 'video/webm' : 'video/mp4' });
+}
+
 export const saveChapters = (name: string, text: string): Promise<void> => invoke('video_chapters', { name, text });
 
 export const listVideos = (): Promise<DiskVideo[]> => invoke<DiskVideo[]>('video_list');

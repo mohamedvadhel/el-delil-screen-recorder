@@ -6,6 +6,7 @@ const COMMANDS: &[&str] = &[
     "video_open",
     "video_write",
     "video_close",
+    "video_read",
     "video_chapters",
     "video_list",
     "video_remove",

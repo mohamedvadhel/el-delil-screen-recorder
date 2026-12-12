@@ -193,6 +193,17 @@ pub fn video_close(writers: State<'_, Writers>, id: u32, keep: bool) -> Result<(
     }
 }
 
+/// Lit une vidéo (montage : couper, refaire une étape), en binaire brut.
+#[tauri::command]
+pub fn video_read<R: Runtime>(
+    app: AppHandle<R>,
+    name: String,
+) -> Result<tauri::ipc::Response, String> {
+    check(&name)?;
+    let bytes = fs::read(folder(&app)?.join(&name)).map_err(io)?;
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
 #[tauri::command]
 pub fn video_chapters<R: Runtime>(
     app: AppHandle<R>,

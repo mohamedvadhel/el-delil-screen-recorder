@@ -161,7 +161,7 @@
   // chaque nouvelle étape devient un chapitre de la vidéo en cours
   $effect(() => {
     const k = ws.step;
-    if (k >= 0) studio?.mark(stepTitle(k));
+    if (k >= 0) studio?.mark(stepTitle(k), k);
   });
   let channel: BroadcastChannel | null = null;
   function presenterState(): PresenterState {
@@ -520,6 +520,8 @@
       chapter={stepTitle(Math.max(0, ws.step))}
       onstop={() => (cam = false)}
       meta={lesson.meta}
+      step={ws.step}
+      onretake={(k) => writer?.go(k)}
     />
     <button class="btn camb" onclick={() => (cam = true)} aria-label="Mode caméra" data-tip="Masquer l’interface · M">
       <ScanEye /><span class="hide-s">Caméra</span>

@@ -4,7 +4,8 @@
 // - JavaScript chargé au démarrage, hors KaTeX : 120 Ko ;
 // - KaTeX (fichier à part, version épinglée) : 80 Ko, pour détecter l'ajout involontaire d'un module ;
 // - JavaScript chargé à la demande (import()) : 130 Ko par fichier (une fonction : éditeur,
-//   enregistrement…) et 220 Ko au total (rien de tout cela n'est téléchargé au démarrage) ;
+//   enregistrement…) et 270 Ko au total (rien de tout cela n'est téléchargé au démarrage ;
+//   220 Ko jusqu'au montage vidéo, qui ajoute la lecture des MP4/WebM de Mediabunny, ~50 Ko) ;
 // - CSS : 30 Ko.
 // « Au démarrage » = les fichiers cités par dist/index.html (script et modulepreload).
 // Le code de l'application de bureau (Tauri) ne doit pas se retrouver dans le paquet web.
@@ -13,7 +14,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const KO = 1024;
-const BUDGETS = { app: 120 * KO, katex: 80 * KO, lazy: 220 * KO, css: 30 * KO };
+const BUDGETS = { app: 120 * KO, katex: 80 * KO, lazy: 270 * KO, css: 30 * KO };
 const LAZY_FILE = 130 * KO;
 const NAMES = {
   app: 'JS au démarrage (hors KaTeX)',
