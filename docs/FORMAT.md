@@ -92,6 +92,8 @@ Pour transmettre un cours avec ses annotations (bouton **Partager**), l'applicat
 | `annotations.json` | facultatif : `{ "v": 1, "anchors": { ancre: [tracés] }, "sheets": { étape: brouillon }, "pages": n, "pics": { ancre: [images] } }` |
 | `studio-tableau.json` | `{ "app": "studio-tableau", "v": 1, "id": …, "exportedAt": … }` : garde l'identifiant du cours, donc le lien avec ses annotations |
 
+Un tracé est un objet `{ "t", "c", "w", "p" }` : `t` est l'outil (`pen`, `hl`, `arrow`, `ellipse`, `rect`, ou `poly` pour une forme nette reconnue : trait droit, triangle, rectangle ou ellipse tournés, de 2 à 65 points), `c` la couleur (`c1` à `c3`), `w` l'épaisseur et `p` les points aplatis (x, y, pression), en dix-millièmes de largeur d'ancre. `ellipse` et `rect` n'ont que deux points (coins opposés).
+
 Une image posée sur le tableau (`pics`) est un objet `{ "id", "src", "ratio", "x", "y", "w", "rot", "crop" }` : `src` est une data URL PNG, JPEG ou WebP (environ 3 Mo au plus, jamais une adresse distante) ; `ratio` le rapport hauteur / largeur de l'image d'origine ; `x`, `y` le centre de la partie visible et `w` la largeur de l'image entière, en largeurs d'ancre comme les tracés ; `rot` l'angle en degrés ; `crop` la part retirée de chaque côté (gauche, haut, droite, bas, de 0 à 1). 60 images au plus par cours. Une ancre qui commence par `__rappel-` est une image de rappel : un calque de la taille du tableau, affiché à la demande ; ses tracés sont rangés sous la même ancre.
 
 À l'import (**Ouvrir…**), seul le cours est obligatoire : une archive refaite à la main avec un unique `.md`, éventuellement dans un dossier et compressée, est acceptée. Les annotations invalides sont ignorées.

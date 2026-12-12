@@ -23,6 +23,7 @@ import {
   type WidthId
 } from './model';
 import { REF, outline } from './outline';
+import { recognize } from './shapes';
 import type { Change, InkStore } from './store';
 
 export interface InkLayerOptions {
@@ -60,7 +61,18 @@ interface Anchor {
 }
 
 type Gesture =
-  | { k: 'stroke'; id: number; anchor: string; el: Element; s: Stroke; predicted: Point[] }
+  | {
+      k: 'stroke';
+      id: number;
+      anchor: string;
+      el: Element;
+      s: Stroke;
+      predicted: Point[];
+      /** Dernière position où le stylet s'est arrêté (forme nette après un temps d'arrêt). */
+      hold: Vec;
+      /** Forme reconnue, affichée à la place du trait ; enregistrée si le stylet se lève sans bouger. */
+      snap: Stroke | null;
+    }
   | { k: 'erase'; id: number; anchor: string | null; last: Vec | null }
   | { k: 'laser'; id: number }
   | { k: 'pan'; id: number; x: number; y: number };
@@ -72,6 +84,10 @@ const LASER_MS = 700;
 /** Distance minimale entre deux points enregistrés, en pixels CSS. */
 const MIN_STEP_PX = 0.6;
 const HL_ALPHA = 0.38;
+/** Temps d'arrêt en fin de trait qui le change en forme nette. */
+const HOLD_MS = 550;
+/** Mouvement (pixels CSS) qui compte comme une reprise du trait. */
+const HOLD_PX = 5;
 
 const hasRaw = typeof window !== 'undefined' && 'onpointerrawupdate' in window;
 
@@ -90,6 +106,7 @@ export class InkLayer {
   private refreshUntil = 0;
   private g: Gesture | null = null;
   private penSeen = false;
+  private holdTimer: ReturnType<typeof setTimeout> | undefined;
   private hover: { x: number; y: number } | null = null;
   private laser: { x: number; y: number; t: number }[] = [];
   private laserRaf = 0;
@@ -132,6 +149,7 @@ export class InkLayer {
     cancelAnimationFrame(this.raf);
     cancelAnimationFrame(this.laserRaf);
     cancelAnimationFrame(this.sizeRaf);
+    clearTimeout(this.holdTimer);
     this.ro.disconnect();
     this.mo.disconnect();
     for (const f of this.off) f();
@@ -473,7 +491,8 @@ export class InkLayer {
     };
     if (e.pointerType !== 'pen') s.sim = true;
     if (isShape(tool)) s.pts.push([x, y, 0.5]);
-    this.g = { k: 'stroke', id: e.pointerId, anchor: a.id, el: a.el, s, predicted: [] };
+    this.g = { k: 'stroke', id: e.pointerId, anchor: a.id, el: a.el, s, predicted: [], hold: [x, y], snap: null };
+    if (tool === 'pen') this.armHold();
     this.drawWet();
   }
 
@@ -516,6 +535,13 @@ export class InkLayer {
           }
           const pred = e.getPredictedEvents?.() ?? [];
           g.predicted = pred.slice(0, 2).map((p) => [...this.norm(a, p.clientX, p.clientY), pressure(p)] as Point);
+          // le stylet repart : la forme proposée est abandonnée, le temps d'arrêt recommence
+          const last = s.pts[s.pts.length - 1];
+          if (s.t === 'pen' && last && Math.hypot(last[0] - g.hold[0], last[1] - g.hold[1]) * a.rect.width > HOLD_PX) {
+            g.hold = [last[0], last[1]];
+            g.snap = null;
+            this.armHold();
+          }
         }
         this.drawWet();
         return;
@@ -523,18 +549,38 @@ export class InkLayer {
     }
   }
 
+  /** Relance l'attente : après HOLD_MS sans bouger, le trait devient une forme nette s'il en ressemble à une. */
+  private armHold(): void {
+    clearTimeout(this.holdTimer);
+    this.holdTimer = setTimeout(() => {
+      const g = this.g;
+      if (g?.k !== 'stroke' || g.s.t !== 'pen') return;
+      const w = g.el.getBoundingClientRect().width || 1;
+      const r = recognize(
+        g.s.pts.map(([x, y]) => [x, y] as Vec),
+        24 / w
+      );
+      if (!r) return;
+      g.snap = { t: r.t, c: g.s.c, w: g.s.w, pts: r.pts.map(([x, y]) => [x, y, 0.5] as Point) };
+      this.drawWet();
+    }, HOLD_MS);
+  }
+
   private up(e: PointerEvent, cancel: boolean): void {
     const g = this.g;
     if (!g || g.id !== e.pointerId) return;
     this.g = null;
+    clearTimeout(this.holdTimer);
     if (this.o.wet.hasPointerCapture(e.pointerId)) this.o.wet.releasePointerCapture(e.pointerId);
     switch (g.k) {
       case 'stroke': {
         this.clearWet();
         if (cancel) return;
-        const s = g.s;
+        const s = g.snap ?? g.s;
         const w = g.el.getBoundingClientRect().width || 1;
-        if (isShape(s.t)) {
+        if (s.t === 'poly') {
+          /* forme reconnue : déjà assez grande */
+        } else if (isShape(s.t)) {
           const [a, b] = s.pts;
           if (!a || !b || Math.hypot(b[0] - a[0], b[1] - a[1]) * w < 6) return;
         } else s.pts = thin(s.pts, MIN_STEP_PX / w);
@@ -611,8 +657,9 @@ export class InkLayer {
       const r = g.el.getBoundingClientRect();
       const s = (r.width / REF) * this.dpr;
       ctx.setTransform(s, 0, 0, s, (r.left - origin.left) * this.dpr, (r.top - origin.top) * this.dpr);
-      const p = isShape(g.s.t) ? buildPath(g.s) : polygon(outline(g.s, false, g.predicted));
-      this.draw(ctx, g.s, p);
+      const shown = g.snap ?? g.s;
+      const p = isShape(shown.t) ? buildPath(shown) : polygon(outline(shown, false, g.predicted));
+      this.draw(ctx, shown, p);
     }
     if (this.hover && (g?.k === 'erase' || (!g && this.o.tool() === 'eraser'))) {
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);

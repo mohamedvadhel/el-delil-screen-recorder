@@ -8,9 +8,10 @@
  */
 
 /** Outils qui laissent un tracé enregistré. */
-export type StrokeTool = 'pen' | 'hl' | 'arrow' | 'ellipse' | 'rect';
+/** `poly` : ligne brisée nette (trait droit, triangle, rectangle tourné…), issue d'une forme reconnue. */
+export type StrokeTool = 'pen' | 'hl' | 'arrow' | 'ellipse' | 'rect' | 'poly';
 /** Tous les outils de la palette. */
-export type Tool = 'none' | StrokeTool | 'eraser' | 'laser';
+export type Tool = 'none' | Exclude<StrokeTool, 'poly'> | 'eraser' | 'laser';
 export type InkColor = 'c1' | 'c2' | 'c3';
 export type WidthId = 'fin' | 'moyen' | 'epais';
 
@@ -35,7 +36,7 @@ export interface Sheet {
   text: string;
 }
 
-export const STROKE_TOOLS: readonly StrokeTool[] = ['pen', 'hl', 'arrow', 'ellipse', 'rect'];
+export const STROKE_TOOLS: readonly StrokeTool[] = ['pen', 'hl', 'arrow', 'ellipse', 'rect', 'poly'];
 export const COLORS: readonly InkColor[] = ['c1', 'c2', 'c3'];
 
 /** Épaisseurs du stylo, en largeurs d'ancre (une étape fait environ 800 px de large). */
@@ -214,7 +215,10 @@ export function strokeWidth(tool: StrokeTool, width: WidthId): number {
 }
 
 /** Les formes (flèche, ellipse, cadre) ne gardent que deux points : départ et arrivée. */
-export const isShape = (t: StrokeTool): boolean => t === 'arrow' || t === 'ellipse' || t === 'rect';
+export const isShape = (t: StrokeTool): boolean => t === 'arrow' || t === 'ellipse' || t === 'rect' || t === 'poly';
+
+/** Points au plus d'une ligne brisée nette (`poly`). */
+export const POLY_POINTS = 65;
 
 /* ---------- enregistrement compact ---------- */
 
@@ -270,7 +274,7 @@ export function strokeFromJSON(v: unknown): Stroke | null {
     pts.push([x / Q, y / Q, clamp(pr / 100, 0, 1)]);
   }
   const tool = t as StrokeTool;
-  if (isShape(tool) && pts.length !== 2) return null;
+  if (tool === 'poly' ? pts.length < 2 || pts.length > POLY_POINTS : isShape(tool) && pts.length !== 2) return null;
   const out: Stroke = { t: tool, c: c as InkColor, w: w / Q, pts };
   if (s === 1) out.sim = true;
   return out;
