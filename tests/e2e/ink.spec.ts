@@ -287,3 +287,31 @@ test('forme nette : un cercle tenu immobile à la fin devient un vrai cercle, un
   await page.waitForTimeout(700);
   expect((await savedTools(page)).sort()).toEqual(['ellipse', 'pen']);
 });
+
+test('rappels pilotés depuis la fenêtre présentateur', async ({ page, context }) => {
+  // un rappel ajouté puis masqué sur le tableau
+  await page.getByRole('button', { name: 'Rappels' }).click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('dialog', { name: 'Images de rappel' }).getByRole('button', { name: 'Ajouter' }).click();
+  await (await chooser).setFiles({ name: 'rappel.png', mimeType: 'image/png', buffer: await samplePng(page) });
+  await page.getByRole('toolbar', { name: 'Modifier l’image' }).getByRole('button', { name: 'Terminé' }).click();
+  const shown = page.getByRole('img', { name: 'Image de rappel affichée' });
+  await page.getByRole('toolbar', { name: 'Rappel affiché' }).getByRole('button', { name: 'Masquer' }).click();
+  await page.keyboard.press('Escape');
+  await expect(shown).toBeHidden();
+
+  const pres = await context.newPage();
+  await pres.goto('/?presentateur');
+  const recalls = pres.getByRole('region', { name: 'Rappels' });
+  const thumb = recalls.getByRole('button', { name: 'Rappel 1' });
+  await expect(thumb.locator('img')).toHaveAttribute('src', /^data:image\/jpeg/);
+  await thumb.click();
+  await expect(shown).toBeVisible();
+  await expect(thumb).toHaveAttribute('aria-pressed', 'true');
+  // aucun bouton du rappel sur le tableau n'est nécessaire : tout se fait d'ici
+  await recalls.getByRole('button', { name: 'Droite' }).click();
+  await recalls.getByRole('button', { name: 'Masquer' }).click();
+  await expect(shown).toBeHidden();
+  await expect(thumb).toHaveAttribute('aria-pressed', 'false');
+  await pres.close();
+});

@@ -24,11 +24,27 @@ export interface PresenterState {
   recording: number | null;
   /** Enregistrement en pause. */
   recPaused: boolean;
+  /** Images de rappel (miniatures légères) et rappel affiché. */
+  recalls: RecallInfo[];
+  recall: string | null;
 }
+
+export interface RecallInfo {
+  anchor: string;
+  /** Miniature JPEG en data URL (quelques Ko), pas l'image entière. */
+  thumb: string;
+}
+
+export type RecallPlace = 'gauche' | 'centre' | 'droite';
 
 /** Commandes du présentateur : écriture, puis enregistrement (invisibles dans la vidéo). */
 export type BoardCmd = 'primary' | 'back' | 'pause' | 'finish' | 'rec-pause' | 'rec-stop';
-export type ToBoard = { type: 'hello' } | { type: 'cmd'; cmd: BoardCmd };
+export type ToBoard =
+  | { type: 'hello' }
+  | { type: 'cmd'; cmd: BoardCmd }
+  /** Affiche un rappel (null : masque celui qui est affiché). */
+  | { type: 'recall'; anchor: string | null }
+  | { type: 'recall-place'; where: RecallPlace };
 export type ToPresenter = { type: 'state'; state: PresenterState };
 
 export const isPresenter = (search: string): boolean => new URLSearchParams(search).has('presentateur');

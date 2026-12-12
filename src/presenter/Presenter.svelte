@@ -2,8 +2,15 @@
   import { onMount } from 'svelte';
   import { formatTime } from '../record/chapters';
   import { prefs } from '../ui/prefs.svelte';
-  import { ArrowRight, ChevronLeft, Pause, Play, Presentation, SkipForward, Square } from '../ui/icons';
-  import { CHANNEL, type BoardCmd, type PresenterState, type ToBoard, type ToPresenter } from './channel';
+  import { ArrowRight, ChevronLeft, EyeOff, Pause, Play, Presentation, SkipForward, Square } from '../ui/icons';
+  import {
+    CHANNEL,
+    type BoardCmd,
+    type PresenterState,
+    type RecallPlace,
+    type ToBoard,
+    type ToPresenter
+  } from './channel';
 
   let st = $state<PresenterState | null>(null);
   let ch: BroadcastChannel | null = null;
@@ -49,6 +56,8 @@
   });
 
   const send = (cmd: BoardCmd): void => ch?.postMessage({ type: 'cmd', cmd });
+  const recallTo = (anchor: string | null): void => ch?.postMessage({ type: 'recall', anchor } satisfies ToBoard);
+  const placeTo = (where: RecallPlace): void => ch?.postMessage({ type: 'recall-place', where } satisfies ToBoard);
   const pct = $derived(st && st.total ? Math.round(((st.step + 1) / st.total) * 100) : 0);
   const rec = $derived(st && st.recording !== null ? formatTime(st.recording + (st.recPaused ? 0 : now - since)) : '');
 </script>
@@ -101,6 +110,30 @@
       <h2>Ensuite</h2>
       <p>{st.next ? `${st.next.big} ${st.next.title}` : 'Fin de la correction'}</p>
     </section>
+    {#if st.recalls.length}
+      <section class="recalls" aria-label="Rappels">
+        <h2>Rappels <small>invisibles dans la vidéo : seule l’image apparaît</small></h2>
+        <div class="rlist">
+          {#each st.recalls as r, i (r.anchor)}
+            <button
+              class="rthumb"
+              aria-label={`Rappel ${i + 1}`}
+              aria-pressed={st.recall === r.anchor}
+              onclick={() => recallTo(st?.recall === r.anchor ? null : r.anchor)}
+            >
+              {#if r.thumb}<img src={r.thumb} alt="" />{:else}{i + 1}{/if}
+            </button>
+          {/each}
+          {#if st.recall}
+            <span class="rsep" aria-hidden="true"></span>
+            <button onclick={() => placeTo('gauche')}>Gauche</button>
+            <button onclick={() => placeTo('centre')}>Centre</button>
+            <button onclick={() => placeTo('droite')}>Droite</button>
+            <button class="rhide" onclick={() => recallTo(null)}><EyeOff size={16} />Masquer</button>
+          {/if}
+        </div>
+      </section>
+    {/if}
     <footer>
       <button onclick={() => send('back')}><ChevronLeft size={20} />Précédent</button>
       <button onclick={() => send('pause')}><Pause size={18} />Pause</button>
@@ -116,7 +149,7 @@
   .pres {
     height: 100%;
     display: grid;
-    grid-template-rows: auto auto 1fr auto auto;
+    grid-template-rows: auto auto 1fr auto auto auto;
     gap: 16px;
     padding: 18px 24px 22px;
     box-sizing: border-box;
@@ -312,6 +345,62 @@
     font-size: 19px;
     font-weight: 600;
     color: var(--ink2);
+  }
+  .recalls h2 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--ink2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .recalls h2 small {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+    color: var(--mute);
+    margin-left: 6px;
+  }
+  .rlist {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .rlist button {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--fill);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .rlist .rthumb {
+    width: 88px;
+    height: 58px;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    justify-content: center;
+  }
+  .rlist .rthumb[aria-pressed='true'] {
+    border-color: var(--acc);
+  }
+  .rthumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .rsep {
+    width: 1px;
+    height: 30px;
+    background: var(--hair);
   }
   footer {
     display: flex;
