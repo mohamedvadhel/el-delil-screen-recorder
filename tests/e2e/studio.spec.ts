@@ -143,7 +143,8 @@ test('poser une image pendant l’enregistrement : la vidéo est en pause pendan
   await expect(timer).toBeVisible();
   await expect(timer).not.toHaveClass(/paused/);
   const chooser = page.waitForEvent('filechooser');
-  await page.keyboard.press('i');
+  // bouton de la palette (la touche I fait de même ; un clic ne dépend pas du focus après la capture)
+  await page.getByRole('button', { name: 'Image', exact: true }).click();
   const fc = await chooser;
   // pendant le choix du fichier, rien n'est filmé
   await expect(timer).toHaveClass(/paused/);

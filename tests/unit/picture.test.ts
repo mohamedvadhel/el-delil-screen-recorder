@@ -72,3 +72,15 @@ describe('images posées sur le tableau', () => {
     expect(inkToJSON(inkFromJSON(null)).pics).toBeUndefined();
   });
 });
+
+describe('images de rappel', () => {
+  it('se placent à gauche, au centre ou à droite du calque', async () => {
+    const { placePicture, isRecall, RECALL_PREFIX } = await import('../../src/ink/model');
+    const p = pic({ w: 0.4, x: 0.1, y: 0.1 });
+    expect(placePicture(p, 'centre', 0.6)).toMatchObject({ x: 0.5, y: 0.3 });
+    expect(placePicture(p, 'gauche', 0.6).x).toBeCloseTo(0.23);
+    expect(placePicture(p, 'droite', 0.6).x).toBeCloseTo(0.77);
+    expect(isRecall(`${RECALL_PREFIX}abc`)).toBe(true);
+    expect(isRecall('etape-1')).toBe(false);
+  });
+});

@@ -57,3 +57,6 @@ export { default as Scissors } from '@lucide/svelte/icons/scissors';
 export { default as ImagePlus } from '@lucide/svelte/icons/image-plus';
 export { default as Crop } from '@lucide/svelte/icons/crop';
 export { default as RotateCw } from '@lucide/svelte/icons/rotate-cw';
+export { default as Images } from '@lucide/svelte/icons/images';
+export { default as EyeOff } from '@lucide/svelte/icons/eye-off';
+export { default as Pencil } from '@lucide/svelte/icons/pencil';

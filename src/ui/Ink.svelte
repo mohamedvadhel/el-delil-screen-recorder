@@ -12,6 +12,9 @@
     type InkJSON,
     type Picture,
     PICTURE_LIMITS,
+    RECALL_PREFIX,
+    isRecall,
+    placePicture,
     type Sheet,
     type Tool,
     type WidthId
@@ -28,6 +31,9 @@
     Flashlight,
     Highlighter,
     ImagePlus,
+    Images,
+    EyeOff,
+    Pencil,
     MousePointer,
     MoveUpRight,
     Pen,
@@ -73,6 +79,14 @@
   let picMsg = $state('');
   let removed = $state<{ anchor: string; pic: Picture; i: number } | null>(null);
   let removedTimer: ReturnType<typeof setTimeout> | undefined;
+  // images de rappel : liste (pour le panneau) et rappel affiché
+  let recalls = $state<{ anchor: string; src: string }[]>([]);
+  let recall = $state<string | null>(null);
+  let recallWrap: HTMLElement | undefined = $state();
+  let trayOpen = $state(false);
+  /** Choix de fichier en cours : pour le tableau, ou pour un nouveau rappel. */
+  let target: 'board' | 'recall' = 'board';
+  let recallBefore: string | null = null;
   let current = '';
   /** Les annotations du cours courant sont chargées : on peut les enregistrer. */
   let loaded = false;
@@ -122,7 +136,8 @@
       color: () => ink.color,
       width: () => ink.width,
       onCommit: commit,
-      pictures: () => pics
+      pictures: () => pics,
+      overlay: () => recallWrap ?? null
     });
     layer = l;
     untrack(readColors);
@@ -161,6 +176,7 @@
     store = new InkStore();
     sheets = new Map();
     pics = new Map();
+    recall = null;
     if (editing) endEditing();
     ink.page = 0;
     ink.pages = 1;
@@ -183,6 +199,7 @@
     ink.pages = Math.max(d.pages, ink.pages);
     ink.page = Math.min(ink.page, ink.pages);
     if (changed || changedPics) commit();
+    listRecalls();
     if (ink.zoom) toggleZoom();
     sync();
     layer?.refresh();
@@ -202,6 +219,7 @@
 
   function commit(): void {
     sync();
+    listRecalls();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(flush, 400);
   }
@@ -304,8 +322,63 @@
 
   const picCount = (): number => [...pics.values()].reduce((n, l) => n + l.length, 0);
 
+  function listRecalls(): void {
+    const next = [...pics.entries()]
+      .filter(([a, l]) => isRecall(a) && l.length)
+      .map(([anchor, l]) => ({ anchor, src: l[0]?.src ?? '' }));
+    if (
+      next.length !== recalls.length ||
+      next.some((r, i) => r.anchor !== recalls[i]?.anchor || r.src !== recalls[i]?.src)
+    )
+      recalls = next;
+  }
+
+  /** Affiche ou masque une image de rappel (le tableau reste dessous). */
+  async function toggleRecall(anchor: string | null): Promise<void> {
+    if (editing) endEditing();
+    recall = recall === anchor ? null : anchor;
+    await tick();
+    layer?.refresh();
+  }
+
+  async function addRecall(): Promise<void> {
+    recallBefore = recall;
+    recall = `${RECALL_PREFIX}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    await tick();
+    target = 'recall';
+    addPicture(true);
+  }
+
+  function placeRecall(where: 'gauche' | 'centre' | 'droite'): void {
+    const a = recall;
+    const p = a ? pics.get(a)?.[0] : undefined;
+    const r = a ? layer?.anchorRect(a) : null;
+    if (!a || !p || !r) return;
+    // la palette occupe le bord droit du tableau
+    const bar = document.querySelector('.inkbar')?.getBoundingClientRect();
+    const right = bar?.width ? Math.max(0, r.right - bar.left) + 16 : 24;
+    const m: [number, number] = [24 / r.width, right / r.width];
+    pics.set(a, [placePicture(p, where, r.height / r.width, m), ...(pics.get(a) ?? []).slice(1)]);
+    layer?.refresh();
+    commit();
+  }
+
+  function editRecall(): void {
+    const a = recall;
+    const p = a ? pics.get(a)?.[0] : undefined;
+    if (a && p) void select(a, p);
+  }
+
+  /** Choix de fichier annulé ou raté : un rappel vide n'est pas gardé. */
+  function pickEnded(): void {
+    onediting?.(false);
+    if (target === 'recall' && recall && !pics.get(recall)?.length) void toggleRecall(recallBefore);
+    target = 'board';
+  }
+
   /** Choisir une image dans les fichiers : la vidéo est en pause pendant le choix. */
-  function addPicture(): void {
+  function addPicture(keepTarget = false): void {
+    if (!keepTarget) target = 'board';
     if (editing) endEditing();
     if (picCount() >= PICTURE_LIMITS.count) {
       picMsg = `${PICTURE_LIMITS.count} images au plus par cours : supprime-en une d’abord.`;
@@ -319,7 +392,7 @@
 
   async function picked(): Promise<void> {
     const file = fileInput?.files?.[0];
-    if (!file) return onediting?.(false);
+    if (!file) return pickEnded();
     try {
       const [{ loadPicture }, ed] = await Promise.all([import('./picture'), import('./PictureEditor.svelte')]);
       Editor = ed.default;
@@ -340,11 +413,12 @@
       };
       pics.set(c.anchor, [...(pics.get(c.anchor) ?? []), pic]);
       editing = { anchor: c.anchor, pic };
+      target = 'board';
       layer?.refresh();
       commit();
     } catch (e) {
       picMsg = `Image non ajoutée : ${(e as Error).message}.`;
-      onediting?.(false);
+      pickEnded();
     }
   }
 
@@ -381,6 +455,10 @@
       list.filter((x) => x.id !== e.pic.id)
     );
     removed = { anchor: e.anchor, pic: e.pic, i };
+    if (isRecall(e.anchor)) {
+      layer?.changed(store.clear((a) => a === e.anchor));
+      void toggleRecall(null);
+    }
     clearTimeout(removedTimer);
     removedTimer = setTimeout(() => (removed = null), 8000);
     endEditing();
@@ -405,6 +483,9 @@
     if (!host) return;
     const down = (e: PointerEvent): void => {
       if (ink.tool !== 'none' || editing || !layer) return;
+      // palette, panneaux et barres au-dessus du tableau : ce ne sont pas des clics sur l'image
+      if ((e.target as Element | null)?.closest('button, input, .inkbar, .tray, .recallbar, .pagebar, .pic-toast'))
+        return;
       const hit = layer.pictureAt(e.clientX, e.clientY);
       if (!hit) return;
       e.preventDefault();
@@ -530,7 +611,9 @@
     }
     if (e.altKey) return false;
     if (k === 'escape') {
-      if (ink.page) void showPage(0);
+      if (trayOpen) trayOpen = false;
+      else if (recall) void toggleRecall(null);
+      else if (ink.page) void showPage(0);
       else if (ink.zoom) toggleZoom();
       else if (ink.spot) ink.spot = false;
       else if (ink.tool !== 'none') ink.tool = 'none';
@@ -571,10 +654,46 @@
   accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif,image/*"
   bind:this={fileInput}
   onchange={() => void picked()}
-  oncancel={() => onediting?.(false)}
+  oncancel={pickEnded}
   aria-hidden="true"
   tabindex="-1"
 />
+
+{#if recall}
+  <div class="recallwrap" bind:this={recallWrap}>
+    <div class="recall" data-anchor={recall} role="img" aria-label="Image de rappel affichée"></div>
+  </div>
+{/if}
+
+{#if trayOpen}
+  <div class="tray" role="dialog" aria-label="Images de rappel">
+    <p class="tray-h">Rappels <small>un clic : afficher · encore un : masquer</small></p>
+    <div class="tray-list">
+      {#each recalls as r, i (r.anchor)}
+        <button
+          class="thumb"
+          aria-label={`Rappel ${i + 1}`}
+          aria-pressed={recall === r.anchor}
+          onclick={() => void toggleRecall(r.anchor)}
+        >
+          <img src={r.src} alt="" />
+        </button>
+      {/each}
+      <button class="thumb add" onclick={() => void addRecall()}><ImagePlus size={18} />Ajouter</button>
+    </div>
+  </div>
+{/if}
+
+{#if recall && !editing && recalls.some((r) => r.anchor === recall)}
+  <div class="recallbar" role="toolbar" aria-label="Rappel affiché">
+    <button onclick={() => placeRecall('gauche')}>Gauche</button>
+    <button onclick={() => placeRecall('centre')}>Centre</button>
+    <button onclick={() => placeRecall('droite')}>Droite</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button onclick={editRecall}><Pencil size={15} />Modifier</button>
+    <button class="hide" onclick={() => void toggleRecall(null)}><EyeOff size={15} />Masquer</button>
+  </div>
+{/if}
 
 {#if Editor && editing}
   <Editor
@@ -666,9 +785,20 @@
       <span class="lb" aria-hidden="true">{t.label}</span>
     </button>
   {/each}
-  <button class="tb" aria-label="Image" title="Poser une image (I)" onclick={addPicture}>
+  <button class="tb" aria-label="Image" title="Poser une image (I)" onclick={() => addPicture()}>
     <ImagePlus size={18} strokeWidth={1.75} />
     <span class="lb" aria-hidden="true">Image</span>
+  </button>
+  <button
+    class="tb"
+    aria-label="Rappels"
+    aria-pressed={trayOpen || !!recall}
+    aria-expanded={trayOpen}
+    title="Images de rappel : afficher ou masquer d’un clic"
+    onclick={() => (trayOpen = !trayOpen)}
+  >
+    <Images size={18} strokeWidth={1.75} />
+    <span class="lb" aria-hidden="true">Rappels</span>
   </button>
   <hr />
   <div class="grid2">
@@ -730,6 +860,115 @@
 {#if ink.saveError}<p class="ink-err" role="alert">{ink.saveError}</p>{/if}
 
 <style>
+  .recallwrap {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .recall {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--bg, #0b1210) 55%, transparent);
+  }
+  .tray {
+    position: absolute;
+    right: 84px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 7;
+    width: 236px;
+    max-height: 70%;
+    overflow: auto;
+    padding: 10px;
+    border-radius: 12px;
+    background: var(--raise);
+    box-shadow: var(--shadow-pop);
+  }
+  .tray-h {
+    margin: 0 0 8px;
+    font-weight: 650;
+    font-size: 14px;
+    display: grid;
+  }
+  .tray-h small {
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--mute);
+  }
+  .tray-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .thumb {
+    height: 72px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 9px;
+    overflow: hidden;
+    background: var(--fill);
+    color: var(--ink2);
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+  }
+  .thumb[aria-pressed='true'] {
+    border-color: var(--acc);
+  }
+  .thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .thumb.add {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 2px;
+    border: 1px dashed var(--hair);
+  }
+  .recallbar {
+    position: absolute;
+    left: 50%;
+    top: 12px;
+    transform: translateX(-50%);
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--raise);
+    box-shadow: var(--shadow-pop);
+  }
+  .recallbar button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .recallbar button:hover {
+    background: var(--fill);
+  }
+  .recallbar .hide {
+    background: var(--fill);
+  }
+  .recallbar .sep {
+    width: 1px;
+    height: 20px;
+    background: var(--hair);
+    margin: 0 2px;
+  }
   .pic-file {
     position: fixed;
     width: 1px;

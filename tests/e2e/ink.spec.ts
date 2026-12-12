@@ -198,3 +198,43 @@ test('pose une image, la rogne, la pivote, la retrouve après rechargement et la
   await bar.getByRole('button', { name: 'Supprimer' }).click();
   await expect(bar).toBeHidden();
 });
+
+test('image de rappel : affichée et masquée d’un clic, annotée, placée à droite, supprimée', async ({ page }) => {
+  await page.getByRole('button', { name: 'Rappels' }).click();
+  const tray = page.getByRole('dialog', { name: 'Images de rappel' });
+  const chooser = page.waitForEvent('filechooser');
+  await tray.getByRole('button', { name: 'Ajouter' }).click();
+  await (await chooser).setFiles({ name: 'rappel.png', mimeType: 'image/png', buffer: await samplePng(page) });
+  const bar = page.getByRole('toolbar', { name: 'Modifier l’image' });
+  await expect(bar).toBeVisible();
+  await bar.getByRole('button', { name: 'Terminé' }).click();
+  const shown = page.getByRole('img', { name: 'Image de rappel affichée' });
+  const recallBar = page.getByRole('toolbar', { name: 'Rappel affiché' });
+  await expect(shown).toBeVisible();
+  await expect(recallBar).toBeVisible();
+  // on écrit sur le rappel
+  await page.keyboard.press('Escape'); // ferme le panneau
+  await page.keyboard.press('d');
+  await draw(page, [
+    [0.4, 0.5],
+    [0.6, 0.52]
+  ]);
+  await expect(strokes(page)).toHaveAttribute('data-strokes', '1');
+  await recallBar.getByRole('button', { name: 'Masquer' }).click();
+  await expect(shown).toBeHidden();
+  // un clic dans le panneau le réaffiche, avec son annotation
+  await page.getByRole('button', { name: 'Rappels' }).click();
+  await tray.getByRole('button', { name: 'Rappel 1' }).click();
+  await expect(shown).toBeVisible();
+  await expect(tray.getByRole('button', { name: 'Rappel 1' })).toHaveAttribute('aria-pressed', 'true');
+  await recallBar.getByRole('button', { name: 'Droite' }).click();
+  await recallBar.getByRole('button', { name: 'Modifier' }).click();
+  const frame = page.getByRole('application', { name: /Image sélectionnée/ });
+  const fb = await frame.boundingBox();
+  const sb = await page.locator('.stage').boundingBox();
+  expect((fb?.x ?? 0) + (fb?.width ?? 0) / 2).toBeGreaterThan((sb?.x ?? 0) + (sb?.width ?? 0) / 2);
+  await bar.getByRole('button', { name: 'Supprimer' }).click();
+  await expect(shown).toBeHidden();
+  await expect(strokes(page)).toHaveAttribute('data-strokes', '0');
+  await expect(tray.getByRole('button', { name: 'Rappel 1' })).toHaveCount(0);
+});

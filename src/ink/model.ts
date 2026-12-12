@@ -149,6 +149,30 @@ export function cropSide(p: Picture, side: 0 | 1 | 2 | 3, d: number): Picture {
   };
 }
 
+/**
+ * Images de rappel : chacune a sa propre ancre (`__rappel-…`), un calque de la taille du tableau
+ * affiché ou masqué d'un clic. Les tracés faits dessus restent liés à cette ancre.
+ */
+export const RECALL_PREFIX = '__rappel-';
+export const isRecall = (anchor: string): boolean => anchor.startsWith(RECALL_PREFIX);
+
+/**
+ * Place une image de rappel à gauche, au centre ou à droite d'un calque de proportions `aspect` (h / l),
+ * en laissant les marges données (en largeurs de calque : la palette occupe le bord droit).
+ */
+export function placePicture(
+  p: Picture,
+  where: 'gauche' | 'centre' | 'droite',
+  aspect: number,
+  margins: [left: number, right: number] = [0.03, 0.03]
+): Picture {
+  const b = pictureBox(p);
+  const half = (b.maxX - b.minX) / 2;
+  const [ml, mr] = margins;
+  const x = where === 'gauche' ? ml + half : where === 'droite' ? 1 - mr - half : (1 + ml - mr) / 2;
+  return { ...p, x: Math.max(half, Math.min(1 - half, x)) || 0.5, y: aspect / 2 };
+}
+
 const round = (v: number, n = 10_000): number => Math.round(v * n) / n;
 
 export function pictureFromJSON(v: unknown): Picture | null {
