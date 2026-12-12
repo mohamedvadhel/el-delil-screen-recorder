@@ -44,7 +44,11 @@ export function makeBundle(row: LessonRow, ink: InkJSON | null, when = new Date(
     }
   ];
   const hasInk =
-    ink && (Object.keys(ink.anchors).length || Object.keys(ink.sheets ?? {}).length || (ink.pages ?? 1) > 1);
+    ink &&
+    (Object.keys(ink.anchors).length ||
+      Object.keys(ink.sheets ?? {}).length ||
+      Object.keys(ink.pics ?? {}).length ||
+      (ink.pages ?? 1) > 1);
   if (hasInk) entries.push({ name: BUNDLE_INK, data: enc.encode(JSON.stringify(ink)) });
   return writeZip(entries, when);
 }
@@ -74,5 +78,5 @@ export async function readBundle(bytes: Uint8Array, fallback?: string): Promise<
   if (typeof metaId === 'string' && metaId.trim() && metaId.length <= 120) lesson.id = metaId.trim();
   const rawInk = entries.find((e) => base(e.name) === BUNDLE_INK);
   const ink = rawInk ? inkFromJSON(json(rawInk.data)) : null;
-  return { lesson, ink: ink && (ink.anchors.size || ink.sheets.size || ink.pages > 1) ? ink : null };
+  return { lesson, ink: ink && (ink.anchors.size || ink.sheets.size || ink.pics?.size || ink.pages > 1) ? ink : null };
 }

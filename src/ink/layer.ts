@@ -10,7 +10,18 @@
  * - Rejet de la paume : dès qu'un stylet a été vu, le doigt fait défiler au lieu de dessiner.
  */
 import { boxesIntersect, polylines, thin, type Box, type Vec } from './geometry';
-import { strokeWidth, isShape, type InkColor, type Point, type Stroke, type Tool, type WidthId } from './model';
+import {
+  hitPicture,
+  isShape,
+  pictureBox,
+  strokeWidth,
+  type InkColor,
+  type Picture,
+  type Point,
+  type Stroke,
+  type Tool,
+  type WidthId
+} from './model';
 import { REF, outline } from './outline';
 import type { Change, InkStore } from './store';
 
@@ -29,6 +40,8 @@ export interface InkLayerOptions {
   width: () => WidthId;
   /** Après chaque modification des tracés (enregistrer, mettre à jour les boutons). */
   onCommit: () => void;
+  /** Images posées, par ancre (dessinées sous les tracés). */
+  pictures?: () => ReadonlyMap<string, readonly Picture[]>;
 }
 
 interface Rect {
@@ -68,6 +81,8 @@ export class InkLayer {
   private h = 0;
   private colors: Record<InkColor, string> = { c1: '#f4d35e', c2: '#8fd6e8', c3: '#ff8a7a' };
   private readonly paths = new WeakMap<Stroke, Path2D>();
+  /** Images décodées, par data URL. */
+  private readonly images = new Map<string, HTMLImageElement>();
   private dirty: Rect | 'all' | null = 'all';
   private raf = 0;
   private refreshUntil = 0;
@@ -163,6 +178,70 @@ export class InkLayer {
     }
   }
 
+  /** Position d'une ancre à l'écran (null si elle n'est pas affichée). */
+  anchorRect(id: string): DOMRect | null {
+    const r = this.anchorEl(id)?.getBoundingClientRect();
+    return r?.width ? r : null;
+  }
+
+  /** Image sous un point de l'écran (la plus haute), avec son ancre. */
+  pictureAt(x: number, y: number): { anchor: string; pic: Picture } | null {
+    const all = this.o.pictures?.();
+    if (!all?.size) return null;
+    let found: { anchor: string; pic: Picture } | null = null;
+    for (const el of this.o.root().querySelectorAll('[data-anchor]')) {
+      const id = (el as HTMLElement).dataset['anchor'] ?? '';
+      const list = all.get(id);
+      if (!list?.length) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width) continue;
+      const [nx, ny] = [(x - r.left) / r.width, (y - r.top) / r.width];
+      for (const p of list) if (hitPicture(p, nx, ny)) found = { anchor: id, pic: p };
+    }
+    return found;
+  }
+
+  /** Ancre au centre de la zone visible et position de ce centre (pour poser une image). */
+  centerAnchor(): { anchor: string; x: number; y: number; width: number; height: number } | null {
+    const s = this.o.stage.getBoundingClientRect();
+    const cx = s.left + s.width / 2;
+    const cy = s.top + s.height / 2;
+    const a = this.pick(cx, cy);
+    if (!a) return null;
+    const [x, y] = this.norm(a, cx, cy);
+    return { anchor: a.id, x, y, width: s.width / a.rect.width, height: s.height / a.rect.width };
+  }
+
+  private image(src: string): HTMLImageElement | null {
+    let img = this.images.get(src);
+    if (!img) {
+      img = new Image();
+      img.decoding = 'async';
+      img.onload = () => this.refresh();
+      img.src = src;
+      this.images.set(src, img);
+    }
+    return img.complete && img.naturalWidth ? img : null;
+  }
+
+  private drawPicture(ctx: CanvasRenderingContext2D, p: Picture): void {
+    const img = this.image(p.src);
+    if (!img) return;
+    const [l, t, r, b] = p.crop;
+    const nw = img.naturalWidth;
+    const nh = img.naturalHeight;
+    const W = p.w * REF;
+    const H = p.w * p.ratio * REF;
+    const dw = W * (1 - l - r);
+    const dh = H * (1 - t - b);
+    ctx.save();
+    ctx.translate(p.x * REF, p.y * REF);
+    ctx.rotate((p.rot * Math.PI) / 180);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, l * nw, t * nh, (1 - l - r) * nw, (1 - t - b) * nh, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
+  }
+
   private anchorEl(id: string): Element | null {
     for (const el of this.o.root().querySelectorAll('[data-anchor]'))
       if ((el as HTMLElement).dataset['anchor'] === id) return el;
@@ -227,6 +306,8 @@ export class InkLayer {
     ctx.clearRect(area.x, area.y, area.w, area.h);
     const store = this.o.store();
     const ids = new Set(store.anchors());
+    const pics = this.o.pictures?.();
+    if (pics?.size) this.drawPictures(ctx, pics, area);
     if (ids.size) {
       const origin = this.o.dry.getBoundingClientRect();
       for (const el of this.o.root().querySelectorAll('[data-anchor]')) {
@@ -253,6 +334,37 @@ export class InkLayer {
     }
     ctx.restore();
   };
+
+  /** Images d'abord : les tracés passent par-dessus. */
+  private drawPictures(ctx: CanvasRenderingContext2D, pics: ReadonlyMap<string, readonly Picture[]>, area: Rect): void {
+    const origin = this.o.dry.getBoundingClientRect();
+    const used = new Set<string>();
+    for (const el of this.o.root().querySelectorAll('[data-anchor]')) {
+      const id = (el as HTMLElement).dataset['anchor'] ?? '';
+      const list = pics.get(id);
+      if (!list?.length) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width) continue;
+      const k = r.width;
+      const ox = r.left - origin.left;
+      const oy = r.top - origin.top;
+      const box: Box = {
+        minX: (area.x - ox) / k,
+        minY: (area.y - oy) / k,
+        maxX: (area.x + area.w - ox) / k,
+        maxY: (area.y + area.h - oy) / k
+      };
+      const s = (k / REF) * this.dpr;
+      for (const p of list) {
+        used.add(p.src);
+        if (!boxesIntersect(pictureBox(p), box)) continue;
+        ctx.setTransform(s, 0, 0, s, ox * this.dpr, oy * this.dpr);
+        this.drawPicture(ctx, p);
+      }
+    }
+    // images retirées : on libère la mémoire
+    if (this.images.size > used.size + 8) for (const k of this.images.keys()) if (!used.has(k)) this.images.delete(k);
+  }
 
   private path(s: Stroke): Path2D {
     let p = this.paths.get(s);

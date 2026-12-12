@@ -129,6 +129,43 @@ test('couper le début d’une vidéo, puis refaire une étape', async ({ page, 
   }
 });
 
+test('poser une image pendant l’enregistrement : la vidéo est en pause pendant le choix et les réglages', async ({
+  page,
+  browserName
+}) => {
+  test.skip(browserName !== 'chromium', 'la capture d’onglet n’existe pas sur iPad (enregistrement d’écran d’iPadOS)');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await page
+    .getByRole('dialog', { name: 'Enregistrer une vidéo' })
+    .getByRole('button', { name: /Démarrer/ })
+    .click();
+  const timer = page.getByRole('timer');
+  await expect(timer).toBeVisible();
+  await expect(timer).not.toHaveClass(/paused/);
+  const chooser = page.waitForEvent('filechooser');
+  await page.keyboard.press('i');
+  const fc = await chooser;
+  // pendant le choix du fichier, rien n'est filmé
+  await expect(timer).toHaveClass(/paused/);
+  const png = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 120;
+    c.height = 60;
+    const g = c.getContext('2d');
+    if (g) g.fillRect(0, 0, 120, 60);
+    return c.toDataURL('image/png').split(',')[1] ?? '';
+  });
+  await fc.setFiles({ name: 'cours.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  const bar = page.getByRole('toolbar', { name: 'Modifier l’image' });
+  await expect(bar).toBeVisible();
+  await expect(timer).toHaveClass(/paused/);
+  await bar.getByRole('button', { name: 'Terminé' }).click();
+  // l'image posée, la vidéo reprend
+  await expect(timer).not.toHaveClass(/paused/);
+  await page.getByRole('group', { name: 'Enregistrement' }).getByRole('button', { name: 'Arrêter' }).click();
+  await expect(page.getByRole('dialog', { name: 'Mes vidéos' }).getByRole('status')).toContainText('Vidéo enregistrée');
+});
+
 test('mode caméra : pause et arrêt de la vidéo au clavier et depuis le présentateur, sans rien à l’écran', async ({
   page,
   context,

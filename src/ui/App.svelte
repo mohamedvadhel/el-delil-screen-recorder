@@ -370,6 +370,20 @@
     savePrefs();
   }
 
+  // choix et modification d’une image : la vidéo est en pause (ni la galerie ni les poignées ne sont filmées)
+  let pausedForPicture = false;
+  function pictureEditing(on: boolean): void {
+    if (on) {
+      if (studio && studio.recordingMs() !== null && !studio.recordingPaused()) {
+        studio.toggleRecordingPause();
+        pausedForPicture = true;
+      }
+    } else if (pausedForPicture) {
+      pausedForPicture = false;
+      if (studio?.recordingPaused()) studio.toggleRecordingPause();
+    }
+  }
+
   function onKey(e: KeyboardEvent): void {
     // composedPath : la vraie cible, même dans le shadow DOM de l’éditeur
     const t = (e.composedPath()[0] ?? e.target) as HTMLElement | null;
@@ -578,7 +592,16 @@
       <div class="stage" bind:this={stage}>
         <div class="col" bind:this={col}></div>
       </div>
-      <Ink bind:this={inkLayer} {stage} {col} {lesson} lessonId={library.current.id} step={ws.step} skin={prefs.skin} />
+      <Ink
+        bind:this={inkLayer}
+        {stage}
+        {col}
+        {lesson}
+        lessonId={library.current.id}
+        step={ws.step}
+        skin={prefs.skin}
+        onediting={pictureEditing}
+      />
     </div>
   </div>
 
