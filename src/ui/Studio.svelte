@@ -1,7 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { formatTime } from '../record/chapters';
-  import { Recorder, canRecord, type Quality } from '../record/recorder';
+  import { Recorder, canRecord } from '../record/recorder';
+  import {
+    DEFAULT_QUALITY,
+    QUALITIES,
+    QUALITY_ORDER,
+    isQuality,
+    megabytesPerMinute,
+    type Quality
+  } from '../record/quality';
   import { disk, listVideos, removeVideo, videoBlob, type VideoInfo } from '../record/videos';
   import { DESKTOP } from '../platform';
   import { saveBlob } from './files';
@@ -26,8 +34,10 @@
     title: string;
     /** Titre de l'étape en cours, pour le premier chapitre. */
     chapter: string;
+    /** Fin d'un enregistrement (pour quitter le mode caméra et montrer « Mes vidéos »). */
+    onstop?: () => void;
   }
-  const { title, chapter }: Props = $props();
+  const { title, chapter, onstop }: Props = $props();
 
   const recorder = new Recorder();
   let phase = $state<'idle' | 'starting' | 'recording' | 'paused' | 'saving'>('idle');
@@ -35,7 +45,21 @@
   let error = $state('');
   let notice = $state('');
   let mic = $state(true);
-  let quality = $state<Quality>('1080p');
+  const QUALITY_KEY = 'studio-tableau:qualite-video';
+  const saved = typeof localStorage === 'undefined' ? null : localStorage.getItem(QUALITY_KEY);
+  let quality = $state<Quality>(isQuality(saved) ? saved : DEFAULT_QUALITY);
+  function setQuality(q: Quality): void {
+    quality = q;
+    try {
+      localStorage.setItem(QUALITY_KEY, q);
+    } catch {
+      /* stockage indisponible : le choix vaut pour la séance */
+    }
+  }
+  const perMinute = $derived(megabytesPerMinute(quality, mic));
+  const sizeText = $derived(
+    `${perMinute < 10 ? perMinute.toFixed(1).replace('.', ',') : Math.round(perMinute)} Mo par minute`
+  );
   let cam = $state(false);
   let camStream: MediaStream | null = $state(null);
   let camCorner = $state(0);
@@ -50,6 +74,21 @@
   /** Durée de l'enregistrement en cours (ms), ou null. */
   export function recordingMs(): number | null {
     return phase === 'recording' || phase === 'paused' ? recorder.chrono.elapsed : null;
+  }
+
+  /** Enregistrement en pause ? (réactif : lit l’état du composant) */
+  export function recordingPaused(): boolean {
+    return phase === 'paused';
+  }
+
+  /** Pause ou reprise de l’enregistrement (Maj+P, mode caméra, fenêtre présentateur). */
+  export function toggleRecordingPause(): void {
+    togglePause();
+  }
+
+  /** Arrête l’enregistrement (Maj+S, mode caméra, fenêtre présentateur). */
+  export function stopRecording(): void {
+    void stop();
   }
 
   /** Nouveau chapitre (appelé à chaque nouvelle étape). */
@@ -90,6 +129,7 @@
 
   async function stop(): Promise<void> {
     if (phase !== 'recording' && phase !== 'paused') return;
+    onstop?.();
     clearInterval(timer);
     phase = 'saving';
     try {
@@ -250,10 +290,10 @@
         </label>
         <div class="row-opt">
           <span class="ic" aria-hidden="true"><Film size={18} /></span>
-          <span class="txt" id="q-lbl">Qualité<small>1080p pour YouTube, 720p plus léger</small></span>
+          <span class="txt" id="q-lbl">Qualité<small>{QUALITIES[quality].hint} · au plus {sizeText}</small></span>
           <div class="segc" role="radiogroup" aria-label="Qualité">
-            {#each ['720p', '1080p'] as Quality[] as q (q)}
-              <button role="radio" aria-checked={quality === q} onclick={() => (quality = q)}>{q}</button>
+            {#each QUALITY_ORDER as q (q)}
+              <button role="radio" aria-checked={quality === q} onclick={() => setQuality(q)}>{q}</button>
             {/each}
           </div>
         </div>

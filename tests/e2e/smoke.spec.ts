@@ -102,7 +102,19 @@ test('thèmes et mode caméra', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-skin', 'cahier');
   await page.keyboard.press('m');
   await expect(page.locator('.top')).toBeHidden();
-  await expect(page.getByRole('toolbar', { name: 'Mode caméra' })).toBeVisible();
+  // rien à l’écran (donc rien dans la vidéo) tant que la souris reste loin des bords
+  const pill = page.getByRole('toolbar', { name: 'Mode caméra' });
+  const inkbar = page.getByRole('toolbar', { name: 'Annotations' });
+  await page.mouse.move(600, 400);
+  await expect(pill).toBeHidden();
+  await expect(inkbar).toBeHidden();
+  const size = page.viewportSize() ?? { width: 1280, height: 720 };
+  await page.mouse.move(size.width / 2, size.height - 30);
+  await expect(pill).toBeVisible();
+  await expect(inkbar).toBeHidden();
+  await page.mouse.move(size.width - 30, size.height / 2);
+  await expect(inkbar).toBeVisible();
+  await expect(pill).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(page.locator('.top')).toBeVisible();
 });

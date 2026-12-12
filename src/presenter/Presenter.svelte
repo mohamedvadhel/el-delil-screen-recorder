@@ -2,8 +2,8 @@
   import { onMount } from 'svelte';
   import { formatTime } from '../record/chapters';
   import { prefs } from '../ui/prefs.svelte';
-  import { ArrowRight, ChevronLeft, Pause, Presentation, SkipForward } from '../ui/icons';
-  import { CHANNEL, type PresenterState, type ToBoard, type ToPresenter } from './channel';
+  import { ArrowRight, ChevronLeft, Pause, Play, Presentation, SkipForward, Square } from '../ui/icons';
+  import { CHANNEL, type BoardCmd, type PresenterState, type ToBoard, type ToPresenter } from './channel';
 
   let st = $state<PresenterState | null>(null);
   let ch: BroadcastChannel | null = null;
@@ -29,7 +29,10 @@
         ArrowLeft: { type: 'cmd', cmd: 'back' },
         PageUp: { type: 'cmd', cmd: 'back' },
         p: { type: 'cmd', cmd: 'pause' },
-        f: { type: 'cmd', cmd: 'finish' }
+        f: { type: 'cmd', cmd: 'finish' },
+        // Maj+P / Maj+S : pause et arrêt de l'enregistrement
+        P: { type: 'cmd', cmd: 'rec-pause' },
+        S: { type: 'cmd', cmd: 'rec-stop' }
       };
       const m = map[e.key];
       if (m) {
@@ -45,9 +48,9 @@
     };
   });
 
-  const send = (cmd: Extract<ToBoard, { type: 'cmd' }>['cmd']): void => ch?.postMessage({ type: 'cmd', cmd });
+  const send = (cmd: BoardCmd): void => ch?.postMessage({ type: 'cmd', cmd });
   const pct = $derived(st && st.total ? Math.round(((st.step + 1) / st.total) * 100) : 0);
-  const rec = $derived(st && st.recording !== null ? formatTime(st.recording + (now - since)) : '');
+  const rec = $derived(st && st.recording !== null ? formatTime(st.recording + (st.recPaused ? 0 : now - since)) : '');
 </script>
 
 <main class="pres">
@@ -60,7 +63,21 @@
     <header>
       <span class="mark" aria-hidden="true">∫</span>
       <span class="lesson">{st.lesson}</span>
-      {#if rec}<span class="rec" aria-label="Enregistrement en cours"><i aria-hidden="true"></i>{rec}</span>{/if}
+      {#if rec}
+        <span
+          class="rec"
+          class:paused={st.recPaused}
+          aria-label={st.recPaused ? 'Enregistrement en pause' : 'Enregistrement en cours'}
+        >
+          <i aria-hidden="true"></i>{rec}
+        </span>
+        <span class="recbtns" role="group" aria-label="Enregistrement">
+          <button onclick={() => send('rec-pause')} title="Maj+P">
+            {#if st.recPaused}<Play size={16} />Reprendre{:else}<Pause size={16} />Pause vidéo{/if}
+          </button>
+          <button class="stop" onclick={() => send('rec-stop')} title="Maj+S"><Square size={14} />Arrêter</button>
+        </span>
+      {/if}
       <span class="step">{st.step >= 0 ? `Étape ${st.step + 1} / ${st.total}` : 'Pas encore commencé'}</span>
     </header>
     <div class="bar" aria-hidden="true"><i style:width={`${pct}%`}></i></div>
@@ -181,6 +198,32 @@
     border-radius: 50%;
     background: var(--rec);
     animation: blink 1.2s ease-in-out infinite;
+  }
+  .rec.paused i {
+    animation: none;
+    opacity: 0.4;
+  }
+  .recbtns {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .recbtns button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--fill);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .recbtns .stop {
+    background: color-mix(in srgb, var(--rec) 14%, transparent);
   }
   @keyframes blink {
     50% {

@@ -4,9 +4,10 @@
  * saturer la mémoire. Repli : MediaRecorder (MP4 si le navigateur sait le faire, sinon WebM).
  */
 import { Chrono, chaptersText, videoName, type Mark } from './chapters';
+import { KEYFRAME_SECONDS, QUALITIES, type Quality, type QualitySpec } from './quality';
 import { openVideoFile, saveChapters, type VideoFile } from './videos';
 
-export type Quality = '720p' | '1080p';
+export type { Quality } from './quality';
 
 export interface RecordOptions {
   mic: boolean;
@@ -21,11 +22,6 @@ export interface Recording {
   /** Moteur utilisé : WebCodecs (MP4 H.264) ou MediaRecorder. */
   engine: 'webcodecs' | 'mediarecorder';
 }
-
-const SIZES: Record<Quality, { width: number; height: number; bitrate: number }> = {
-  '720p': { width: 1280, height: 720, bitrate: 3_000_000 },
-  '1080p': { width: 1920, height: 1080, bitrate: 6_000_000 }
-};
 
 /** Le navigateur sait-il capturer l'onglet ? (pas sur iPad : utiliser l'enregistrement d'écran d'iPadOS) */
 export const canRecord = (): boolean =>
@@ -57,7 +53,7 @@ export class Recorder {
   /** Démarre ; `onEnded` est appelé si l'utilisateur arrête le partage depuis le navigateur. */
   async start(opts: RecordOptions, title: string, onEnded: () => void): Promise<void> {
     if (this.recording) return;
-    const size = SIZES[opts.quality];
+    const size = QUALITIES[opts.quality];
     const display = await navigator.mediaDevices.getDisplayMedia({
       video: { frameRate: 30, width: { ideal: size.width }, height: { ideal: size.height }, displaySurface: 'browser' },
       audio: false,
@@ -86,7 +82,7 @@ export class Recorder {
     try {
       await this.startWebCodecs(video, audio, size);
     } catch {
-      await this.startMediaRecorder(video, audio, size.bitrate);
+      await this.startMediaRecorder(video, audio, size);
     }
     this.chrono.start();
   }
@@ -94,7 +90,7 @@ export class Recorder {
   private async startWebCodecs(
     video: MediaStreamTrack,
     audio: MediaStreamTrack | null,
-    size: (typeof SIZES)[Quality]
+    size: QualitySpec
   ): Promise<void> {
     if (typeof VideoEncoder === 'undefined') throw new Error('WebCodecs indisponible');
     const mb = await import('./mp4');
@@ -118,7 +114,11 @@ export class Recorder {
     const v = new mb.MediaStreamVideoTrackSource(video as MediaStreamVideoTrack, {
       codec: 'avc',
       bitrate: size.bitrate,
-      keyFrameInterval: 2,
+      bitrateMode: 'variable',
+      latencyMode: 'quality',
+      // réglages de l'encodeur pour du texte (netteté plutôt que fluidité), si le navigateur les connaît
+      contentHint: 'text',
+      keyFrameInterval: KEYFRAME_SECONDS,
       sizeChangeBehavior: 'contain'
     });
     output.addVideoTrack(v, { frameRate: 30 });
@@ -126,7 +126,7 @@ export class Recorder {
     if (audio && audioCodec) {
       const a = new mb.MediaStreamAudioTrackSource(audio as MediaStreamAudioTrack, {
         codec: audioCodec,
-        bitrate: 128_000
+        bitrate: size.audio
       });
       output.addAudioTrack(a);
       this.sources.push(a);
@@ -144,7 +144,7 @@ export class Recorder {
   private async startMediaRecorder(
     video: MediaStreamTrack,
     audio: MediaStreamTrack | null,
-    bitrate: number
+    size: QualitySpec
   ): Promise<void> {
     const types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
     const mimeType = types.find((t) => MediaRecorder.isTypeSupported(t)) ?? '';
@@ -153,7 +153,8 @@ export class Recorder {
     this.file = await openVideoFile(videoName(this.title, new Date(), ext));
     const mr = new MediaRecorder(new MediaStream(audio ? [video, audio] : [video]), {
       mimeType,
-      videoBitsPerSecond: bitrate
+      videoBitsPerSecond: size.bitrate,
+      audioBitsPerSecond: size.audio
     });
     const file = this.file;
     const parts: Blob[] = [];

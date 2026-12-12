@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { Chrono, chaptersText, formatTime, videoName } from '../../src/record/chapters';
 import { isPresenter } from '../../src/presenter/channel';
+import {
+  DEFAULT_QUALITY,
+  KEYFRAME_SECONDS,
+  QUALITIES,
+  QUALITY_ORDER,
+  isQuality,
+  megabytesPerMinute
+} from '../../src/record/quality';
 
 describe('chrono et chapitres', () => {
   it('formate les durées', () => {
@@ -58,5 +66,32 @@ describe('chrono et chapitres', () => {
   it('reconnaît la fenêtre présentateur', () => {
     expect(isPresenter('?presentateur')).toBe(true);
     expect(isPresenter('?x=1')).toBe(false);
+  });
+});
+
+describe('qualités vidéo', () => {
+  it('propose 360p à 1080p, de la plus légère à la plus nette, en 16:9', () => {
+    expect(QUALITY_ORDER).toEqual(['360p', '480p', '720p', '1080p']);
+    const specs = QUALITY_ORDER.map((q) => QUALITIES[q]);
+    specs.slice(1).forEach((s, i) => {
+      const prev = specs[i];
+      expect(s.bitrate).toBeGreaterThan(prev?.bitrate ?? Infinity);
+      expect(s.height).toBeGreaterThan(prev?.height ?? Infinity);
+    });
+    for (const s of specs) expect(Math.abs(s.width / s.height - 16 / 9)).toBeLessThan(0.01);
+    expect(DEFAULT_QUALITY).toBe('720p');
+    expect(KEYFRAME_SECONDS).toBeGreaterThanOrEqual(2);
+  });
+
+  it('garde des fichiers légers : 4 min en 720p avec le micro font moins de 30 Mo (57 Mo avant)', () => {
+    expect(megabytesPerMinute('720p', true) * 4).toBeLessThan(30);
+    expect(megabytesPerMinute('360p', true) * 4).toBeLessThan(12);
+    expect(megabytesPerMinute('720p', false)).toBeLessThan(megabytesPerMinute('720p', true));
+  });
+
+  it('reconnaît une qualité enregistrée', () => {
+    expect(isQuality('480p')).toBe(true);
+    expect(isQuality('4k')).toBe(false);
+    expect(isQuality(null)).toBe(false);
   });
 });

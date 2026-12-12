@@ -22,9 +22,13 @@ export interface PresenterState {
   next: StepInfo | null;
   /** Durée de l'enregistrement en cours (ms), ou null. */
   recording: number | null;
+  /** Enregistrement en pause. */
+  recPaused: boolean;
 }
 
-export type ToBoard = { type: 'hello' } | { type: 'cmd'; cmd: 'primary' | 'back' | 'pause' | 'finish' };
+/** Commandes du présentateur : écriture, puis enregistrement (invisibles dans la vidéo). */
+export type BoardCmd = 'primary' | 'back' | 'pause' | 'finish' | 'rec-pause' | 'rec-stop';
+export type ToBoard = { type: 'hello' } | { type: 'cmd'; cmd: BoardCmd };
 export type ToPresenter = { type: 'state'; state: PresenterState };
 
 export const isPresenter = (search: string): boolean => new URLSearchParams(search).has('presentateur');
