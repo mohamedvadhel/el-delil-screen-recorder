@@ -350,7 +350,7 @@ export function parseBlocks(src: string[], first: number, diag: Diagnostic[]): B
       if (d.rows.length) out.push({ t: 'math', line: ln, ...d });
       continue;
     }
-    const g = /^@(tableau|courbe|graphe|figure|circuit)\b/i.exec(t);
+    const g = /^@(tableau|courbe|graphe|figure|circuit|mecanique|mécanique)\b/i.exec(t);
     if (g) {
       flushP();
       flushL();
@@ -366,8 +366,8 @@ export function parseBlocks(src: string[], first: number, diag: Diagnostic[]): B
       }
       if (!closed) diag.push({ line: ln, severity: 'error', message: `« @${g[1]} » sans « @fin ».` });
       const kind = (g[1] ?? '').toLowerCase();
-      if (kind === 'circuit') {
-        out.push({ t: 'sci', line: ln, kind, body });
+      if (kind === 'circuit' || kind === 'mecanique' || kind === 'mécanique') {
+        out.push({ t: 'sci', line: ln, kind: kind === 'circuit' ? 'circuit' : 'mecanique', body });
         continue;
       }
       out.push(

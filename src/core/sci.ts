@@ -4,14 +4,15 @@
  * le tableau au moment du rendu.
  */
 import { parseCircuit } from './circuit';
+import { parseMecanique } from './mecanique';
 import type { Block, Diagnostic, Lesson } from './types';
 
 type Sci = Extract<Block, { t: 'sci' }>;
 
 /** Erreurs d'un bloc de sciences. */
 export function checkSci(b: Sci, diag: Diagnostic[]): void {
-  // un seul type pour l'instant ; les suivants (mécanique, chimie…) s'ajoutent ici
-  parseCircuit(b.body, b.line, diag);
+  const parse = { circuit: parseCircuit, mecanique: parseMecanique }[b.kind];
+  parse(b.body, b.line, diag);
 }
 
 /** Erreurs de tous les blocs de sciences du cours, ajoutées à ses diagnostics. */

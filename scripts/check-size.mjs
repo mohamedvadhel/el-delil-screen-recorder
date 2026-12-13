@@ -5,12 +5,14 @@
 //   une figure s'affiche dès l'ouverture d'un cours, comme une courbe) ;
 // - KaTeX (fichier à part, version épinglée) : 80 Ko, pour détecter l'ajout involontaire d'un module ;
 // - JavaScript chargé à la demande (import()) : 130 Ko par fichier (une fonction : éditeur,
-//   enregistrement…) et 290 Ko au total (rien de tout cela n'est téléchargé au démarrage ;
+//   enregistrement…) et 320 Ko au total (rien de tout cela n'est téléchargé au démarrage ;
 //   220 Ko jusqu'au montage vidéo, qui ajoute la lecture des MP4/WebM de Mediabunny, ~50 Ko ;
 //   270 Ko jusqu'aux figures de géométrie, dont l'analyse sert aussi à l'éditeur ; 275 Ko jusqu'aux
 //   instruments de géométrie, ~5 Ko chargés à la première ouverture du panneau ; 280 Ko jusqu'aux
 //   courbes de physique : le rendu des figures devient un fichier à part et l'analyse des cours,
-//   copiée dans le worker d'analyse, grandit avec chaque nouveau bloc) ;
+//   copiée dans le worker d'analyse, grandit avec chaque nouveau bloc ; 320 Ko pour les blocs de sciences :
+//   circuit, mécanique, puis chimie, génétique, ondes et schémas, 3 à 6 Ko chacun, chargés seulement par un
+//   cours qui les contient, plus leur moteur de scène commun) ;
 // - CSS : 30 Ko.
 // « Au démarrage » = les fichiers cités par dist/index.html (script et modulepreload).
 // Le code de l'application de bureau (Tauri) ne doit pas se retrouver dans le paquet web.
@@ -19,7 +21,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const KO = 1024;
-const BUDGETS = { app: 125 * KO, katex: 80 * KO, lazy: 290 * KO, css: 30 * KO };
+const BUDGETS = { app: 125 * KO, katex: 80 * KO, lazy: 320 * KO, css: 30 * KO };
 const LAZY_FILE = 130 * KO;
 const NAMES = {
   app: 'JS au démarrage (hors KaTeX)',

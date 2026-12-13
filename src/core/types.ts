@@ -71,7 +71,7 @@ export type CurveItem =
   | { t: 'pause' };
 
 /** Blocs de sciences à analyse et rendu différés. */
-export type SciKind = 'circuit';
+export type SciKind = 'circuit' | 'mecanique';
 
 export type FigPt = [number, number];
 export type FigColor = 1 | 2 | 3;
