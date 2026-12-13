@@ -143,3 +143,66 @@ describe('rendu des courbes', () => {
     expect(c.querySelector('.cv-f')?.classList.contains('c2')).toBe(true);
   });
 });
+
+describe('courbes de physique', () => {
+  const courbe = (src: string): Extract<Block, { t: 'courbe' }> => {
+    const L = parseLesson(`::: etape 1 A\n@courbe\n${src}\n@fin\n:::\n`);
+    expect(L.diagnostics.filter((d) => d.severity === 'error').map((d) => d.message)).toEqual([]);
+    const b = L.steps[0]?.blocks.find((x) => x.t === 'courbe');
+    if (b?.t !== 'courbe') throw new Error('courbe introuvable');
+    return b;
+  };
+
+  it('charge d’un condensateur : axes nommés, tangente à l’origine, lecture de τ, mesures', () => {
+    const b = courbe(
+      [
+        'x: 0 ; 5',
+        'y: 0 ; 7',
+        'axes: t\\,(\\text{ms}) ; u_C\\,(\\text{V})',
+        'fonction: 6(1 - e^(-x)) | u_C(t)',
+        'droite: 6 | E',
+        'tangente: 0 | 2',
+        'lecture: 1 | \\tau | 0{,}63\\,E',
+        'lecture: y = 3 | t_{1/2}',
+        'mesures: 0 0 ; 1 3.8 ; 2 5.2 | 3 | mesures',
+        'asymptote: 4.5'
+      ].join('\n')
+    );
+    expect(b.names).toEqual(['t\\,(\\text{ms})', 'u_C\\,(\\text{V})']);
+    const half = b.items.find((i) => i.t === 'lecture' && i.lx === 't_{1/2}');
+    expect(half?.t === 'lecture' && half.x).toBeCloseTo(Math.log(2), 6);
+    const c = renderCourbe(b);
+    expect(c.querySelectorAll('.cv-nx, .cv-ny')).toHaveLength(2);
+    expect(c.querySelectorAll('.cv-tg .draw')).toHaveLength(1);
+    expect(c.querySelectorAll('.cv-rd')).toHaveLength(2);
+    expect(c.querySelectorAll('.cv-lx')).toHaveLength(2);
+    expect(c.querySelectorAll('.cv-ly')).toHaveLength(1);
+    expect(c.querySelectorAll('.cv-ms path.gu')).toHaveLength(3);
+    expect(c.querySelectorAll('.cv-vl')).toHaveLength(1);
+    // la tangente à l'origine passe par (1 ; 6) : pente 6
+    const tg = c.querySelector('.cv-tg path')?.getAttribute('d') ?? '';
+    expect(tg.startsWith('M0.0 ')).toBe(true);
+  });
+
+  it('diagramme de Bode : abscisses logarithmiques graduées en puissances de 10', () => {
+    const b = courbe('x: 10 ; 100000 | log\ny: -40 ; 5\nfonction: -10 log(1 + (x/1000)^2) | G\ngrille: oui');
+    expect(b.logx).toBe(true);
+    const c = renderCourbe(b);
+    const ticks = [...c.querySelectorAll('.cv-tick')].map((t) => t.textContent);
+    expect(ticks).toEqual(expect.arrayContaining(['101', '102', '103', '104', '105']));
+    expect(c.querySelectorAll('.cv-minor').length).toBeGreaterThan(20);
+    expect(c.querySelectorAll('.cv-f .draw')).toHaveLength(1);
+  });
+
+  it('signale les erreurs des nouvelles lignes', () => {
+    const L = parseLesson(
+      '::: etape 1 A\n@courbe\nx: -1 ; 5 | log\ntangente: 0\naxes: t\nfonction: x\nlecture: y = 50\nlecture: 1 ; 3\nmesures: 1 ; 2 3\n@fin\n:::\n'
+    );
+    const errs = L.diagnostics.filter((d) => d.severity === 'error').map((d) => d.message);
+    expect(errs).toHaveLength(6);
+    expect(errs[0]).toContain('positives');
+    expect(errs[1]).toContain('fonction');
+    expect(errs[3]).toContain('atteint pas y = 50');
+    expect(errs[4]).toContain('n° 3');
+  });
+});

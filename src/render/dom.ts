@@ -1,6 +1,6 @@
 import { parseInline, type Block, type Inline, type Lesson, type Step } from '../core';
 import { renderCourbe, renderTableau } from './graph';
-import { renderFigure } from './figure';
+import { lazyRender } from './lazy';
 import { texToHtml } from './math';
 
 /**
@@ -95,8 +95,14 @@ export function renderBlock(b: Block): HTMLElement {
       return renderTableau(b);
     case 'courbe':
       return renderCourbe(b);
-    case 'figure':
-      return renderFigure(b);
+    case 'figure': {
+      const r = lazyRender('figure');
+      if (r) return r(b);
+      // rendu pas encore chargé (le cours vient de changer) : place réservée, remplacée au rechargement
+      const d = h('div', 'cv fg-wait bk', 'Figure…');
+      d.setAttribute('role', 'img');
+      return d;
+    }
     case 'blank': {
       const d = h('div', 'blank bk');
       d.style.height = `${b.height}px`;

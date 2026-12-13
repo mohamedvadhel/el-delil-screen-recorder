@@ -584,6 +584,39 @@ body.cam .pause-badge {
 .cv-l.cv-left {
   transform: translate(calc(-100% - 8px), -115%);
 }
+.cv-l.cv-nx {
+  left: 100%;
+  transform: translate(calc(-100% - 4px), -160%);
+}
+.cv-l.cv-ny {
+  top: 0;
+  transform: translate(8px, 0);
+}
+.cv-l.cv-lx {
+  transform: translate(5px, -115%);
+}
+.cv-l.cv-ly {
+  transform: translate(8px, -115%);
+}
+.cv-l.cv-vl {
+  transform: translate(6px, 0);
+}
+.cv-minor {
+  opacity: 0.5;
+}
+.cv-tg path {
+  stroke-width: 1.8;
+}
+.cv-rd path {
+  stroke: var(--mute);
+  stroke-width: 1.2;
+}
+.cv-rd circle {
+  fill: var(--ink);
+}
+.cv-ms path {
+  stroke-width: 2;
+}
 
 /* fond du tableau choisi dans « Géométrie » : il défile avec le cours */
 .stage[data-fond='quad'] {

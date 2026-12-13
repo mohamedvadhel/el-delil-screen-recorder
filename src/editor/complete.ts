@@ -74,11 +74,17 @@ const TABLE_LINES = ['x:', 'signe ', 'variation ', 'pause'];
 const CURVE_LINES = [
   'x:',
   'y:',
+  'axes: ',
   'repere: orthonorme',
   'grille: oui',
   'fonction: ',
   'droite: ',
   'point: ',
+  'tangente: ',
+  'asymptote: ',
+  'verticale: ',
+  'lecture: ',
+  'mesures: ',
   'escalier: ',
   'pause'
 ];
