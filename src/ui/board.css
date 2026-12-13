@@ -668,6 +668,33 @@ body.cam .pause-badge {
   pointer-events: none;
 }
 
+/* circuits électriques : mêmes calques que les figures */
+.ck {
+  margin-inline: auto;
+}
+.ck-line {
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.ck-u {
+  stroke-width: 1.8;
+}
+.ck .ck-fill,
+.ck .ck-nodes circle {
+  fill: currentColor;
+  stroke: none;
+}
+.ck .ck-pos {
+  font-size: 0.72em;
+}
+.ck .ck-letter {
+  fill: currentColor;
+  stroke: none;
+  font:
+    600 17px system-ui,
+    sans-serif;
+}
+
 /* fiche imprimable : toute la correction, sur fond blanc, sans l'interface ni les annotations */
 @media print {
   @page {

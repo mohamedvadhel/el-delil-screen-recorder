@@ -96,3 +96,37 @@ test('figure de géométrie : tracée dans l’ordre de la construction, s’arr
   expect(box?.height).toBeGreaterThan(150);
   if (process.env.SHOT) await fg.screenshot({ path: process.env.SHOT });
 });
+
+test('circuit électrique : schéma chargé à la demande, dipôles tracés un à un', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: 'circuit.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      [
+        '---',
+        'titre: Circuit',
+        '---',
+        '::: etape 1 Charge d’un condensateur',
+        '@circuit',
+        'boucle: G[E | E] - K - I[i] - R[R | u_R] - (C[C | u_C] // V)',
+        '@fin',
+        ':::'
+      ].join('\n')
+    )
+  });
+  await page.keyboard.press('k');
+  const dialog = page.getByRole('dialog', { name: 'Rythme d’écriture et pauses' });
+  await dialog.getByRole('button', { name: 'Sans pause' }).click();
+  await dialog.getByRole('button', { name: 'Très rapide' }).click();
+  await page.keyboard.press('Escape');
+  await openStep(page, 0);
+  const ck = page.locator('.card.live .ck');
+  await expect(ck).toBeVisible();
+  await page.keyboard.press('f');
+  await expect(page.locator('.stat')).toContainText('terminée');
+  await expect(ck.locator('.h')).toHaveCount(0);
+  // E, R, C, i et les tensions E, u_R, u_C
+  await expect(ck.locator('.fg-l')).toHaveCount(7);
+  await expect(ck.locator('.ck-letter')).toHaveText('V');
+  if (process.env.SHOT) await ck.screenshot({ path: process.env.SHOT });
+});

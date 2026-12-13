@@ -70,6 +70,9 @@ export type CurveItem =
   | { t: 'mesures'; pts: [number, number][]; label?: string; color: 1 | 2 | 3 }
   | { t: 'pause' };
 
+/** Blocs de sciences à analyse et rendu différés. */
+export type SciKind = 'circuit';
+
 export type FigPt = [number, number];
 export type FigColor = 1 | 2 | 3;
 
@@ -125,6 +128,11 @@ export type Block =
       axes: boolean;
       items: FigItem[];
     }
+  /**
+   * Bloc de sciences (circuit…) : seul le corps est gardé ici, l'analyse et le rendu se chargent à la demande
+   * (src/core/sci.ts pour les diagnostics, src/render/lazy.ts pour l'affichage).
+   */
+  | { t: 'sci'; line: number; kind: SciKind; body: { text: string; line: number }[] }
   | { t: 'blank'; line: number; height: number }
   | { t: 'error'; line: number; message: string };
 

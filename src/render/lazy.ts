@@ -3,17 +3,17 @@
  * pas sur le démarrage. Avant d'afficher un cours, `ensureRenderers` charge ceux dont il a besoin ;
  * tant qu'un rendu n'est pas chargé, le bloc affiche une place réservée.
  */
-import type { Block, Lesson } from '../core';
+import type { Block, Lesson, SciKind } from '../core';
 
-type Kind = 'figure';
+type Kind = 'figure' | SciKind;
+/** Chaque rendu ne reçoit que son type de bloc (dom.ts aiguille). */
 type Render = (b: Block) => HTMLElement;
 
 const loaders: Record<Kind, () => Promise<Render>> = {
-  figure: () => import('./figure').then((m) => m.renderFigure as Render)
+  figure: () => import('./figure').then((m) => m.renderFigure as unknown as Render),
+  circuit: () => import('./circuit').then((m) => m.renderCircuit as unknown as Render)
 };
 const ready = new Map<Kind, Render>();
-
-const isLazy = (t: string): t is Kind => t in loaders;
 
 /** Rendu chargé pour ce type de bloc, s'il l'est déjà. */
 export function lazyRender(t: Kind): Render | undefined {
@@ -24,7 +24,10 @@ export function lazyRender(t: Kind): Render | undefined {
 export function lazyKinds(lesson: Lesson): Kind[] {
   const out = new Set<Kind>();
   const scan = (blocks: readonly Block[]): void => {
-    for (const b of blocks) if (isLazy(b.t)) out.add(b.t);
+    for (const b of blocks) {
+      if (b.t === 'figure') out.add('figure');
+      else if (b.t === 'sci') out.add(b.kind);
+    }
   };
   if (lesson.enonce) scan(lesson.enonce.blocks);
   for (const s of lesson.steps) scan(s.blocks);

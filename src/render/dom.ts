@@ -103,6 +103,13 @@ export function renderBlock(b: Block): HTMLElement {
       d.setAttribute('role', 'img');
       return d;
     }
+    case 'sci': {
+      const r = lazyRender(b.kind);
+      if (r) return r(b);
+      const d = h('div', 'cv fg-wait bk', 'Schéma…');
+      d.setAttribute('role', 'img');
+      return d;
+    }
     case 'blank': {
       const d = h('div', 'blank bk');
       d.style.height = `${b.height}px`;

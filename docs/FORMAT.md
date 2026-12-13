@@ -138,6 +138,31 @@ La figure est décrite par sa construction : chaque point dépend des précéden
 - Options après `|` : étiquette LaTeX (pour un point, elle remplace son nom), couleur `1` (craie), `2` (bleu, couleur par défaut des constructions), `3` (rouge), `pointillé`, `cache` (construction invisible, utile pour définir un point).
 - Cadre et fond : `cadre: xmin ; xmax ; ymin ; ymax` (sinon automatique), `grille: oui`, `repere: oui` (axes gradués et grille). Au plus 120 éléments. Une ligne qui commence par `%` est ignorée.
 
+## Circuit électrique
+
+```
+@circuit
+boucle: G[E | E] - K - I[i] - R[R | u_R] - (C[C | u_C] // V)
+@fin
+```
+
+```
+@circuit
+bascule: 1 | K
+masse: oui
+boucle: G[E | E] - R[R | u_R] - C[C | u_C | Y_1]
+@fin
+```
+
+Le circuit s'écrit comme une boucle : `-` met les dipôles en série, `//` en dérivation (prioritaire sur `-`), les parenthèses regroupent. Le schéma est placé automatiquement : le premier dipôle sur le côté gauche (en général le générateur), le dernier sur le côté droit dès quatre éléments, les autres en haut ; les branches en dérivation s'empilent vers le bas, avec un nœud à chaque jonction. Le courant circule dans le sens des aiguilles d'une montre (il sort par la borne + du générateur, en haut).
+
+- Dipôles : `G` générateur (ou `pile`), `GBF` générateur basse fréquence, `R` conducteur ohmique, `C` condensateur, `L` bobine, `K` interrupteur ouvert, `KF` interrupteur fermé, `D` diode, `DEL` diode électroluminescente (ou `led`), `X` lampe (ou `lampe`), `A` ampèremètre, `V` voltmètre, `M` moteur (ou `moteur`), `I` flèche de courant sur le fil.
+- Entre crochets, après le code : le nom (LaTeX), puis après `|` la tension fléchée à côté du dipôle (convention récepteur, flèche opposée au courant ; convention générateur pour `G` et `GBF`). `A`, `V` et `I` n'ont qu'un nom.
+- Troisième champ entre crochets : voie de l'oscilloscope branchée à l'entrée du dipôle, par exemple `C[C | u_C | Y_1]` (`C[C | | Y_1]` sans tension fléchée). `masse: oui` ajoute la masse sur le fil du bas.
+- `bascule: 1 | K` (ou `bascule: 2`) : inverseur en haut à gauche pour la charge (position 1) et la décharge (position 2) d'un condensateur ou l'établissement et la rupture du courant dans une bobine. La branche de décharge relie le contact 2 au fil du bas ; la boucle doit commencer par le générateur.
+- Une seule ligne `boucle:` par circuit, au plus 40 dipôles. Une ligne qui commence par `%` est ignorée.
+- L'analyse et le dessin des circuits se chargent à la demande (ils ne pèsent pas sur l'ouverture de l'application) ; l'éditeur signale les erreurs comme pour les autres blocs.
+
 ## Archive `.tableau.zip`
 
 Pour transmettre un cours avec ses annotations (bouton **Partager**), l'application produit une archive zip ordinaire :

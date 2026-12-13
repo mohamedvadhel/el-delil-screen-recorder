@@ -44,7 +44,16 @@ const commands: Completion[] = [
     '@figure\npoint: A(${0} ; ${0})\npoint: B(${6} ; ${0})\npoint: C(${0} ; ${4})\npolygone: A B C\n@fin',
     { label: '@figure', detail: 'figure de géométrie tracée en direct', type: 'keyword' }
   ),
-  snippetCompletion('@fin', { label: '@fin', detail: 'fin du tableau, de la courbe ou de la figure', type: 'keyword' })
+  snippetCompletion('@circuit\nboucle: G[${E}] - K - R[${R} | ${u_R}] - X\n@fin', {
+    label: '@circuit',
+    detail: 'circuit électrique (série « - », dérivation « // »)',
+    type: 'keyword'
+  }),
+  snippetCompletion('@fin', {
+    label: '@fin',
+    detail: 'fin du tableau, de la courbe, de la figure ou du circuit',
+    type: 'keyword'
+  })
 ];
 
 const blockSnippets: Completion[] = [
@@ -112,18 +121,20 @@ const FIGURE_LINES = [
   'repere: oui',
   'pause'
 ];
+const CIRCUIT_LINES = ['boucle:', 'bascule: 1 | K', 'masse: oui'];
 const META = ['id: ', 'titre: ', 'chapitre: ', 'niveau: '];
 
 /** Contexte de la ligne : dans l'en-tête, un @tableau, une @courbe ou une @figure ? */
-function where(lines: string[]): 'front' | 'tableau' | 'courbe' | 'figure' | 'text' {
+function where(lines: string[]): 'front' | 'tableau' | 'courbe' | 'figure' | 'circuit' | 'text' {
   let front = false;
-  let graph: 'tableau' | 'courbe' | 'figure' | null = null;
+  let graph: 'tableau' | 'courbe' | 'figure' | 'circuit' | null = null;
   lines.forEach((l, i) => {
     const t = l.trim();
     if (t === '---') front = i === 0 ? true : front ? false : front;
     else if (t.startsWith('@tableau')) graph = 'tableau';
     else if (t.startsWith('@courbe')) graph = 'courbe';
     else if (t.startsWith('@figure')) graph = 'figure';
+    else if (t.startsWith('@circuit')) graph = 'circuit';
     else if (t.startsWith('@fin')) graph = null;
   });
   return front ? 'front' : (graph ?? 'text');
@@ -152,7 +163,9 @@ export function completeTableau(ctx: CompletionContext): CompletionResult | null
           ? CURVE_LINES
           : at === 'figure'
             ? FIGURE_LINES
-            : null;
+            : at === 'circuit'
+              ? CIRCUIT_LINES
+              : null;
   if (!list) return ctx.explicit ? { from: ctx.pos, options: [...blockSnippets, ...commands] } : null;
   const w = /[\wÀ-ÿ]*$/.exec(before)?.[0] ?? '';
   if (!w && !ctx.explicit) return null;
