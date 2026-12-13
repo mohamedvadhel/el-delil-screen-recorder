@@ -82,6 +82,39 @@ escalier: ln(2) ; 3 | u
 - Options après `|` : étiquette LaTeX, couleur `1`/`2`/`3`, `pointillé`.
 - `escalier: u0 ; n | nom` : construction des `n` premiers termes de `u_{n+1} = f(u_n)` avec la première `fonction`.
 
+## Figure de géométrie
+
+```
+@figure
+point: A(0 ; 0)
+point: B(6 ; 0)
+point: C(0 ; 4)
+polygone: A B C
+angle: B A C | droit
+pause
+milieu: I de [BC]
+codage: [BI] [IC]
+cercle: c de centre I passant par A | \mathcal{C}
+@fin
+```
+
+La figure est décrite par sa construction : chaque point dépend des précédents, donc elle reste exacte. Elle se trace dans l'ordre des lignes (les traits à la règle, les cercles au compas), avec un arrêt à chaque `pause`. Le repère est orthonormé ; le cadre s'ajuste aux points et aux cercles.
+
+- Points (nom en majuscule, chiffres et primes permis : `A`, `A1`, `A'`) :
+  - `point: A(2 ; 3)` (ou `point: A = 2 ; 3`) — coordonnées « calculatrice » : `sqrt(2)`, `pi`… ;
+  - `point: M sur c 40` (angle en degrés sur le cercle `c`) ou `point: M sur [AB] 0.3` (fraction du segment) ;
+  - `milieu: I de [AB]` ; `projete: H de A sur (BC)` ;
+  - `intersection: M de (AB) et (CD)`, ou `intersection: M N de (d) et c` (les deux points d'une droite et d'un cercle, ou de deux cercles) ; option `autre` pour garder seulement le second ;
+  - `symetrique: A' de A par O` (symétrie centrale) ou `symetrique: A' de A par (d)` (symétrie axiale) ;
+  - `rotation: B' de B autour de O 60` (angle en degrés, sens direct).
+- Tracés : `segment: [AB] [BC]` ; `droite: (AB)` ; `demi-droite: [AB)` ; `polygone: A B C D` (ou `ABCD`) ;
+  `cercle: c de centre O passant par A`, `de centre O rayon 3`, `de diametre [AB]` ou `circonscrit à ABC` ;
+  `parallele: d à (BC) par A` ; `perpendiculaire: d à (BC) par A` ; `mediatrice: m de [AB]` ; `bissectrice: b de l'angle B A C`.
+- Désignations : `(AB)` droite, `[AB]` segment, `[AB)` demi-droite. Un mot en minuscule (`d`, `c`, `m`) nomme l'objet créé pour le réutiliser plus loin (intersection, point sur…).
+- Codages : `angle: B A C` (arc au sommet A ; options `droit`, `double`, `triple`, étiquette) ; `codage: [AI] [IB]` (longueurs égales ; `double`, `triple`) ; `longueur: [AB] | 5\text{ cm}`.
+- Options après `|` : étiquette LaTeX (pour un point, elle remplace son nom), couleur `1` (craie), `2` (bleu, couleur par défaut des constructions), `3` (rouge), `pointillé`, `cache` (construction invisible, utile pour définir un point).
+- Cadre et fond : `cadre: xmin ; xmax ; ymin ; ymax` (sinon automatique), `grille: oui`, `repere: oui` (axes gradués et grille). Au plus 120 éléments. Une ligne qui commence par `%` est ignorée.
+
 ## Archive `.tableau.zip`
 
 Pour transmettre un cours avec ses annotations (bouton **Partager**), l'application produit une archive zip ordinaire :

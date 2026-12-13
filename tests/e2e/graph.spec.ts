@@ -51,3 +51,48 @@ test('courbe : le tracé s’arrête à la pause, l’escalier vient ensuite', a
   await expect(cv.locator('.h')).toHaveCount(0);
   await expect(cv.locator('.cv-l').first()).toBeVisible();
 });
+
+test('figure de géométrie : tracée dans l’ordre de la construction, s’arrête à la pause', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: 'figure.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      [
+        '---',
+        'titre: Figure',
+        '---',
+        '::: etape 1 Triangle rectangle',
+        '@figure',
+        'point: A(0 ; 0)',
+        'point: B(6 ; 0)',
+        'point: C(0 ; 4)',
+        'polygone: A B C',
+        'angle: B A C | droit',
+        'pause',
+        'milieu: I de [BC]',
+        'codage: [BI] [IC]',
+        'cercle: c de centre I passant par A | \\mathcal{C}',
+        '@fin',
+        ':::'
+      ].join('\n')
+    )
+  });
+  await page.keyboard.press('k');
+  const dialog = page.getByRole('dialog', { name: 'Rythme d’écriture et pauses' });
+  await dialog.getByRole('button', { name: 'Sans pause' }).click();
+  await dialog.getByRole('button', { name: 'Très rapide' }).click();
+  await page.keyboard.press('Escape');
+  await openStep(page, 0);
+  const fg = page.locator('.card.live .fg');
+  await expect(page.locator('.stat')).toContainText('arrêt marqué', { timeout: 20_000 });
+  // à la pause : le triangle et l'angle droit sont tracés, pas le cercle
+  await expect(fg.locator('.fg-l:not(.h)')).toHaveCount(3);
+  await expect(fg.locator('.draw:not(.h)')).toHaveCount(2);
+  await page.keyboard.press('f');
+  await expect(page.locator('.stat')).toContainText('terminée');
+  await expect(fg.locator('.h')).toHaveCount(0);
+  await expect(fg.locator('.fg-l')).toHaveCount(5);
+  const box = await fg.boundingBox();
+  expect(box?.height).toBeGreaterThan(150);
+  if (process.env.SHOT) await fg.screenshot({ path: process.env.SHOT });
+});

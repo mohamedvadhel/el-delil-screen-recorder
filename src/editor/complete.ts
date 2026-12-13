@@ -40,7 +40,11 @@ const commands: Completion[] = [
     detail: 'courbe tracée en direct',
     type: 'keyword'
   }),
-  snippetCompletion('@fin', { label: '@fin', detail: 'fin du tableau ou de la courbe', type: 'keyword' })
+  snippetCompletion(
+    '@figure\npoint: A(${0} ; ${0})\npoint: B(${6} ; ${0})\npoint: C(${0} ; ${4})\npolygone: A B C\n@fin',
+    { label: '@figure', detail: 'figure de géométrie tracée en direct', type: 'keyword' }
+  ),
+  snippetCompletion('@fin', { label: '@fin', detail: 'fin du tableau, de la courbe ou de la figure', type: 'keyword' })
 ];
 
 const blockSnippets: Completion[] = [
@@ -78,17 +82,42 @@ const CURVE_LINES = [
   'escalier: ',
   'pause'
 ];
+const FIGURE_LINES = [
+  'point:',
+  'milieu:',
+  'intersection:',
+  'projete:',
+  'symetrique:',
+  'rotation:',
+  'segment:',
+  'droite:',
+  'demi-droite:',
+  'polygone:',
+  'cercle:',
+  'parallele:',
+  'perpendiculaire:',
+  'mediatrice:',
+  'bissectrice:',
+  'angle:',
+  'codage:',
+  'longueur:',
+  'cadre:',
+  'grille: oui',
+  'repere: oui',
+  'pause'
+];
 const META = ['id: ', 'titre: ', 'chapitre: ', 'niveau: '];
 
-/** Contexte de la ligne : dans l'en-tête, un @tableau ou une @courbe ? */
-function where(lines: string[]): 'front' | 'tableau' | 'courbe' | 'text' {
+/** Contexte de la ligne : dans l'en-tête, un @tableau, une @courbe ou une @figure ? */
+function where(lines: string[]): 'front' | 'tableau' | 'courbe' | 'figure' | 'text' {
   let front = false;
-  let graph: 'tableau' | 'courbe' | null = null;
+  let graph: 'tableau' | 'courbe' | 'figure' | null = null;
   lines.forEach((l, i) => {
     const t = l.trim();
     if (t === '---') front = i === 0 ? true : front ? false : front;
     else if (t.startsWith('@tableau')) graph = 'tableau';
     else if (t.startsWith('@courbe')) graph = 'courbe';
+    else if (t.startsWith('@figure')) graph = 'figure';
     else if (t.startsWith('@fin')) graph = null;
   });
   return front ? 'front' : (graph ?? 'text');
@@ -108,7 +137,16 @@ export function completeTableau(ctx: CompletionContext): CompletionResult | null
   if (!/^\s*[\wÀ-ÿ]*$/.test(before)) return null;
   const prev = ctx.state.doc.sliceString(0, line.from).split('\n');
   const at = where(prev);
-  const list = at === 'front' ? META : at === 'tableau' ? TABLE_LINES : at === 'courbe' ? CURVE_LINES : null;
+  const list =
+    at === 'front'
+      ? META
+      : at === 'tableau'
+        ? TABLE_LINES
+        : at === 'courbe'
+          ? CURVE_LINES
+          : at === 'figure'
+            ? FIGURE_LINES
+            : null;
   if (!list) return ctx.explicit ? { from: ctx.pos, options: [...blockSnippets, ...commands] } : null;
   const w = /[\wÀ-ÿ]*$/.exec(before)?.[0] ?? '';
   if (!w && !ctx.explicit) return null;

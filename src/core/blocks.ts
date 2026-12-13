@@ -1,5 +1,6 @@
 import { parseInline } from './inline';
 import { compile, evalConst, ExprError } from './expr';
+import { parseFigure } from './figure';
 import type { Block, CurveItem, Diagnostic, MathRow, SignSlot, TableRow, VarPoint, VarValue } from './types';
 
 /** Découpe une chaîne LaTeX au séparateur donné, hors accolades et hors environnements \begin…\end. */
@@ -255,7 +256,7 @@ export function parseBlocks(src: string[], first: number, diag: Diagnostic[]): B
       if (d.rows.length) out.push({ t: 'math', line: ln, ...d });
       continue;
     }
-    const g = /^@(tableau|courbe|graphe)\b/i.exec(t);
+    const g = /^@(tableau|courbe|graphe|figure)\b/i.exec(t);
     if (g) {
       flushP();
       flushL();
@@ -270,7 +271,14 @@ export function parseBlocks(src: string[], first: number, diag: Diagnostic[]): B
         body.push({ text: x, line: first + i });
       }
       if (!closed) diag.push({ line: ln, severity: 'error', message: `« @${g[1]} » sans « @fin ».` });
-      out.push((g[1] ?? '').toLowerCase() === 'tableau' ? parseTableau(body, ln, diag) : parseCourbe(body, ln, diag));
+      const kind = (g[1] ?? '').toLowerCase();
+      out.push(
+        kind === 'tableau'
+          ? parseTableau(body, ln, diag)
+          : kind === 'figure'
+            ? parseFigure(body, ln, diag)
+            : parseCourbe(body, ln, diag)
+      );
       continue;
     }
     if (!t) {

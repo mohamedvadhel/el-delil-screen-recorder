@@ -62,6 +62,33 @@ export type CurveItem =
   | { t: 'escalier'; u0: number; n: number; name: string; f: number }
   | { t: 'pause' };
 
+export type FigPt = [number, number];
+export type FigColor = 1 | 2 | 3;
+
+/** Élément calculé d'une figure de géométrie, dans l'ordre où il est tracé. */
+export type FigItem =
+  /** `dir` : direction (unitaire) où placer l'étiquette, à l'opposé du centre de la figure. */
+  | { t: 'point'; x: number; y: number; label: string; color: FigColor; dir: FigPt }
+  | { t: 'path'; pts: FigPt[]; closed: boolean; color: FigColor; dashed: boolean; label?: string }
+  /** `start` : angle (radians) d'où part le tracé, comme la pointe du compas. */
+  | { t: 'circle'; cx: number; cy: number; r: number; start: number; color: FigColor; dashed: boolean; label?: string }
+  /** Angle au sommet (x, y) entre les directions unitaires u et v. */
+  | {
+      t: 'angle';
+      x: number;
+      y: number;
+      u: FigPt;
+      v: FigPt;
+      right: boolean;
+      arcs: number;
+      color: FigColor;
+      label?: string;
+    }
+  /** Codage de longueurs égales : n traits au milieu de chaque segment. */
+  | { t: 'marks'; segs: [FigPt, FigPt][]; n: number; color: FigColor }
+  | { t: 'text'; x: number; y: number; label: string; color: FigColor; dir: FigPt }
+  | { t: 'pause' };
+
 export type Block =
   | { t: 'p'; line: number; lines: Inline[][] }
   | { t: 'list'; line: number; ordered: boolean; items: Inline[][] }
@@ -76,6 +103,15 @@ export type Block =
       grid: boolean;
       ortho: boolean;
       items: CurveItem[];
+    }
+  | {
+      t: 'figure';
+      line: number;
+      x: [number, number];
+      y: [number, number];
+      grid: boolean;
+      axes: boolean;
+      items: FigItem[];
     }
   | { t: 'blank'; line: number; height: number }
   | { t: 'error'; line: number; message: string };

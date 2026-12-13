@@ -1,11 +1,14 @@
 // Vérifie les budgets de taille du build (JavaScript et CSS compressés en gzip).
 //
 // Budgets (docs/PLAN.md §1) :
-// - JavaScript chargé au démarrage, hors KaTeX : 120 Ko ;
+// - JavaScript chargé au démarrage, hors KaTeX : 125 Ko (120 Ko jusqu'aux figures de géométrie, ~5 Ko :
+//   une figure s'affiche dès l'ouverture d'un cours, comme une courbe) ;
 // - KaTeX (fichier à part, version épinglée) : 80 Ko, pour détecter l'ajout involontaire d'un module ;
 // - JavaScript chargé à la demande (import()) : 130 Ko par fichier (une fonction : éditeur,
-//   enregistrement…) et 270 Ko au total (rien de tout cela n'est téléchargé au démarrage ;
-//   220 Ko jusqu'au montage vidéo, qui ajoute la lecture des MP4/WebM de Mediabunny, ~50 Ko) ;
+//   enregistrement…) et 280 Ko au total (rien de tout cela n'est téléchargé au démarrage ;
+//   220 Ko jusqu'au montage vidéo, qui ajoute la lecture des MP4/WebM de Mediabunny, ~50 Ko ;
+//   270 Ko jusqu'aux figures de géométrie, dont l'analyse sert aussi à l'éditeur ; 275 Ko jusqu'aux
+//   instruments de géométrie, ~5 Ko chargés à la première ouverture du panneau) ;
 // - CSS : 30 Ko.
 // « Au démarrage » = les fichiers cités par dist/index.html (script et modulepreload).
 // Le code de l'application de bureau (Tauri) ne doit pas se retrouver dans le paquet web.
@@ -14,7 +17,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const KO = 1024;
-const BUDGETS = { app: 120 * KO, katex: 80 * KO, lazy: 270 * KO, css: 30 * KO };
+const BUDGETS = { app: 125 * KO, katex: 80 * KO, lazy: 280 * KO, css: 30 * KO };
 const LAZY_FILE = 130 * KO;
 const NAMES = {
   app: 'JS au démarrage (hors KaTeX)',

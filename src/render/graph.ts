@@ -13,14 +13,14 @@ type Courbe = Extract<Block, { t: 'courbe' }>;
 
 const NS = 'http://www.w3.org/2000/svg';
 
-const h = (tag: string, cls?: string, text?: string): HTMLElement => {
+export const h = (tag: string, cls?: string, text?: string): HTMLElement => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   if (text !== undefined) e.textContent = text;
   return e;
 };
 
-function svg<K extends keyof SVGElementTagNameMap>(
+export function svg<K extends keyof SVGElementTagNameMap>(
   tag: K,
   attrs: Record<string, string | number> = {},
   cls?: string
@@ -32,7 +32,7 @@ function svg<K extends keyof SVGElementTagNameMap>(
 }
 
 /** Formule KaTeX en ligne (seul HTML inséré par innerHTML : sortie de KaTeX). */
-function tex(src: string, cls = ''): HTMLElement {
+export function tex(src: string, cls = ''): HTMLElement {
   const s = h('span', `mi ${cls}`.trim());
   const html = src ? texToHtml(src, false) : '';
   if (html) s.innerHTML = html;

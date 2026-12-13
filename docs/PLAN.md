@@ -15,7 +15,7 @@ cours existants restent compatibles. Le prototype sert de référence fonctionne
 |---|---|---|
 | Premier affichage (iPad, 1re visite) | < 1,5 s | Lighthouse CI, profil mobile |
 | Ouverture suivante (hors ligne) | < 400 ms | Playwright + `performance.now()` |
-| JavaScript au démarrage | < 120 Ko gzip (hors KaTeX) | `vite build` + rapport de taille en CI |
+| JavaScript au démarrage | < 125 Ko gzip (hors KaTeX ; 120 Ko avant les figures de géométrie) | `vite build` + rapport de taille en CI |
 | Ouvrir un cours de 30 étapes | < 150 ms | test de performance Vitest (bench) |
 | Écriture animée | 60 i/s stables (120 sur iPad ProMotion), 0 tâche > 50 ms | Performance panel, trace Playwright |
 | Latence stylet (encre « mouillée ») | ≤ 1 image (8 à 16 ms) | test manuel au ralenti + `pointerrawupdate` |

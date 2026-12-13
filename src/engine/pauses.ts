@@ -92,7 +92,7 @@ export const PAUSE_GROUPS: readonly {
       { key: 'formule', label: 'Avant une formule centrée', sym: '$$' },
       { key: 'ligne', label: 'Nouvelle ligne d’un calcul', sym: '\\\\' },
       { key: 'tableau', label: 'Ligne d’un tableau de variations', sym: '▦' },
-      { key: 'figure', label: 'Avant un tableau ou une courbe', sym: '▤' }
+      { key: 'figure', label: 'Avant un tableau, une courbe ou une figure', sym: '▤' }
     ]
   }
 ];
