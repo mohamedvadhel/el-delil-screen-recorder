@@ -147,3 +147,111 @@ describe('bloc @figure', () => {
     expect(el.querySelectorAll('path.draw')).toHaveLength(2);
   });
 });
+
+describe('bloc @figure : toutes les constructions et options', () => {
+  const full = [
+    'cadre: -3 ; 9 ; -4 ; 7',
+    'repere: oui',
+    'point: A(0 ; 0)',
+    'point: B(6 ; 0) | 3',
+    'point: C(1 ; sqrt(16)) | C_0',
+    'point: O = 3 ; 1 | cache',
+    'triangle: ABC | pointillé',
+    'segment: A B | 2 | [AB]',
+    'droite: d = (AB) | (d)',
+    'demi-droite: [AC) | 3',
+    'demi-droite: [CA]',
+    'cercle: c de diametre [AB] | \\mathcal{C}',
+    'cercle: k de centre A rayon 2 | pointillé',
+    'parallele: p à d par C',
+    'perpendiculaire: q à (AB) par C | 1',
+    'bissectrice: b de l’angle B A C',
+    "bissectrice: e de l'angle BAC",
+    'mediatrice: m de A B',
+    'milieu: I de A B',
+    'intersection: J de c et k | autre',
+    'intersection: K L de c et (AC)',
+    'point: M sur k',
+    'point: N sur [BC]',
+    'angle: B A C | double | \\alpha',
+    'angle: A B C | triple',
+    'angle: A C B | 1',
+    'codage: [AI] [IB] | double',
+    'codage: [AC] | triple',
+    'longueur: [AB] | 6',
+    '% commentaire',
+    'grille: non',
+    'quadrillage: oui'
+  ].join('\n');
+
+  it('analyse et dessine tout sans erreur', () => {
+    const f = fig(full);
+    expect(f.axes).toBe(true);
+    expect(f.grid).toBe(true);
+    const el = renderFigure(f);
+    expect(el.querySelectorAll('.fg-l').length).toBeGreaterThan(10);
+    expect(el.querySelectorAll('.cv-tick').length).toBeGreaterThan(5);
+    expect(el.querySelectorAll('path.dash').length).toBeGreaterThan(1);
+    const p = pointsOf(f);
+    expect(p.C_0).toEqual([1, 4]);
+    expect(p.N?.[0]).toBeCloseTo(3.5, 6);
+  });
+
+  it('ajuste le cadre automatiquement, même pour une figure très plate ou très haute', () => {
+    const flat = fig('point: A(0 ; 0)\npoint: B(20 ; 0)\nsegment: [AB]');
+    expect(flat.y[1] - flat.y[0]).toBeGreaterThanOrEqual(0.4 * (flat.x[1] - flat.x[0]) - 1e-9);
+    const tall = fig('point: A(0 ; 0)\npoint: B(0 ; 20)\nsegment: [AB]\ncercle: c de centre A rayon 1');
+    expect(tall.x[1] - tall.x[0]).toBeGreaterThanOrEqual(tall.y[1] - tall.y[0] - 1e-9);
+    const empty = fig('grille: oui');
+    expect(empty.items).toEqual([]);
+    expect(renderFigure(fig('x: 0 ; 50\ny: 0 ; 40\nrepere: oui')).querySelectorAll('.cv-tick').length).toBeGreaterThan(
+      3
+    );
+  });
+
+  it('explique chaque erreur', () => {
+    const r = parse(
+      [
+        'point: A(0 ; 0)',
+        'point: B(4 ; 0)',
+        'point: C(0 ; 0)',
+        'cadre: 1 ; 0',
+        'point: Z(1)',
+        'point: z',
+        'point: M sur zz',
+        'segment:',
+        'segment: [AC]',
+        'polygone: A',
+        'cercle: c de centre A',
+        'cercle: c de centre A rayon 0',
+        'cercle: c circonscrit à A B C',
+        'intersection: M de (AB)',
+        'intersection: M de (AB) et (AB)',
+        'intersection: M N de (AB) et (AC)',
+        'projete: H de A',
+        'symetrique: A1',
+        'rotation: B1 de B autour de A',
+        'parallele: p à (AB)',
+        'mediatrice: m',
+        'bissectrice: b de A B',
+        'angle: A B',
+        'codage: A',
+        'longueur: [AB]',
+        'milieu: I de (x y)',
+        'segment: [A]',
+        'segment: [AB] €',
+        'cercle: k de centre A rayon 1',
+        'parallele: p à k par A',
+        'ligne sans deux-points'
+      ].join('\n')
+    );
+    expect(r.errors.length).toBeGreaterThanOrEqual(26);
+    for (const m of r.errors) expect(m).toMatch(/^Figure : /);
+  });
+
+  it('refuse plus de 120 éléments', () => {
+    const lines = ['point: A(0 ; 0)', ...Array.from({ length: 125 }, (_, i) => `point: P${i}(${i} ; 1)`)];
+    const r = parse(lines.join('\n'));
+    expect(r.errors.some((m) => m.includes('au plus 120'))).toBe(true);
+  });
+});
