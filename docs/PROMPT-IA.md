@@ -122,17 +122,29 @@ cercle: c de centre I passant par A | \mathcal{C}
 - Options après « | » : étiquette LaTeX, couleur 1, 2 ou 3, pointillé, cache (construction invisible).
 - Mets « pause » entre la figure de l'énoncé et les constructions demandées par la question.
 
-## 8. Règles pédagogiques
+## 8. Circuit électrique
+
+Entre « @circuit » et « @fin », une ligne « boucle: » décrit le circuit ; « - » met en série, « // » en dérivation, les parenthèses regroupent :
+
+@circuit
+boucle: G[E | E] - K - I[i] - R[R | u_R] - (C[C | u_C] // V)
+@fin
+
+- Commence par le générateur (G pile, GBF générateur basse fréquence) : il est dessiné à gauche, borne + en haut.
+- Dipôles : R conducteur ohmique, C condensateur, L bobine, K interrupteur ouvert, KF interrupteur fermé, D diode, DEL diode électroluminescente, X lampe, A ampèremètre, V voltmètre, M moteur, I flèche de courant.
+- Entre crochets : [nom | tension], en LaTeX. Les tensions sont fléchées en convention récepteur (générateur pour G et GBF). Un voltmètre se branche en dérivation : (R[R] // V).
+
+## 9. Règles pédagogiques
 
 - Découpe comme au tableau : question 1 → ses étapes → sa conclusion → question 2…
 - Une idée par étape, 3 à 8 lignes. Numérote les étapes 1.1, 1.2… et donne-leur un titre court.
 - Justifie chaque passage (théorème utilisé, propriété, hypothèse de récurrence…).
 - Détaille les calculs ligne par ligne avec des calculs alignés.
-- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie.
+- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie et un schéma (@circuit) pour tout exercice d'électricité.
 - Ajoute 1 ou 2 notes « > prof: » par question : piège fréquent, question à poser, point à souligner.
 - Vérifie soigneusement chaque calcul et chaque résultat avant de répondre.
 
-## 9. Réponse attendue
+## 10. Réponse attendue
 
 Réponds uniquement avec le fichier complet, dans un seul bloc de code, sans aucun texte avant ni après.
 

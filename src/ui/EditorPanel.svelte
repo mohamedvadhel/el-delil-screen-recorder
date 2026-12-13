@@ -60,6 +60,11 @@
     async (v): Promise<CMDiagnostic[]> => {
       const doc = v.state.doc;
       const res = await parse(doc.toString());
+      if (res.sci.length) {
+        const { checkSci } = await import('../core/sci');
+        for (const b of res.sci) checkSci(b, res.diagnostics);
+        res.diagnostics.sort((a, b) => a.line - b.line);
+      }
       errors = res.diagnostics.filter((d) => d.severity === 'error').length;
       warnings = res.diagnostics.length - errors;
       return res.diagnostics

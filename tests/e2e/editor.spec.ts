@@ -69,6 +69,15 @@ test('souligne une erreur à la bonne ligne', async ({ page, browserName }) => {
   await expect(page.locator('.cm-lint-marker-error')).toHaveCount(1);
 });
 
+test('signale une erreur de circuit (analyse chargée à la demande)', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', ONLY_CHROMIUM);
+  await editor(page).click();
+  await page.keyboard.press('ControlOrMeta+End');
+  await write(page, '\n::: etape 9 Essai\n@circuit\nboucle: G - Q\n@fin\n:::\n');
+  await expect(status(page)).toHaveText('1 erreur');
+  await expect(page.locator('.cm-lintRange-error')).toHaveCount(1);
+});
+
 test('suggère les types de blocs et crée un cours depuis un modèle', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', ONLY_CHROMIUM);
   await editor(page).click();

@@ -4,3 +4,4 @@ export { parseBlocks, parseDisplay, splitTop, parseTableau, parseCourbe } from '
 export { parseInline, plainText } from './inline';
 export { compile, evalConst, ExprError, type Fn } from './expr';
 export { parseFigure, FIGURE_LIMIT } from './figure';
+export type { CircItem, CircPt, Circuit, Dipole } from './circuit';
