@@ -4,14 +4,18 @@
  * le tableau au moment du rendu.
  */
 import { parseCircuit } from './circuit';
+import { parseFigure } from './figure';
 import { parseMecanique } from './mecanique';
+import { parseAnimation } from './anim';
 import type { Block, Diagnostic, Lesson } from './types';
 
 type Sci = Extract<Block, { t: 'sci' }>;
 
 /** Erreurs d'un bloc de sciences. */
 export function checkSci(b: Sci, diag: Diagnostic[]): void {
-  const parse = { circuit: parseCircuit, mecanique: parseMecanique }[b.kind];
+  const parse = { figure: parseFigure, circuit: parseCircuit, mecanique: parseMecanique, animation: parseAnimation }[
+    b.kind
+  ];
   parse(b.body, b.line, diag);
 }
 

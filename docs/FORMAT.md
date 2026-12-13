@@ -190,6 +190,29 @@ Le schéma est calculé à partir de la situation : le studio place le support, 
 - `satellite: S | 3 | 40` : satellite sur son orbite circulaire (rayon relatif à celui de l'astre, position en degrés).
 - Une ligne qui commence par `%` est ignorée.
 
+## Animation pilotée
+
+```
+@animation
+modele: ressort
+k: 20 ; m: 0.5
+@fin
+```
+
+Une animation montre un phénomène qui évolue dans le temps, avec à côté la courbe de la grandeur suivie (le point courant avance sur la courbe) et la lecture des valeurs. Rien ne démarre seul : le professeur pilote au clavier (`J` lecture ou pause, `.` et `,` pas à pas, `U` ralenti, `0` retour au début), avec les boutons et curseurs qui apparaissent au survol de l'animation, ou depuis la fenêtre présentateur (rien de visible dans la vidéo). Les curseurs changent les paramètres en direct.
+
+| Modèle | Phénomène | Paramètres (défaut) | Courbe |
+| --- | --- | --- | --- |
+| `ressort` | pendule élastique horizontal, amorti si `h` > 0 | `k` 20 N/m, `m` 0,5 kg, `x0` 5 cm, `h` 0 kg/s | x(t), période propre T₀ |
+| `pendule` | pendule simple (grands angles compris) | `L` 1 m, `th0` 30°, `h` 0 s⁻¹ | θ(t), T₀ |
+| `chute` | chute verticale avec frottement f = k·v, chronophotographie | `m` 0,1 kg, `k` 0,2 kg/s | v(t), vitesse limite, τ |
+| `rc` | charge d'un condensateur (charges sur les armatures, courant) | `E` 6 V, `R` 1 kΩ, `C` 100 µF | u_C(t), E, τ = RC |
+| `radioactivite` | décroissance d'un échantillon de 100 noyaux | `t12` 10 s | N(t), t½ |
+| `onde` | onde progressive le long d'une corde, source S et point M | `lambda` 0,4 m, `v` 1 m/s, `A` 2 cm, `d` 0,6 m | y_M(t), retard τ = d/v |
+
+- Paramètres : `nom: valeur` ou `nom = valeur`, séparés par `;` ou sur plusieurs lignes, ou sur la ligne du modèle : `modele: rc | R = 2 ; C = 470`. Chaque paramètre a un intervalle permis (l'éditeur le rappelle en cas d'erreur).
+- `courbe: non` : la scène seule, sans la courbe.
+
 ## Archive `.tableau.zip`
 
 Pour transmettre un cours avec ses annotations (bouton **Partager**), l'application produit une archive zip ordinaire :

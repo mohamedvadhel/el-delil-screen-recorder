@@ -53,6 +53,11 @@ const commands: Completion[] = [
     '@mecanique\nsupport: plan ${30}\nsolide: ${S}\nmouvement: monte\nforce: \\vec{P} | poids\nforce: \\vec{R} | reaction\n@fin',
     { label: '@mecanique', detail: 'schéma de mécanique : support, solide, forces', type: 'keyword' }
   ),
+  snippetCompletion('@animation\nmodele: ${ressort}\n@fin', {
+    label: '@animation',
+    detail: 'animation pilotée : ressort, pendule, chute, rc, radioactivite, onde',
+    type: 'keyword'
+  }),
   snippetCompletion('@fin', {
     label: '@fin',
     detail: 'fin du bloc (tableau, courbe, figure, circuit…)',

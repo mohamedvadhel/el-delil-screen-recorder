@@ -3,11 +3,18 @@
  * Chaque élément est un calque SVG à part, suivi de ses étiquettes : l'écriture animée les révèle
  * dans l'ordre de la construction (les traits se tracent comme à la règle et au compas).
  */
-import type { Block, FigItem, FigPt } from '../core';
+import type { Block, Diagnostic, FigItem, FigPt, FigureData } from '../core';
+import { parseFigure } from '../core/figure';
 import { h, svg, tex } from './graph';
 import { niceTicks, frNumber } from './plot';
 
-type Figure = Extract<Block, { t: 'figure' }>;
+type Figure = FigureData;
+
+/** Bloc @figure : analyse (les erreurs sont signalées par l'éditeur) puis dessin de ce qui est juste. */
+export function renderFigureBlock(b: Extract<Block, { t: 'sci' }>): HTMLElement {
+  const diag: Diagnostic[] = [];
+  return renderFigure(parseFigure(b.body, b.line, diag));
+}
 
 const W = 600;
 

@@ -717,8 +717,141 @@ body.cam .pause-badge {
   stroke: none;
 }
 
+/* animations pilotées : scène et courbe côte à côte, commandes au survol seulement */
+.anim {
+  position: relative;
+}
+.anim-panes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+.anim-scene,
+.anim-curve {
+  position: relative;
+  flex: 1 1 300px;
+}
+.anim-scene {
+  max-width: 460px;
+}
+.anim-curve {
+  max-width: 340px;
+}
+.anim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.anim .fc1 {
+  stroke: var(--ink);
+  color: var(--ink);
+}
+.anim .fc2 {
+  stroke: var(--pen2);
+  color: var(--pen2);
+}
+.anim .fc3 {
+  stroke: var(--pen3);
+  color: var(--pen3);
+}
+.anim .sc-fill {
+  stroke: none;
+}
+.anim-dash {
+  stroke-dasharray: 6 5;
+}
+.anim-mark {
+  stroke: var(--mute);
+  stroke-width: 1;
+}
+.anim-ghost {
+  stroke: var(--mute);
+  stroke-width: 1.2;
+  opacity: 0.45;
+}
+.anim-trace {
+  stroke: var(--pen2);
+  stroke-width: 2.6;
+}
+.anim-dot {
+  fill: var(--pen3);
+}
+.anim-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.anim-l {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+.anim-read {
+  display: flex;
+  gap: 22px;
+  justify-content: center;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.anim-v {
+  display: inline-block;
+  min-width: 2.4em;
+  text-align: right;
+}
+.anim-ui {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translate(-50%, 100%);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--raise);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 3;
+}
+.anim:hover .anim-ui,
+.anim:focus-within .anim-ui {
+  opacity: 1;
+  pointer-events: auto;
+}
+.anim-b {
+  min-width: 34px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+.anim-p {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.anim-p input {
+  width: 90px;
+}
+.anim-p output {
+  min-width: 56px;
+  color: var(--mute);
+}
+
 /* fiche imprimable : toute la correction, sur fond blanc, sans l'interface ni les annotations */
 @media print {
+  .anim-ui {
+    display: none;
+  }
   @page {
     margin: 14mm 12mm;
   }

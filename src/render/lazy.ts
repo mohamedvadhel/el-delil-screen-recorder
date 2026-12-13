@@ -5,14 +5,15 @@
  */
 import type { Block, Lesson, SciKind } from '../core';
 
-type Kind = 'figure' | SciKind;
+type Kind = SciKind;
 /** Chaque rendu ne reçoit que son type de bloc (dom.ts aiguille). */
 type Render = (b: Block) => HTMLElement;
 
 const loaders: Record<Kind, () => Promise<Render>> = {
-  figure: () => import('./figure').then((m) => m.renderFigure as unknown as Render),
+  figure: () => import('./figure').then((m) => m.renderFigureBlock as unknown as Render),
   circuit: () => import('./circuit').then((m) => m.renderCircuit as unknown as Render),
-  mecanique: () => import('./mecanique').then((m) => m.renderMecanique as unknown as Render)
+  mecanique: () => import('./mecanique').then((m) => m.renderMecanique as unknown as Render),
+  animation: () => import('./animation').then((m) => m.renderAnimation as unknown as Render)
 };
 const ready = new Map<Kind, Render>();
 
@@ -26,8 +27,7 @@ export function lazyKinds(lesson: Lesson): Kind[] {
   const out = new Set<Kind>();
   const scan = (blocks: readonly Block[]): void => {
     for (const b of blocks) {
-      if (b.t === 'figure') out.add('figure');
-      else if (b.t === 'sci') out.add(b.kind);
+      if (b.t === 'sci') out.add(b.kind);
     }
   };
   if (lesson.enonce) scan(lesson.enonce.blocks);
