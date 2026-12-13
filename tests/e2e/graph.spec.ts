@@ -82,7 +82,7 @@ test('figure de géométrie : tracée dans l’ordre de la construction, s’arr
   await dialog.getByRole('button', { name: 'Sans pause' }).click();
   await dialog.getByRole('button', { name: 'Très rapide' }).click();
   await page.keyboard.press('Escape');
-  await page.locator('.ps').first().click();
+  await openStep(page, 0);
   const fg = page.locator('.card.live .fg');
   await expect(page.locator('.stat')).toContainText('arrêt marqué', { timeout: 20_000 });
   // à la pause : le triangle et l'angle droit sont tracés, pas le cercle
