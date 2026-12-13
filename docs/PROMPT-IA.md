@@ -170,7 +170,22 @@ k: 20 ; m: 0.5
 - Modèles et paramètres : ressort (k, m, x0, h) — pendule (L, th0, h) — chute (m, k) — rc (E, R en kΩ, C en µF) — radioactivite (t12) — onde (lambda, v, A, d).
 - Choisis des valeurs réalistes tirées de l'énoncé ; « courbe: non » pour la scène seule.
 
-## 11. Règles pédagogiques
+## 11. Chimie
+
+Entre « @chimie » et « @fin » :
+
+@chimie
+avancement: 2 H2O2 -> 2 H2O + O2
+initial: 0.02 ; 0 ; 0
+@fin
+
+- Tableau d'avancement : « avancement: » puis « initial: » (une quantité par espèce, « excès » pour l'eau solvant) ; « xf: » pour une transformation non totale. Le studio calcule x_max et le réactif limitant : n'écris pas toi-même le tableau.
+- Formules en écriture simple : H2O2, Cu2+, MnO4-, SO4^2-, Fe(s).
+- Axe des pH : ph: 4.8 | CH3COOH | CH3COO- (une ligne par couple), mesure: 7.
+- Formule semi-développée : formule: CH3-CH(OH)-CH3 | propan-2-ol, puis groupe: OH | hydroxyle.
+- Montages : montage: dosage, montage: pile ou montage: reflux, avec des légendes (burette: soude, $c_B = 0{,}10$ mol/L).
+
+## 12. Règles pédagogiques
 
 - Découpe comme au tableau : question 1 → ses étapes → sa conclusion → question 2…
 - Une idée par étape, 3 à 8 lignes. Numérote les étapes 1.1, 1.2… et donne-leur un titre court.
@@ -180,7 +195,7 @@ k: 20 ; m: 0.5
 - Ajoute 1 ou 2 notes « > prof: » par question : piège fréquent, question à poser, point à souligner.
 - Vérifie soigneusement chaque calcul et chaque résultat avant de répondre.
 
-## 12. Réponse attendue
+## 13. Réponse attendue
 
 Réponds uniquement avec le fichier complet, dans un seul bloc de code, sans aucun texte avant ni après.
 

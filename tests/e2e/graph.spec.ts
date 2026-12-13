@@ -201,3 +201,39 @@ test('animation pilotée : rien ne démarre seul, clavier et commandes au survol
   await expect(ui).toHaveCSS('opacity', '1');
   await expect(ui.getByRole('button', { name: 'Lecture' })).toBeVisible();
 });
+
+test('chimie : tableau d’avancement calculé, écrit ligne par ligne', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: 'chimie.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      [
+        '---',
+        'titre: Dismutation',
+        '---',
+        '::: etape 1 Avancement',
+        '@chimie',
+        'avancement: 2 H2O2 -> 2 H2O + O2',
+        'initial: 0.02 ; 0 ; 0',
+        'pause',
+        'formule: CH3-CH2-OH | éthanol',
+        '@fin',
+        ':::'
+      ].join('\n')
+    )
+  });
+  await page.keyboard.press('k');
+  const dialog = page.getByRole('dialog', { name: 'Rythme d’écriture et pauses' });
+  await dialog.getByRole('button', { name: 'Sans pause' }).click();
+  await dialog.getByRole('button', { name: 'Très rapide' }).click();
+  await page.keyboard.press('Escape');
+  await openStep(page, 0);
+  const card = page.locator('.card.live');
+  await expect(page.locator('.stat')).toContainText('arrêt marqué', { timeout: 20_000 });
+  await expect(card.locator('.tav-lim')).toHaveCount(1);
+  await expect(card.locator('.chm-f .fg-l:not(.h)')).toHaveCount(0);
+  await page.keyboard.press('f');
+  await expect(page.locator('.stat')).toContainText('terminée');
+  await expect(card.locator('.chm-f .fg-l')).toHaveCount(4);
+  await expect(card.locator('.h')).toHaveCount(0);
+});

@@ -847,6 +847,49 @@ body.cam .pause-badge {
   color: var(--mute);
 }
 
+/* chimie : tableau d'avancement, axe des pH, formules, montages */
+.tav {
+  font-size: 0.85em;
+}
+.tav .tvc,
+.tav .katex {
+  white-space: nowrap;
+}
+.tav .tav-lim {
+  color: var(--pen3);
+  font-weight: 700;
+}
+.tav-fin .tvc {
+  border-top-width: 1.5px;
+}
+.tav-note .tvc {
+  justify-content: flex-start;
+  border-right: 0;
+}
+.chm-ph .chm-acid {
+  stroke: var(--pen3);
+  stroke-width: 5;
+}
+.chm-ph .chm-base {
+  stroke: var(--pen2);
+  stroke-width: 5;
+}
+.chm-ph .chm-pka {
+  stroke: var(--mute);
+  stroke-width: 1.2;
+}
+.chm-tk {
+  font-size: 0.8em;
+  color: var(--mute);
+}
+.chm .chm-pk {
+  font-size: 0.85em;
+  transform: translate(6px, -50%);
+}
+.chm-g {
+  font-size: 0.85em;
+}
+
 /* fiche imprimable : toute la correction, sur fond blanc, sans l'interface ni les annotations */
 @media print {
   .anim-ui {
