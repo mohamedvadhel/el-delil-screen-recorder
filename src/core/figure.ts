@@ -6,7 +6,7 @@
  * TypeScript pur, sans DOM : le rendu (src/render/figure.ts) ne fait que dessiner les éléments calculés ici.
  */
 import { evalConst, ExprError } from './expr';
-import type { Block, Diagnostic, FigColor, FigItem, FigPt } from './types';
+import type { Diagnostic, FigColor, FigItem, FigPt, FigureData } from './types';
 
 type Pt = FigPt;
 type LineKind = 'droite' | 'segment' | 'demi';
@@ -233,7 +233,11 @@ function norm(k: string): string {
 }
 
 /** Analyse un bloc @figure (lignes entre « @figure » et « @fin »). */
-export function parseFigure(lines: { text: string; line: number }[], start: number, diag: Diagnostic[]): Block {
+export function parseFigure(
+  lines: readonly { text: string; line: number }[],
+  start: number,
+  diag: Diagnostic[]
+): FigureData {
   const pts = new Map<string, Pt>();
   const objs = new Map<string, Obj>();
   const drafts: Draft[] = [];
@@ -555,7 +559,7 @@ function finish(
   grid: boolean,
   axes: boolean,
   line: number
-): Block {
+): FigureData {
   let box = given;
   if (!box) {
     const xs: number[] = [];

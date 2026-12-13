@@ -1,15 +1,23 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { parseInline, parseLesson, plainText, type Lesson } from '../core';
+  import { parseInline, parseLesson, plainText, type Diagnostic, type Lesson } from '../core';
   import { LIMITS, SPEEDS, SPEED_NAMES, matchSpeed, type SpeedId } from '../engine/pauses';
-  import { ensureRenderers } from '../render/lazy';
+  import { ensureRenderers, lazyKinds } from '../render/lazy';
   import { Writer, type WriterState } from '../engine/writer';
   import Ink from './Ink.svelte';
   import Library from './Library.svelte';
   import Share from './Share.svelte';
   import Shortcuts from './Shortcuts.svelte';
   import Studio from './Studio.svelte';
-  import { CHANNEL, openPresenter, type PresenterState, type StepInfo, type ToBoard } from '../presenter/channel';
+  import {
+    CHANNEL,
+    openPresenter,
+    type AnimCmd,
+    type AnimState,
+    type PresenterState,
+    type StepInfo,
+    type ToBoard
+  } from '../presenter/channel';
   import {
     allLessons,
     createLesson,
@@ -114,7 +122,18 @@
   let ws: WriterState = $state({ step: -1, total: 0, phase: 'idle', waitLabel: '', progress: 0 });
 
   const lesson: Lesson = $derived(parseLesson(src));
-  const errors = $derived(lesson.diagnostics.filter((d) => d.severity === 'error').length);
+  // erreurs des blocs de sciences (figures, circuits…) : leur analyse se charge à la demande
+  let sciDiag = $state<Diagnostic[]>([]);
+  $effect(() => {
+    const L = lesson;
+    sciDiag = [];
+    if (!lazyKinds(L).length) return;
+    void import('../core/sci').then((m) => {
+      if (lesson === L) sciDiag = m.sciDiagnostics(L);
+    });
+  });
+  const diagnostics = $derived([...lesson.diagnostics, ...sciDiag].sort((a, b) => a.line - b.line));
+  const errors = $derived(diagnostics.filter((d) => d.severity === 'error').length);
   const speed = $derived(matchSpeed(prefs.rhythm.cps));
   const title = (t: string): string => plainText(parseInline(t));
 
@@ -165,6 +184,36 @@
     if (k >= 0) studio?.mark(stepTitle(k), k);
   });
   let channel: BroadcastChannel | null = null;
+
+  /* ---------- animations pilotées : clavier et présentateur vers l'animation de l'étape affichée ---------- */
+
+  let anim = $state<AnimState | null>(null);
+  /** Animation de l'étape en cours, sinon la dernière affichée. */
+  const liveAnim = (): HTMLElement | null =>
+    document.querySelector<HTMLElement>('.card.live .anim') ??
+    [...document.querySelectorAll<HTMLElement>('.anim')].pop() ??
+    null;
+  function animCmd(cmd: AnimCmd): boolean {
+    const el = liveAnim();
+    el?.dispatchEvent(new CustomEvent<AnimCmd>('anim-cmd', { detail: cmd }));
+    return !!el;
+  }
+  // à chaque étape, le présentateur reçoit l'animation qui s'affiche (ou plus aucune)
+  $effect(() => {
+    void ws.step;
+    void ws.phase;
+    const id = setTimeout(() => {
+      if (!animCmd({ action: 'state' })) anim = null;
+    }, 50);
+    return () => clearTimeout(id);
+  });
+  const ANIM_KEYS: Record<string, AnimCmd['action']> = {
+    j: 'toggle',
+    '.': 'step',
+    ',': 'back',
+    u: 'slow',
+    '0': 'reset'
+  };
   function presenterState(): PresenterState {
     return {
       lesson: library.current.title,
@@ -176,7 +225,8 @@
       recording: studio?.recordingMs() ?? null,
       recPaused: studio?.recordingPaused() ?? false,
       recalls: inkLayer?.recallsInfo().list ?? [],
-      recall: inkLayer?.recallsInfo().shown ?? null
+      recall: inkLayer?.recallsInfo().shown ?? null,
+      anim
     };
   }
   $effect(() => {
@@ -200,9 +250,17 @@
           else if (m.cmd === 'rec-stop') studio?.stopRecording();
         } else if (m?.type === 'recall') inkLayer?.showRecall(m.anchor);
         else if (m?.type === 'recall-place') inkLayer?.moveRecall(m.where);
+        else if (m?.type === 'anim') animCmd(m.cmd);
       };
     }
-    return () => channel?.close();
+    const onAnim = (e: Event): void => {
+      anim = (e as CustomEvent<AnimState>).detail;
+    };
+    window.addEventListener('anim-state', onAnim);
+    return () => {
+      channel?.close();
+      window.removeEventListener('anim-state', onAnim);
+    };
   });
 
   /* ---------- impression : la fiche contient toujours toute la correction ---------- */
@@ -415,6 +473,11 @@
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
+    const a = ANIM_KEYS[k.toLowerCase()];
+    if (a && animCmd({ action: a })) {
+      e.preventDefault();
+      return;
+    }
     if (e.shiftKey && (k === 'ArrowUp' || k === 'ArrowDown')) {
       e.preventDefault();
       setCps(prefs.rhythm.cps * (k === 'ArrowUp' ? 1.25 : 0.8));
@@ -471,10 +534,10 @@
         {#each allLessons() as l (l.id)}<option value={l.id}>{l.title}</option>{/each}
       </select>
     </div>
-    {#if lesson.diagnostics.length}
+    {#if diagnostics.length}
       <button class="pill-warn" aria-expanded={showDiag} onclick={() => (showDiag = !showDiag)}>
         <CircleAlert size={16} />
-        {errors ? `${errors} erreur${errors > 1 ? 's' : ''}` : `${lesson.diagnostics.length} avertissement(s)`}
+        {errors ? `${errors} erreur${errors > 1 ? 's' : ''}` : `${diagnostics.length} avertissement(s)`}
       </button>
     {/if}
     <div class="segc speed hide-p" role="group" aria-label="Vitesse d’écriture">
@@ -556,7 +619,7 @@
   {#if library.error}<p class="banner" role="alert">{library.error}</p>{/if}
   {#if showDiag}
     <ul class="diag" aria-label="Problèmes du fichier">
-      {#each lesson.diagnostics as d, k (k)}<li class={d.severity}><b>Ligne {d.line}</b> {d.message}</li>{/each}
+      {#each diagnostics as d, k (k)}<li class={d.severity}><b>Ligne {d.line}</b> {d.message}</li>{/each}
     </ul>
   {/if}
 

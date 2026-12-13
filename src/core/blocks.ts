@@ -1,7 +1,15 @@
 import { parseInline } from './inline';
 import { compile, evalConst, ExprError } from './expr';
-import { parseFigure } from './figure';
-import type { Block, CurveItem, Diagnostic, MathRow, SignSlot, TableRow, VarPoint, VarValue } from './types';
+
+/** Mot du bloc → type de bloc de sciences (analyse et rendu chargés à la demande). */
+const SCI: Readonly<Record<string, SciKind>> = {
+  figure: 'figure',
+  circuit: 'circuit',
+  mecanique: 'mecanique',
+  mécanique: 'mecanique',
+  animation: 'animation'
+};
+import type { Block, CurveItem, Diagnostic, MathRow, SciKind, SignSlot, TableRow, VarPoint, VarValue } from './types';
 
 /** Découpe une chaîne LaTeX au séparateur donné, hors accolades et hors environnements \begin…\end. */
 export function splitTop(s: string, sep: string): string[] {
@@ -350,7 +358,7 @@ export function parseBlocks(src: string[], first: number, diag: Diagnostic[]): B
       if (d.rows.length) out.push({ t: 'math', line: ln, ...d });
       continue;
     }
-    const g = /^@(tableau|courbe|graphe|figure|circuit|mecanique|mécanique)\b/i.exec(t);
+    const g = /^@(tableau|courbe|graphe|figure|circuit|mecanique|mécanique|animation)\b/i.exec(t);
     if (g) {
       flushP();
       flushL();
@@ -366,17 +374,12 @@ export function parseBlocks(src: string[], first: number, diag: Diagnostic[]): B
       }
       if (!closed) diag.push({ line: ln, severity: 'error', message: `« @${g[1]} » sans « @fin ».` });
       const kind = (g[1] ?? '').toLowerCase();
-      if (kind === 'circuit' || kind === 'mecanique' || kind === 'mécanique') {
-        out.push({ t: 'sci', line: ln, kind: kind === 'circuit' ? 'circuit' : 'mecanique', body });
+      const sci = SCI[kind];
+      if (sci) {
+        out.push({ t: 'sci', line: ln, kind: sci, body });
         continue;
       }
-      out.push(
-        kind === 'tableau'
-          ? parseTableau(body, ln, diag)
-          : kind === 'figure'
-            ? parseFigure(body, ln, diag)
-            : parseCourbe(body, ln, diag)
-      );
+      out.push(kind === 'tableau' ? parseTableau(body, ln, diag) : parseCourbe(body, ln, diag));
       continue;
     }
     if (!t) {

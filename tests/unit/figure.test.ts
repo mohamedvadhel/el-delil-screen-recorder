@@ -1,16 +1,19 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
-import { parseLesson, type Block, type FigItem } from '../../src/core';
+import { parseFigure, parseLesson, type Diagnostic, type FigItem, type FigureData } from '../../src/core';
 import { circumcenter, clip, intersect, project, type Obj } from '../../src/core/figure';
 import { renderFigure } from '../../src/render/figure';
 
-type Figure = Extract<Block, { t: 'figure' }>;
+type Figure = FigureData;
 
 const parse = (body: string): { fig: Figure; errors: string[] } => {
+  // le bloc reste tel quel dans le cours ; son analyse se fait à la demande (rendu, éditeur)
   const L = parseLesson(`::: etape 1 A\n@figure\n${body}\n@fin\n:::\n`);
-  const fig = L.steps[0]?.blocks.find((x) => x.t === 'figure');
-  if (!fig || fig.t !== 'figure') throw new Error('figure introuvable');
-  return { fig, errors: L.diagnostics.filter((d) => d.severity === 'error').map((d) => d.message) };
+  const b = L.steps[0]?.blocks.find((x) => x.t === 'sci');
+  if (!b || b.t !== 'sci' || b.kind !== 'figure') throw new Error('figure introuvable');
+  const diag: Diagnostic[] = [...L.diagnostics];
+  const fig = parseFigure(b.body, b.line, diag);
+  return { fig, errors: diag.filter((d) => d.severity === 'error').map((d) => d.message) };
 };
 const fig = (body: string): Figure => {
   const r = parse(body);

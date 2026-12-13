@@ -166,3 +166,38 @@ test('schéma de mécanique : forces tracées dans l’ordre, arrêt à la pause
   await expect(sc.locator('.h')).toHaveCount(0);
   await expect(sc.locator('.sc-vec')).toHaveCount(2);
 });
+
+test('animation pilotée : rien ne démarre seul, clavier et commandes au survol', async ({ page, browserName }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: 'anim.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      ['---', 'titre: Oscillateur', '---', '::: etape 1 Ressort', '@animation', 'modele: ressort', '@fin', ':::'].join(
+        '\n'
+      )
+    )
+  });
+  await openStep(page, 0);
+  await page.keyboard.press('f');
+  const an = page.locator('.card.live .anim');
+  await expect(an).toBeVisible();
+  const t = an.locator('.anim-v').first();
+  await expect(t).toHaveText('0');
+  await page.waitForTimeout(400);
+  await expect(t).toHaveText('0');
+  await page.keyboard.press('.');
+  await expect(t).not.toHaveText('0');
+  await page.keyboard.press('0');
+  await expect(t).toHaveText('0');
+  await page.keyboard.press('j');
+  await page.waitForTimeout(300);
+  await page.keyboard.press('j');
+  await expect(t).not.toHaveText('0');
+  // survol à la souris : sans objet sur iPad (commandes au clavier ou depuis le présentateur)
+  if (browserName === 'webkit') return;
+  const ui = an.locator('.anim-ui');
+  await expect(ui).toHaveCSS('opacity', '0');
+  await an.hover();
+  await expect(ui).toHaveCSS('opacity', '1');
+  await expect(ui.getByRole('button', { name: 'Lecture' })).toBeVisible();
+});

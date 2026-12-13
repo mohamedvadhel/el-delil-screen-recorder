@@ -5,6 +5,7 @@
   import { ArrowRight, ChevronLeft, EyeOff, Pause, Play, Presentation, SkipForward, Square } from '../ui/icons';
   import {
     CHANNEL,
+    type AnimCmd,
     type BoardCmd,
     type PresenterState,
     type RecallPlace,
@@ -39,7 +40,13 @@
         f: { type: 'cmd', cmd: 'finish' },
         // Maj+P / Maj+S : pause et arrêt de l'enregistrement
         P: { type: 'cmd', cmd: 'rec-pause' },
-        S: { type: 'cmd', cmd: 'rec-stop' }
+        S: { type: 'cmd', cmd: 'rec-stop' },
+        // animation de l'étape : lecture, pas à pas, ralenti, retour au début
+        j: { type: 'anim', cmd: { action: 'toggle' } },
+        '.': { type: 'anim', cmd: { action: 'step' } },
+        ',': { type: 'anim', cmd: { action: 'back' } },
+        u: { type: 'anim', cmd: { action: 'slow' } },
+        '0': { type: 'anim', cmd: { action: 'reset' } }
       };
       const m = map[e.key];
       if (m) {
@@ -58,6 +65,8 @@
   const send = (cmd: BoardCmd): void => ch?.postMessage({ type: 'cmd', cmd });
   const recallTo = (anchor: string | null): void => ch?.postMessage({ type: 'recall', anchor } satisfies ToBoard);
   const placeTo = (where: RecallPlace): void => ch?.postMessage({ type: 'recall-place', where } satisfies ToBoard);
+  const animTo = (cmd: AnimCmd): void => ch?.postMessage({ type: 'anim', cmd } satisfies ToBoard);
+  const fr = (v: number): string => String(+v.toFixed(2)).replace('.', ',');
   const pct = $derived(st && st.total ? Math.round(((st.step + 1) / st.total) * 100) : 0);
   const rec = $derived(st && st.recording !== null ? formatTime(st.recording + (st.recPaused ? 0 : now - since)) : '');
 </script>
@@ -110,6 +119,36 @@
       <h2>Ensuite</h2>
       <p>{st.next ? `${st.next.big} ${st.next.title}` : 'Fin de la correction'}</p>
     </section>
+    {#if st.anim}
+      <section class="anim" aria-label="Animation">
+        <h2>{st.anim.title} <small>t = {fr(st.anim.t)} s / {fr(st.anim.tmax)} s</small></h2>
+        <div class="abtns">
+          <button onclick={() => animTo({ action: 'reset' })} title="0">Début</button>
+          <button onclick={() => animTo({ action: 'back' })} title=",">◀ Pas</button>
+          <button class="aplay" onclick={() => animTo({ action: 'toggle' })} title="J">
+            {st.anim.playing ? '❚❚ Pause' : '▶ Lecture'}
+          </button>
+          <button onclick={() => animTo({ action: 'step' })} title=".">Pas ▶</button>
+          <button onclick={() => animTo({ action: 'slow' })} title="U">Vitesse {fr(st.anim.speed)}×</button>
+        </div>
+        <div class="aparams">
+          {#each st.anim.params as p (p.id)}
+            <label>
+              <span>{p.id}</span>
+              <input
+                type="range"
+                min={p.min}
+                max={p.max}
+                step={p.step}
+                value={p.value}
+                oninput={(e) => animTo({ action: 'param', id: p.id, value: Number(e.currentTarget.value) })}
+              />
+              <output>{fr(p.value)} {p.unit}</output>
+            </label>
+          {/each}
+        </div>
+      </section>
+    {/if}
     {#if st.recalls.length}
       <section class="recalls" aria-label="Rappels">
         <h2>Rappels <small>invisibles dans la vidéo : seule l’image apparaît</small></h2>
@@ -331,6 +370,62 @@
   .status {
     margin: 18px 0 0;
     font-size: 14px;
+  }
+  .anim {
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: var(--fill);
+  }
+  .anim h2 {
+    margin: 0 0 8px;
+    font-size: 15px;
+  }
+  .anim h2 small {
+    font-weight: 400;
+    color: var(--mute);
+    margin-left: 8px;
+  }
+  .abtns button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .abtns .aplay {
+    min-width: 120px;
+    justify-content: center;
+    background: var(--acc);
+    border-color: transparent;
+    color: var(--bg);
+  }
+  .abtns,
+  .aparams {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .aparams {
+    margin-top: 10px;
+  }
+  .aparams label {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 14px;
+  }
+  .aparams output {
+    min-width: 64px;
+    color: var(--ink2);
   }
   .next {
     padding: 14px 20px;

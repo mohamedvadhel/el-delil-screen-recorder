@@ -95,18 +95,10 @@ export function renderBlock(b: Block): HTMLElement {
       return renderTableau(b);
     case 'courbe':
       return renderCourbe(b);
-    case 'figure': {
-      const r = lazyRender('figure');
-      if (r) return r(b);
-      // rendu pas encore chargé (le cours vient de changer) : place réservée, remplacée au rechargement
-      const d = h('div', 'cv fg-wait bk', 'Figure…');
-      d.setAttribute('role', 'img');
-      return d;
-    }
     case 'sci': {
       const r = lazyRender(b.kind);
       if (r) return r(b);
-      const d = h('div', 'cv fg-wait bk', 'Schéma…');
+      const d = h('div', 'cv fg-wait bk', b.kind === 'figure' ? 'Figure…' : 'Schéma…');
       d.setAttribute('role', 'img');
       return d;
     }

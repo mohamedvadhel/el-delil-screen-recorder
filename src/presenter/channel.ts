@@ -13,6 +13,10 @@ export interface StepInfo {
   notes: string[];
 }
 
+import type { AnimCmd, AnimState } from '../core/anim';
+
+export type { AnimCmd, AnimState };
+
 export interface PresenterState {
   lesson: string;
   step: number;
@@ -27,6 +31,8 @@ export interface PresenterState {
   /** Images de rappel (miniatures légères) et rappel affiché. */
   recalls: RecallInfo[];
   recall: string | null;
+  /** Animation de l'étape affichée, pilotable depuis le présentateur. */
+  anim: AnimState | null;
 }
 
 export interface RecallInfo {
@@ -44,7 +50,8 @@ export type ToBoard =
   | { type: 'cmd'; cmd: BoardCmd }
   /** Affiche un rappel (null : masque celui qui est affiché). */
   | { type: 'recall'; anchor: string | null }
-  | { type: 'recall-place'; where: RecallPlace };
+  | { type: 'recall-place'; where: RecallPlace }
+  | { type: 'anim'; cmd: AnimCmd };
 export type ToPresenter = { type: 'state'; state: PresenterState };
 
 export const isPresenter = (search: string): boolean => new URLSearchParams(search).has('presentateur');

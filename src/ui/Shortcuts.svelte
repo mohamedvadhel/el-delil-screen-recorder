@@ -31,6 +31,16 @@
       ]
     ],
     [
+      'Animation de l’étape',
+      [
+        ['J', 'lecture / pause'],
+        ['. / ,', 'pas en avant / en arrière'],
+        ['U', 'ralenti (1×, ½×, ¼×)'],
+        ['0', 'retour au début'],
+        ['Survol de l’animation', 'boutons et curseurs des paramètres (aussi dans la fenêtre présentateur)']
+      ]
+    ],
+    [
       'Enregistrement',
       [
         ['Maj+P', 'pause / reprise de la vidéo'],

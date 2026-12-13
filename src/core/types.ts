@@ -71,7 +71,18 @@ export type CurveItem =
   | { t: 'pause' };
 
 /** Blocs de sciences à analyse et rendu différés. */
-export type SciKind = 'circuit' | 'mecanique';
+export type SciKind = 'figure' | 'circuit' | 'mecanique' | 'animation';
+
+/** Figure de géométrie calculée (bloc @figure, analysé à la demande par src/core/figure.ts). */
+export interface FigureData {
+  t: 'figure';
+  line: number;
+  x: [number, number];
+  y: [number, number];
+  grid: boolean;
+  axes: boolean;
+  items: FigItem[];
+}
 
 export type FigPt = [number, number];
 export type FigColor = 1 | 2 | 3;
@@ -118,15 +129,6 @@ export type Block =
       /** Noms des axes (LaTeX), par exemple « t\\,(\\text{ms}) » et « u_C\\,(\\text{V}) ». */
       names: [string, string] | null;
       items: CurveItem[];
-    }
-  | {
-      t: 'figure';
-      line: number;
-      x: [number, number];
-      y: [number, number];
-      grid: boolean;
-      axes: boolean;
-      items: FigItem[];
     }
   /**
    * Bloc de sciences (circuit…) : seul le corps est gardé ici, l'analyse et le rendu se chargent à la demande

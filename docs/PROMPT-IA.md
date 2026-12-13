@@ -158,7 +158,19 @@ repere: x ; y
 - Projectile : trajectoire: v0 ; angle ; hauteur, et chrono: 10 pour la chronophotographie. Satellite : support: astre | T et satellite: S | 3 | 40.
 - Bilan des forces : une force par ligne, avec « pause » entre le schéma et les forces si la question les fait trouver.
 
-## 10. Règles pédagogiques
+## 10. Animation pilotée
+
+Pour un phénomène qui évolue dans le temps, ajoute une animation que le professeur lancera à la main :
+
+@animation
+modele: ressort
+k: 20 ; m: 0.5
+@fin
+
+- Modèles et paramètres : ressort (k, m, x0, h) — pendule (L, th0, h) — chute (m, k) — rc (E, R en kΩ, C en µF) — radioactivite (t12) — onde (lambda, v, A, d).
+- Choisis des valeurs réalistes tirées de l'énoncé ; « courbe: non » pour la scène seule.
+
+## 11. Règles pédagogiques
 
 - Découpe comme au tableau : question 1 → ses étapes → sa conclusion → question 2…
 - Une idée par étape, 3 à 8 lignes. Numérote les étapes 1.1, 1.2… et donne-leur un titre court.
@@ -168,7 +180,7 @@ repere: x ; y
 - Ajoute 1 ou 2 notes « > prof: » par question : piège fréquent, question à poser, point à souligner.
 - Vérifie soigneusement chaque calcul et chaque résultat avant de répondre.
 
-## 11. Réponse attendue
+## 12. Réponse attendue
 
 Réponds uniquement avec le fichier complet, dans un seul bloc de code, sans aucun texte avant ni après.
 
