@@ -1,5 +1,6 @@
 import { parseInline, type Block, type Inline, type Lesson, type Step } from '../core';
 import { renderCourbe, renderTableau } from './graph';
+import { renderFigure } from './figure';
 import { texToHtml } from './math';
 
 /**
@@ -94,6 +95,8 @@ export function renderBlock(b: Block): HTMLElement {
       return renderTableau(b);
     case 'courbe':
       return renderCourbe(b);
+    case 'figure':
+      return renderFigure(b);
     case 'blank': {
       const d = h('div', 'blank bk');
       d.style.height = `${b.height}px`;

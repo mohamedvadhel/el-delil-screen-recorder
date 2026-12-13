@@ -92,17 +92,41 @@ escalier: ln(2) ; 3 | u
 - escalier: u0 ; nombre de termes | nom — construit les termes de u_{n+1} = f(u_n) avec la première fonction.
 - « pause » seule sur une ligne arrête l'animation à cet endroit.
 
-## 7. Règles pédagogiques
+## 7. Figure de géométrie
+
+Entre « @figure » et « @fin », décris la figure par sa construction, une ligne par étape, dans l'ordre où le professeur la tracerait :
+
+@figure
+point: A(0 ; 0)
+point: B(6 ; 0)
+point: C(0 ; 4)
+polygone: A B C
+angle: B A C | droit
+pause
+milieu: I de [BC]
+codage: [BI] [IC]
+cercle: c de centre I passant par A | \mathcal{C}
+@fin
+
+- Choisis des coordonnées simples qui respectent l'énoncé (longueurs, angle droit…) ; le repère est orthonormé.
+- Points : point: A(x ; y) — milieu: I de [AB] — intersection: M de (AB) et (CD) — intersection: M N de (d) et c — projete: H de A sur (BC) — symetrique: A' de A par O — symetrique: A' de A par (d) — rotation: B' de B autour de O 60 — point: M sur c 40.
+- Tracés : segment: [AB] — droite: (AB) — demi-droite: [AB) — polygone: A B C — cercle: c de centre O passant par A — cercle: c de centre O rayon 3 — cercle: c de diametre [AB] — cercle: c circonscrit à ABC — parallele: d à (BC) par A — perpendiculaire: d à (BC) par A — mediatrice: m de [AB] — bissectrice: b de l'angle B A C.
+- Un mot en minuscule (d, c, m) nomme l'objet pour le réutiliser ensuite.
+- Codages : angle: B A C | droit — angle: B A C | \alpha — codage: [AI] [IB] — longueur: [AB] | 5\text{ cm}.
+- Options après « | » : étiquette LaTeX, couleur 1, 2 ou 3, pointillé, cache (construction invisible).
+- Mets « pause » entre la figure de l'énoncé et les constructions demandées par la question.
+
+## 8. Règles pédagogiques
 
 - Découpe comme au tableau : question 1 → ses étapes → sa conclusion → question 2…
 - Une idée par étape, 3 à 8 lignes. Numérote les étapes 1.1, 1.2… et donne-leur un titre court.
 - Justifie chaque passage (théorème utilisé, propriété, hypothèse de récurrence…).
 - Détaille les calculs ligne par ligne avec des calculs alignés.
-- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre.
+- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie.
 - Ajoute 1 ou 2 notes « > prof: » par question : piège fréquent, question à poser, point à souligner.
 - Vérifie soigneusement chaque calcul et chaque résultat avant de répondre.
 
-## 8. Réponse attendue
+## 9. Réponse attendue
 
 Réponds uniquement avec le fichier complet, dans un seul bloc de code, sans aucun texte avant ni après.
 

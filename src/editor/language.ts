@@ -11,7 +11,7 @@ interface State {
   started: boolean;
   /** Formule centrée « $$ … $$ » ouverte. */
   math: boolean;
-  /** Bloc @tableau ou @courbe ouvert. */
+  /** Bloc @tableau, @courbe ou @figure ouvert. */
   graph: boolean;
 }
 
@@ -43,7 +43,7 @@ export const tableauParser: StreamParser<State> = {
         s.math = !s.math;
         return 'keyword';
       }
-      if (stream.match(/^\s*@(tableau|courbe)\b/)) {
+      if (stream.match(/^\s*@(tableau|courbe|figure)\b/)) {
         s.graph = true;
         return 'keyword';
       }

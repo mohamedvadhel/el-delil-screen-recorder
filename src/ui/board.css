@@ -585,6 +585,41 @@ body.cam .pause-badge {
   transform: translate(calc(-100% - 8px), -115%);
 }
 
+/* figures de géométrie : un calque SVG par élément, étiquettes au-dessus */
+.fg .fg-c {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.fg .fc1 {
+  stroke: var(--ink);
+  color: var(--ink);
+}
+.fg .fc2 {
+  stroke: var(--pen2);
+  color: var(--pen2);
+}
+.fg .fc3 {
+  stroke: var(--pen3);
+  color: var(--pen3);
+}
+.fg .katex {
+  color: inherit;
+}
+.fg-line {
+  stroke-width: 2.2;
+}
+.fg-mark,
+.fg-pt path {
+  stroke-width: 1.8;
+}
+.fg-l {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 /* fiche imprimable : toute la correction, sur fond blanc, sans l'interface ni les annotations */
 @media print {
   @page {
