@@ -684,6 +684,9 @@ body.cam .pause-badge {
   fill: currentColor;
   stroke: none;
 }
+.ck .ck-pos {
+  font-size: 0.72em;
+}
 .ck .ck-letter {
   fill: currentColor;
   stroke: none;

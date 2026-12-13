@@ -34,7 +34,21 @@ export type CircPt = [number, number];
 export type CircItem =
   | { t: 'wire'; pts: CircPt[] }
   | { t: 'node'; x: number; y: number }
-  | { t: 'dipole'; d: Dipole; x: number; y: number; a: 0 | 90 | 180 | 270; name?: string; u?: string };
+  /** `voie` : voie de l'oscilloscope branchée à l'entrée du dipôle (là où arrive le courant). */
+  | {
+      t: 'dipole';
+      d: Dipole;
+      x: number;
+      y: number;
+      a: 0 | 90 | 180 | 270;
+      name?: string;
+      u?: string;
+      voie?: string;
+    }
+  /** Inverseur en haut à gauche : contact 1 vers le générateur, contact 2 vers la branche de décharge. */
+  | { t: 'bascule'; c1: CircPt; c2: CircPt; pivot: CircPt; pos: 1 | 2; name?: string }
+  /** Masse de l'oscilloscope sur le fil du bas. */
+  | { t: 'masse'; x: number; y: number };
 
 export interface Circuit {
   items: CircItem[];
@@ -46,7 +60,10 @@ export interface Circuit {
 /** Au plus : dipôles d'un circuit. */
 export const CIRCUIT_LIMIT = 40;
 
-type Node = { k: 'dip'; d: Dipole; name?: string; u?: string } | { k: 'serie'; c: Node[] } | { k: 'par'; c: Node[] };
+type Node =
+  | { k: 'dip'; d: Dipole; name?: string; u?: string; voie?: string }
+  | { k: 'serie'; c: Node[] }
+  | { k: 'par'; c: Node[] };
 
 class CircuitError extends Error {}
 
@@ -92,7 +109,7 @@ function parseExpr(src: string): Node {
         else if (src[i] === ']' && --depth === 0) break;
       }
       if (i >= src.length) throw new CircuitError(`Crochet non fermé après « ${m[0]} » : il manque « ] ».`);
-      const [name = '', u = ''] = src
+      const [name = '', u = '', voie = ''] = src
         .slice(s + 1, i)
         .split('|')
         .map((x) => x.trim());
@@ -102,6 +119,10 @@ function parseExpr(src: string): Node {
         if (d === 'I' || d === 'A' || d === 'V')
           throw new CircuitError(`Pas de tension sur « ${m[0]} » : seulement un nom.`);
         n.u = u;
+      }
+      if (voie) {
+        if (d === 'I') throw new CircuitError('Pas de voie d’oscilloscope sur une flèche de courant.');
+        n.voie = voie;
       }
     }
     return n;
@@ -226,11 +247,21 @@ function dip(n: Extract<Node, { k: 'dip' }>, x: number, y: number, a: 0 | 90 | 2
   const it: CircItem = { t: 'dipole', d: n.d, x, y, a };
   if (n.name) it.name = n.name;
   if (n.u) it.u = n.u;
+  if (n.voie) it.voie = n.voie;
   return it;
 }
 
-/** Schéma d'une boucle : le premier dipôle sur le côté gauche, le dernier à droite dès quatre éléments. */
-export function layoutCircuit(n: Node): Circuit {
+export interface CircuitOptions {
+  /** Inverseur K : position 1 (générateur dans la boucle) ou 2 (décharge, générateur hors circuit). */
+  bascule?: { pos: 1 | 2; name?: string };
+  masse?: boolean;
+}
+
+/**
+ * Schéma d'une boucle : le premier dipôle sur le côté gauche, le dernier à droite dès quatre éléments.
+ * Avec un inverseur, une branche de décharge relie son contact 2 au fil du bas.
+ */
+export function layoutCircuit(n: Node, opt: CircuitOptions = {}): Circuit {
   const list = n.k === 'serie' ? n.c : [n];
   const first = list[0];
   const left = list.length >= 2 && first?.k === 'dip' && first.d !== 'I' ? first : null;
@@ -238,25 +269,29 @@ export function layoutCircuit(n: Node): Circuit {
   const right = list.length >= 4 && end?.k === 'dip' && end.d !== 'I' ? end : null;
   const top = list.slice(left ? 1 : 0, right ? -1 : undefined);
   const tw = top.reduce((s, c) => s + width(c), 0);
-  const w = tw + 1;
+  const x0 = opt.bascule ? 2.5 : 0.5;
+  const w = tw + x0 + 0.5;
   const h = Math.max(3, Math.max(0, ...top.map(depth)) + 1.5);
   const items: CircItem[] = [];
   const m = h / 2;
   // côté gauche (courant vers le haut), haut, côté droit (vers le bas), retour par le bas
-  items.push({
-    t: 'wire',
-    pts: left
-      ? [
-          [0, m - 1],
-          [0, 0],
-          [0.5, 0]
+  const tl: CircPt = opt.bascule ? [1.6, 0] : [0.5, 0];
+  items.push({ t: 'wire', pts: left ? [[0, m - 1], [0, 0], tl] : [[0, h], [0, 0], tl] });
+  if (opt.bascule) {
+    const b: CircItem = { t: 'bascule', c1: [1.6, 0], c2: [1.6, 0.6], pivot: [2.5, 0], pos: opt.bascule.pos };
+    if (opt.bascule.name) b.name = opt.bascule.name;
+    items.push(
+      b,
+      {
+        t: 'wire',
+        pts: [
+          [1.6, 0.6],
+          [1.6, h]
         ]
-      : [
-          [0, h],
-          [0, 0],
-          [0.5, 0]
-        ]
-  });
+      },
+      { t: 'node', x: 1.6, y: h }
+    );
+  }
   items.push({
     t: 'wire',
     pts: [
@@ -287,12 +322,13 @@ export function layoutCircuit(n: Node): Circuit {
       ]
     });
   if (left) items.push(dip(left, 0, m, 270));
-  let x = 0.5;
+  let x = x0;
   for (const c of top) {
     place(c, x, 0, items);
     x += width(c);
   }
   if (right) items.push(dip(right, w, m, 90));
+  if (opt.masse) items.push({ t: 'masse', x: w - 0.6, y: h });
   return { items, w, h };
 }
 
@@ -303,15 +339,31 @@ export function parseCircuit(
   diag: Diagnostic[]
 ): Circuit | null {
   let expr: Node | null = null;
+  const opt: CircuitOptions = {};
+  const before = diag.length;
   for (const { text, line: ln } of body) {
     const t = text.trim();
     if (!t || t.startsWith('%')) continue;
+    const o = /^(bascule|inverseur|masse)\s*:\s*(.*)$/i.exec(t);
+    if (o) {
+      const [v = '', name = ''] = (o[2] ?? '').split('|').map((x) => x.trim());
+      if (o[1]?.toLowerCase() === 'masse') opt.masse = !/^(non|0)$/i.test(v);
+      else if (v === '1' || v === '2')
+        opt.bascule = name ? { pos: Number(v) as 1 | 2, name } : { pos: Number(v) as 1 | 2 };
+      else
+        diag.push({
+          line: ln,
+          severity: 'error',
+          message: 'Position de l’inverseur : « bascule: 1 » ou « bascule: 2 ».'
+        });
+      continue;
+    }
     const m = /^(boucle|circuit)\s*:\s*(.*)$/i.exec(t);
     if (!m) {
       diag.push({
         line: ln,
         severity: 'error',
-        message: `Ligne de circuit inconnue : « ${t} » (attendu « boucle: »).`
+        message: `Ligne de circuit inconnue : « ${t} » (attendu « boucle: », « bascule: » ou « masse: »).`
       });
       continue;
     }
@@ -327,9 +379,14 @@ export function parseCircuit(
       return null;
     }
   }
+  if (diag.length > before) return null;
   if (!expr) {
     diag.push({ line, severity: 'error', message: 'Circuit vide : écrire « boucle: G - R - X ».' });
     return null;
   }
-  return layoutCircuit(expr);
+  if (opt.bascule && !(expr.k === 'serie' && expr.c[0]?.k === 'dip')) {
+    diag.push({ line, severity: 'error', message: 'Inverseur : la boucle doit commencer par le générateur.' });
+    return null;
+  }
+  return layoutCircuit(expr, opt);
 }

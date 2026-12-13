@@ -137,7 +137,29 @@ export function renderCircuit(b: Sci): HTMLElement {
     wires.append(g);
   }
 
+  const dot = (x: number, y: number): string => `M${f(x - 3.5)} ${f(y)}a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0`;
   for (const it of c.items) {
+    if (it.t === 'bascule') {
+      const s = layer(1);
+      const [c1, c2, p] = [P(...it.c1), P(...it.c2), P(...it.pivot)];
+      const to = it.pos === 1 ? c1 : c2;
+      s.append(draw(`M${f(p[0])} ${f(p[1])}L${f(to[0] + 5)} ${f(to[1] - (it.pos === 1 ? 7 : 3))}`));
+      s.append(svg('path', { d: dot(...c1) + dot(...c2) + dot(...p) }, 'gu ck-fill'));
+      label('1', c1[0] - 2, c1[1] - 16, 0, 'fc1 ck-pos');
+      label('2', c2[0] - 14, c2[1], 0, 'fc1 ck-pos');
+      if (it.name) label(it.name, (c1[0] + p[0]) / 2, p[1] - 0.62 * U, 0, 'fc1');
+      continue;
+    }
+    if (it.t === 'masse') {
+      const s = layer(1);
+      const [x, y] = P(it.x, it.y);
+      s.append(
+        draw(
+          `M${f(x)} ${f(y)}v14M${f(x - 12)} ${f(y + 14)}h24M${f(x - 7.5)} ${f(y + 19)}h15M${f(x - 3)} ${f(y + 24)}h6`
+        )
+      );
+      continue;
+    }
     if (it.t !== 'dipole') continue;
     const s = layer(it.d === 'I' ? 3 : 1);
     const [x, y] = P(it.x, it.y);
@@ -162,6 +184,23 @@ export function renderCircuit(b: Sci): HTMLElement {
     if (it.name) {
       const o = (it.d === 'I' ? 0.4 : n[0] ? 0.42 : 0.62) * U + round;
       label(it.name, x + n[0] * o, y + n[1] * o, n[0], it.d === 'I' ? 'fc3' : 'fc1');
+    }
+    if (it.voie) {
+      // voie de l'oscilloscope : flèche qui arrive sur la borne d'entrée, du côté du nom
+      const sv = layer(3);
+      const [ex, ey] = [x - t[0] * U, y - t[1] * U];
+      const L = 0.55 * U;
+      const [sx, sy] = [ex + n[0] * L - t[0] * 0.3 * U, ey + n[1] * L - t[1] * 0.3 * U];
+      const len = Math.hypot(ex - sx, ey - sy);
+      const [ux, uy] = [(ex - sx) / len, (ey - sy) / len];
+      const hd = 8;
+      sv.append(
+        draw(
+          `M${f(sx)} ${f(sy)}L${f(ex)} ${f(ey)}M${f(ex - ux * hd + uy * hd * 0.5)} ${f(ey - uy * hd - ux * hd * 0.5)}L${f(ex)} ${f(ey)}L${f(ex - ux * hd - uy * hd * 0.5)} ${f(ey - uy * hd + ux * hd * 0.5)}`,
+          'ck-u'
+        )
+      );
+      label(it.voie, sx - ux * 12, sy - uy * 12, 0, 'fc3');
     }
     if (it.u) {
       // flèche de tension parallèle au dipôle, de l'autre côté que le nom

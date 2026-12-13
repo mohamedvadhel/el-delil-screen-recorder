@@ -121,7 +121,7 @@ const FIGURE_LINES = [
   'repere: oui',
   'pause'
 ];
-const CIRCUIT_LINES = ['boucle:'];
+const CIRCUIT_LINES = ['boucle:', 'bascule: 1 | K', 'masse: oui'];
 const META = ['id: ', 'titre: ', 'chapitre: ', 'niveau: '];
 
 /** Contexte de la ligne : dans l'en-tête, un @tableau, une @courbe ou une @figure ? */

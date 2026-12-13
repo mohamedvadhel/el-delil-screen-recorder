@@ -83,6 +83,20 @@ describe('analyse des circuits', () => {
     expect(diag.map((d) => d.line)).toEqual([2, 4]);
   });
 
+  it('inverseur, voie d’oscilloscope et masse (charge et décharge d’un condensateur)', () => {
+    const diag: Diagnostic[] = [];
+    const c = parseCircuit(lines('bascule: 2 | K', 'masse: oui', 'boucle: G[E] - R[R] - C[C | u_C | Y_1]'), 1, diag);
+    expect(diag).toEqual([]);
+    expect(c?.items.find((i) => i.t === 'bascule')).toMatchObject({ pos: 2, name: 'K', pivot: [2.5, 0] });
+    expect(c?.items.find((i) => i.t === 'masse')).toMatchObject({ y: 3 });
+    expect(dips(c?.items ?? []).at(-1)).toMatchObject({ d: 'C', voie: 'Y_1', u: 'u_C' });
+    expect(dips(circuit('G - R[R | | Y_2]').items)[1]).toMatchObject({ voie: 'Y_2' });
+    expect(parseCircuit(lines('masse: non', 'boucle: G - R'), 1, diag)?.items.some((i) => i.t === 'masse')).toBe(false);
+    expect(errors('bascule: 3', 'boucle: G - R')[0]).toContain('Position de l’inverseur');
+    expect(errors('bascule: 1', 'boucle: (G // R) - C')[0]).toContain('commencer par le générateur');
+    expect(errors('boucle: G - I[i | | Y_1]')[0]).toContain('Pas de voie');
+  });
+
   it('crochets imbriqués dans les noms', () => {
     expect(dips(circuit('G[E_{[1]}] - R').items)[0]?.name).toBe('E_{[1]}');
   });
@@ -122,6 +136,14 @@ describe('rendu des circuits', () => {
       'translate(0, -50%)',
       'translate(-100%, -50%)'
     ]);
+  });
+
+  it('inverseur dans ses deux positions, masse et voie', () => {
+    for (const pos of [1, 2]) {
+      const el = renderCircuit(sci(`bascule: ${pos} | K\nmasse: oui\nboucle: G[E] - R[R] - C[C | u_C | Y_1]`));
+      expect(el.querySelectorAll('.ck-pos')).toHaveLength(2);
+      expect(el.querySelectorAll('.fg-l.fc3')).toHaveLength(1);
+    }
   });
 
   it('erreur affichée à la place du schéma', () => {

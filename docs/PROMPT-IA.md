@@ -133,6 +133,8 @@ boucle: G[E | E] - K - I[i] - R[R | u_R] - (C[C | u_C] // V)
 - Commence par le générateur (G pile, GBF générateur basse fréquence) : il est dessiné à gauche, borne + en haut.
 - Dipôles : R conducteur ohmique, C condensateur, L bobine, K interrupteur ouvert, KF interrupteur fermé, D diode, DEL diode électroluminescente, X lampe, A ampèremètre, V voltmètre, M moteur, I flèche de courant.
 - Entre crochets : [nom | tension], en LaTeX. Les tensions sont fléchées en convention récepteur (générateur pour G et GBF). Un voltmètre se branche en dérivation : (R[R] // V).
+- Oscilloscope : troisième champ [nom | tension | Y_1] pour la voie branchée à l'entrée du dipôle, et une ligne « masse: oui ».
+- Charge et décharge (RC, RL) : une ligne « bascule: 1 | K » (ou 2) dessine l'inverseur et la branche de décharge ; la boucle commence alors par le générateur.
 
 ## 9. Règles pédagogiques
 
