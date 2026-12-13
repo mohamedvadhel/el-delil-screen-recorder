@@ -14,7 +14,8 @@ const loaders: Record<Kind, () => Promise<Render>> = {
   circuit: () => import('./circuit').then((m) => m.renderCircuit as unknown as Render),
   mecanique: () => import('./mecanique').then((m) => m.renderMecanique as unknown as Render),
   animation: () => import('./animation').then((m) => m.renderAnimation as unknown as Render),
-  chimie: () => import('./chimie').then((m) => m.renderChimie as unknown as Render)
+  chimie: () => import('./chimie').then((m) => m.renderChimie as unknown as Render),
+  genetique: () => import('./genetique').then((m) => m.renderGenetique as unknown as Render)
 };
 const ready = new Map<Kind, Render>();
 

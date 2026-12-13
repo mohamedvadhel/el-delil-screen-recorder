@@ -237,3 +237,40 @@ test('chimie : tableau d’avancement calculé, écrit ligne par ligne', async (
   await expect(card.locator('.chm-f .fg-l')).toHaveCount(4);
   await expect(card.locator('.h')).toHaveCount(0);
 });
+
+test('génétique : échiquier calculé et arbre généalogique', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: 'genetique.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      [
+        '---',
+        'titre: Dihybridisme',
+        '---',
+        '::: etape 1 Croisement test',
+        '@genetique',
+        'croisement: AaBb x aabb',
+        'pause',
+        'I-1: homme atteint',
+        'I-2: femme saine',
+        'II-1: fille porteuse | parents: I-1 I-2',
+        '@fin',
+        ':::'
+      ].join('\n')
+    )
+  });
+  await page.keyboard.press('k');
+  const dialog = page.getByRole('dialog', { name: 'Rythme d’écriture et pauses' });
+  await dialog.getByRole('button', { name: 'Sans pause' }).click();
+  await dialog.getByRole('button', { name: 'Très rapide' }).click();
+  await page.keyboard.press('Escape');
+  await openStep(page, 0);
+  const card = page.locator('.card.live');
+  await expect(page.locator('.stat')).toContainText('arrêt marqué', { timeout: 20_000 });
+  await expect(card.getByRole('table', { name: 'Échiquier de croisement' }).getByRole('row')).toHaveCount(5);
+  await expect(card.locator('.gen-p')).toContainText('Phénotypes');
+  await page.keyboard.press('f');
+  await expect(page.locator('.stat')).toContainText('terminée');
+  await expect(card.getByRole('img', { name: 'Arbre généalogique' }).locator('.gen-sym')).toHaveCount(3);
+  await expect(card.locator('.h')).toHaveCount(0);
+});

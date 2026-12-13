@@ -239,6 +239,35 @@ Un bloc `@chimie` enchaîne des éléments, chacun tracé à son tour (arrêt à
 - **Formule semi-développée** : `formule: CH3-CH(OH)-CH3 | nom` ; `-`, `=` et `#` pour les liaisons simple, double et triple ; entre parenthèses après un groupe, une ramification (la première en dessous, la seconde au-dessus ; `(=O)` pour une double liaison). `groupe: C O | ester` entoure les groupes d'atomes nommés et écrit la famille.
 - **Montages** : `montage: dosage` (potence, burette graduée, bécher, agitateur magnétique, pH-mètre), `montage: pile` (deux demi-piles, pont salin, résistance, sens des électrons et du courant), `montage: reflux` (chauffe-ballon, ballon, réfrigérant à boules). Les lignes qui suivent changent les légendes : `burette`, `titrant`, `becher`, `agitateur`, `phmetre` ; `anode`, `cathode`, `solution1`, `solution2` (formules) ; `ballon`, `refrigerant`, `chauffe`, `eau`. Les formules d'une légende s'écrivent entre `$…$`.
 
+## Génétique
+
+```
+@genetique
+croisement: AaBb x aabb
+pause
+croisement: AB/ab x ab/ab
+recombinaison: 20
+pause
+I-1: homme atteint
+I-2: femme saine
+II-1: femme porteuse | parents: I-1 I-2
+II-2: homme sain
+III-1: garçon atteint | parents: II-1 II-2
+pause
+carte: a 0 ; b 12 ; c 20.5
+pause
+adn: TACCGGAATCCT | transcrit
+mutation: 8 A>T
+@fin
+```
+
+Un bloc `@genetique` (ou `@génétique`) enchaîne des éléments, chacun tracé à son tour (arrêt à chaque `pause`) :
+
+- **Échiquier de croisement** : `croisement: P1 x P2` avec des génotypes écrits deux lettres par gène (`AaBb`, au plus trois gènes) ; `AB/ab` pour des gènes liés (allèles de chaque chromosome de part et d'autre de `/`), suivi de `recombinaison: 20` (pourcentage de gamètes recombinés, de 0 à 50) ; `XAXa` et `XAY` pour un gène porté par le chromosome X. `codominance: oui` donne aux hétérozygotes un phénotype propre. Le studio calcule les gamètes et leurs fréquences, remplit l'échiquier et écrit les proportions phénotypiques (phénotypes entre crochets, dominants en majuscules ; mâles et femelles séparés pour X).
+- **Arbre généalogique** : une ligne par individu, `II-3: femme atteinte | parents: I-1 I-2` (génération en chiffres romains, rang dans la génération). Les mots `homme`, `garçon`, `fils`, `père` ou `femme`, `fille`, `mère` donnent le sexe (losange sinon) ; `atteint` remplit le symbole, `porteur` ou `porteuse` y met un point. Les conjoints venus d'ailleurs n'ont pas de parents. Les fratries sont centrées sous leurs parents.
+- **Carte factorielle** : `carte: a 0 ; b 12 ; c 20.5`, positions en centimorgans (cM) ; les distances entre gènes voisins sont écrites sous le chromosome.
+- **Traduction** : `adn: ATGGCC… | codant` (par défaut) ou `| transcrit` ; le studio écrit l'ARNm, les codons et les acides aminés (code génétique, jusqu'au premier codon stop). `mutation: 8 T>A` (position dans la séquence, base remplacée) ajoute la traduction de l'allèle muté, le codon touché surligné, et nomme la mutation : silencieuse, faux-sens ou non-sens.
+
 ## Archive `.tableau.zip`
 
 Pour transmettre un cours avec ses annotations (bouton **Partager**), l'application produit une archive zip ordinaire :

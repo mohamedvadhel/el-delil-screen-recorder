@@ -890,6 +890,47 @@ body.cam .pause-badge {
   font-size: 0.85em;
 }
 
+/* génétique : échiquier, arbre généalogique, carte factorielle, traduction */
+.gen-e,
+.gen-t {
+  min-width: 0;
+  font-size: 0.9em;
+}
+.gen-e .tvc,
+.gen-t .tvc {
+  white-space: nowrap;
+  padding: 0.15em 0.6em;
+}
+.gen-g {
+  color: var(--pen2);
+}
+.gen-p {
+  text-align: center;
+  margin: 0.2em 0 0.8em;
+}
+.gen-cod {
+  font-family: var(--mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+}
+.gen-t .gen-mut {
+  color: var(--pen3);
+  font-weight: 700;
+}
+.gen-a .gen-fill {
+  fill: currentColor;
+  stroke: none;
+}
+.gen-a .gen-sym {
+  stroke-width: 2;
+}
+.gen-rk,
+.gen-d {
+  font-size: 0.8em;
+}
+.gen-gn {
+  font-weight: 700;
+}
+
 /* fiche imprimable : toute la correction, sur fond blanc, sans l'interface ni les annotations */
 @media print {
   .anim-ui {
