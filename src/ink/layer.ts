@@ -45,6 +45,15 @@ export interface InkLayerOptions {
   overlay?: () => ParentNode | null;
   /** Images posées, par ancre (dessinées sous les tracés). */
   pictures?: () => ReadonlyMap<string, readonly Picture[]>;
+  /** Instruments posés : trait guidé qui commence en (x, y) pixels de l'écran, s'il est près d'un bord. */
+  guide?: (x: number, y: number) => Guided | null;
+}
+
+/** Trait guidé par un instrument (voir ink/instruments.ts, chargé à la demande). */
+export interface Guided {
+  move(p: Vec): void;
+  path(): Vec[];
+  length(): number;
 }
 
 interface Rect {
@@ -73,6 +82,8 @@ type Gesture =
       /** Forme reconnue, affichée à la place du trait ; enregistrée si le stylet se lève sans bouger. */
       snap: Stroke | null;
     }
+  /** Trait le long d'un instrument (règle, équerre, rapporteur) ou à la mine du compas. */
+  | { k: 'guided'; id: number; anchor: string; el: Element; s: Stroke; gs: Guided }
   | { k: 'erase'; id: number; anchor: string | null; last: Vec | null }
   | { k: 'laser'; id: number }
   | { k: 'pan'; id: number; x: number; y: number };
@@ -482,6 +493,10 @@ export class InkLayer {
       return;
     }
     if (!a) return;
+    if (tool === 'pen') {
+      const gs = this.o.guide?.(e.clientX, e.clientY);
+      if (gs && this.guideStart(gs, e.clientX, e.clientY, e.pointerId)) return;
+    }
     const [x, y] = this.norm(a, e.clientX, e.clientY);
     const s: Stroke = {
       t: tool,
@@ -513,6 +528,9 @@ export class InkLayer {
       }
       case 'laser':
         for (const p of list) this.addLaser(p);
+        return;
+      case 'guided':
+        this.guideMove(e.clientX, e.clientY, e.pointerId);
         return;
       case 'erase':
         for (const p of list) this.eraseTo(p.clientX, p.clientY);
@@ -549,6 +567,44 @@ export class InkLayer {
     }
   }
 
+  /**
+   * Commence un trait guidé (bord d'un instrument, ou mine du compas quand `id` vaut -1).
+   * Renvoie false si aucun tracé n'est possible à cet endroit.
+   */
+  guideStart(gs: Guided, cx: number, cy: number, id = -1): boolean {
+    if (this.g) return false;
+    const [p0] = gs.path();
+    const a = p0 && this.pick(p0[0], p0[1]);
+    if (!a) return false;
+    const s: Stroke = { t: 'poly', c: this.o.color(), w: strokeWidth('pen', this.o.width()) * 0.7, pts: [] };
+    this.g = { k: 'guided', id, anchor: a.id, el: a.el, s, gs };
+    this.guideMove(cx, cy, id);
+    return true;
+  }
+
+  guideMove(cx: number, cy: number, id = -1): void {
+    const g = this.g;
+    if (g?.k !== 'guided' || g.id !== id) return;
+    g.gs.move([cx, cy]);
+    const a = { rect: g.el.getBoundingClientRect() };
+    g.s.pts = g.gs.path().map(([x, y]) => [...this.norm(a, x, y), 0.5] as Point);
+    this.drawWet();
+  }
+
+  /** Termine le trait guidé : enregistré s'il mesure au moins 6 pixels. */
+  guideEnd(cancel = false, id = -1): void {
+    const g = this.g;
+    if (g?.k !== 'guided' || g.id !== id) return;
+    this.g = null;
+    this.clearWet();
+    if (cancel || g.gs.length() < 6 || g.s.pts.length < 2) return;
+    const c = this.o.store().add(g.anchor, g.s);
+    if (c) {
+      this.changed([c]);
+      this.o.onCommit();
+    }
+  }
+
   /** Relance l'attente : après HOLD_MS sans bouger, le trait devient une forme nette s'il en ressemble à une. */
   private armHold(): void {
     clearTimeout(this.holdTimer);
@@ -573,6 +629,11 @@ export class InkLayer {
     this.g = null;
     clearTimeout(this.holdTimer);
     if (this.o.wet.hasPointerCapture(e.pointerId)) this.o.wet.releasePointerCapture(e.pointerId);
+    if (g.k === 'guided') {
+      this.g = g;
+      this.guideEnd(cancel, g.id);
+      return;
+    }
     switch (g.k) {
       case 'stroke': {
         this.clearWet();
@@ -654,12 +715,14 @@ export class InkLayer {
     const ctx = this.wet;
     const g = this.g;
     const origin = this.o.wet.getBoundingClientRect();
-    if (g?.k === 'stroke') {
+    if (g?.k === 'stroke' || (g?.k === 'guided' && g.s.pts.length > 1)) {
       const r = g.el.getBoundingClientRect();
       const s = (r.width / REF) * this.dpr;
       ctx.setTransform(s, 0, 0, s, (r.left - origin.left) * this.dpr, (r.top - origin.top) * this.dpr);
-      const shown = g.snap ?? g.s;
-      const p = isShape(shown.t) ? buildPath(shown) : polygon(outline(shown, false, g.predicted));
+      const shown = g.k === 'stroke' ? (g.snap ?? g.s) : g.s;
+      const p = isShape(shown.t)
+        ? buildPath(shown)
+        : polygon(outline(shown, false, g.k === 'stroke' ? g.predicted : []));
       this.draw(ctx, shown, p);
     }
     if (this.hover && (g?.k === 'erase' || (!g && this.o.tool() === 'eraser'))) {

@@ -2,6 +2,7 @@
   import { onMount, tick, untrack } from 'svelte';
   import type { Lesson } from '../core';
   import { InkLayer } from '../ink/layer';
+  import type { Guided } from '../ink/layer';
   import {
     DEFAULT_SHEET_HEIGHT,
     LIMITS,
@@ -26,6 +27,7 @@
     ChevronRight,
     Circle,
     Crosshair,
+    DraftingCompass,
     Eraser,
     File,
     Flashlight,
@@ -95,6 +97,10 @@
   /** Les annotations du cours courant sont chargées : on peut les enregistrer. */
   let loaded = false;
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
+  // instruments de géométrie (chargés à la première ouverture du panneau)
+  let Geo = $state<typeof import('./Geometrie.svelte').default | null>(null);
+  let geoOpen = $state(false);
+  let guideFn: ((x: number, y: number) => Guided | null) | null = null;
   const pointer = { x: -1, y: -1 };
   let spotAt = $state({ x: -1000, y: -1000 });
 
@@ -141,7 +147,8 @@
       width: () => ink.width,
       onCommit: commit,
       pictures: () => pics,
-      overlay: () => recallWrap ?? null
+      overlay: () => recallWrap ?? null,
+      guide: (x, y) => guideFn?.(x, y) ?? null
     });
     layer = l;
     untrack(readColors);
@@ -150,6 +157,33 @@
       layer = null;
     };
   });
+
+  /* ---------- instruments de géométrie ---------- */
+
+  async function toggleGeo(): Promise<void> {
+    trayOpen = false;
+    Geo ??= (await import('./Geometrie.svelte')).default;
+    geoOpen = !geoOpen;
+  }
+
+  function setFond(f: '' | 'quad' | 'points'): void {
+    ink.fond = f;
+    saveInkPrefs();
+  }
+
+  $effect(() => {
+    const st = stage;
+    const f = ink.fond;
+    if (!st) return;
+    if (f) st.dataset['fond'] = f;
+    else delete st.dataset['fond'];
+  });
+
+  const arc = {
+    start: (g: Guided, x: number, y: number): boolean => layer?.guideStart(g, x, y) ?? false,
+    move: (x: number, y: number): void => layer?.guideMove(x, y),
+    end: (): void => layer?.guideEnd()
+  };
 
   function readColors(): void {
     const cs = getComputedStyle(document.documentElement);
@@ -526,7 +560,11 @@
     const down = (e: PointerEvent): void => {
       if (ink.tool !== 'none' || editing || !layer) return;
       // palette, panneaux et barres au-dessus du tableau : ce ne sont pas des clics sur l'image
-      if ((e.target as Element | null)?.closest('button, input, .inkbar, .tray, .recallbar, .pagebar, .pic-toast'))
+      if (
+        (e.target as Element | null)?.closest(
+          'button, input, .inkbar, .tray, .recallbar, .pagebar, .pic-toast, .instruments'
+        )
+      )
         return;
       const hit = layer.pictureAt(e.clientX, e.clientY);
       if (!hit) return;
@@ -653,7 +691,8 @@
     }
     if (e.altKey) return false;
     if (k === 'escape') {
-      if (trayOpen) trayOpen = false;
+      if (geoOpen) geoOpen = false;
+      else if (trayOpen) trayOpen = false;
       else if (recall) void toggleRecall(null);
       else if (ink.page) void showPage(0);
       else if (ink.zoom) toggleZoom();
@@ -837,10 +876,24 @@
     aria-pressed={trayOpen || !!recall}
     aria-expanded={trayOpen}
     title="Images de rappel : afficher ou masquer d’un clic"
-    onclick={() => (trayOpen = !trayOpen)}
+    onclick={() => {
+      trayOpen = !trayOpen;
+      geoOpen = false;
+    }}
   >
     <Images size={18} strokeWidth={1.75} />
     <span class="lb" aria-hidden="true">Rappels</span>
+  </button>
+  <button
+    class="tb"
+    aria-label="Géométrie"
+    aria-pressed={geoOpen}
+    aria-expanded={geoOpen}
+    title="Règle, équerre, rapporteur, compas et fond quadrillé"
+    onclick={() => void toggleGeo()}
+  >
+    <DraftingCompass size={18} strokeWidth={1.75} />
+    <span class="lb" aria-hidden="true">Géométrie</span>
   </button>
   <hr />
   <div class="grid2">
@@ -898,6 +951,19 @@
     <span class="lb" aria-hidden="true">Effacer</span>
   </button>
 </div>
+
+{#if Geo && stage && col}
+  <Geo
+    open={geoOpen}
+    {stage}
+    {col}
+    fond={ink.fond}
+    onfond={setFond}
+    onpen={() => (ink.tool = 'pen')}
+    onguide={(g) => (guideFn = g)}
+    {arc}
+  />
+{/if}
 
 {#if ink.saveError}<p class="ink-err" role="alert">{ink.saveError}</p>{/if}
 
