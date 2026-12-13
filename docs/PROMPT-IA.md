@@ -136,17 +136,39 @@ boucle: G[E | E] - K - I[i] - R[R | u_R] - (C[C | u_C] // V)
 - Oscilloscope : troisième champ [nom | tension | Y_1] pour la voie branchée à l'entrée du dipôle, et une ligne « masse: oui ».
 - Charge et décharge (RC, RL) : une ligne « bascule: 1 | K » (ou 2) dessine l'inverseur et la branche de décharge ; la boucle commence alors par le générateur.
 
-## 9. Règles pédagogiques
+## 9. Schéma de mécanique
+
+Entre « @mecanique » et « @fin », décris la situation ; le studio place les forces à leur point d'application :
+
+@mecanique
+support: plan 30
+solide: S
+mouvement: monte
+force: \vec{P} | poids
+force: \vec{R} | reaction
+pause
+force: \vec{f} | frottement | 0.6
+repere: x ; y
+@fin
+
+- support: sol — plan 30 — mur — plafond — astre | T — aucun.
+- solide: S (ou solide: S | bille) — ressort: k — fil: 30 | \theta (pendule) — mouvement: droite, gauche, monte, descend, haut ou bas.
+- force: nom | type | longueur, type parmi poids, reaction, frottement, tension, poussee, gravitation, ou un angle en degrés.
+- vitesse: \vec{v} — acceleration: \vec{a} — repere: x ; y.
+- Projectile : trajectoire: v0 ; angle ; hauteur, et chrono: 10 pour la chronophotographie. Satellite : support: astre | T et satellite: S | 3 | 40.
+- Bilan des forces : une force par ligne, avec « pause » entre le schéma et les forces si la question les fait trouver.
+
+## 10. Règles pédagogiques
 
 - Découpe comme au tableau : question 1 → ses étapes → sa conclusion → question 2…
 - Une idée par étape, 3 à 8 lignes. Numérote les étapes 1.1, 1.2… et donne-leur un titre court.
 - Justifie chaque passage (théorème utilisé, propriété, hypothèse de récurrence…).
 - Détaille les calculs ligne par ligne avec des calculs alignés.
-- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie et un schéma (@circuit) pour tout exercice d'électricité.
+- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie un schéma (@circuit) pour tout exercice d'électricité et un schéma (@mecanique) pour tout exercice de mécanique.
 - Ajoute 1 ou 2 notes « > prof: » par question : piège fréquent, question à poser, point à souligner.
 - Vérifie soigneusement chaque calcul et chaque résultat avant de répondre.
 
-## 10. Réponse attendue
+## 11. Réponse attendue
 
 Réponds uniquement avec le fichier complet, dans un seul bloc de code, sans aucun texte avant ni après.
 

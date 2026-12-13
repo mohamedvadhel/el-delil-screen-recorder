@@ -130,3 +130,39 @@ test('circuit électrique : schéma chargé à la demande, dipôles tracés un �
   await expect(ck.locator('.ck-letter')).toHaveText('V');
   if (process.env.SHOT) await ck.screenshot({ path: process.env.SHOT });
 });
+
+test('schéma de mécanique : forces tracées dans l’ordre, arrêt à la pause', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: 'meca.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      [
+        '---',
+        'titre: Plan incliné',
+        '---',
+        '::: etape 1 Bilan des forces',
+        '@mecanique',
+        'support: plan 30',
+        'solide: S',
+        'force: \\vec{P} | poids',
+        'pause',
+        'force: \\vec{R} | reaction',
+        '@fin',
+        ':::'
+      ].join('\n')
+    )
+  });
+  await page.keyboard.press('k');
+  const dialog = page.getByRole('dialog', { name: 'Rythme d’écriture et pauses' });
+  await dialog.getByRole('button', { name: 'Sans pause' }).click();
+  await dialog.getByRole('button', { name: 'Très rapide' }).click();
+  await page.keyboard.press('Escape');
+  await openStep(page, 0);
+  const sc = page.locator('.card.live .meca');
+  await expect(page.locator('.stat')).toContainText('arrêt marqué', { timeout: 20_000 });
+  await expect(sc.locator('.sc-vec:not(.h)')).toHaveCount(1);
+  await page.keyboard.press('f');
+  await expect(page.locator('.stat')).toContainText('terminée');
+  await expect(sc.locator('.h')).toHaveCount(0);
+  await expect(sc.locator('.sc-vec')).toHaveCount(2);
+});

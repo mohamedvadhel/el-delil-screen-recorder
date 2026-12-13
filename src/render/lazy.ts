@@ -11,7 +11,8 @@ type Render = (b: Block) => HTMLElement;
 
 const loaders: Record<Kind, () => Promise<Render>> = {
   figure: () => import('./figure').then((m) => m.renderFigure as unknown as Render),
-  circuit: () => import('./circuit').then((m) => m.renderCircuit as unknown as Render)
+  circuit: () => import('./circuit').then((m) => m.renderCircuit as unknown as Render),
+  mecanique: () => import('./mecanique').then((m) => m.renderMecanique as unknown as Render)
 };
 const ready = new Map<Kind, Render>();
 

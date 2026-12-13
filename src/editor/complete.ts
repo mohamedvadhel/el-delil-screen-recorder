@@ -49,9 +49,13 @@ const commands: Completion[] = [
     detail: 'circuit électrique (série « - », dérivation « // »)',
     type: 'keyword'
   }),
+  snippetCompletion(
+    '@mecanique\nsupport: plan ${30}\nsolide: ${S}\nmouvement: monte\nforce: \\vec{P} | poids\nforce: \\vec{R} | reaction\n@fin',
+    { label: '@mecanique', detail: 'schéma de mécanique : support, solide, forces', type: 'keyword' }
+  ),
   snippetCompletion('@fin', {
     label: '@fin',
-    detail: 'fin du tableau, de la courbe, de la figure ou du circuit',
+    detail: 'fin du bloc (tableau, courbe, figure, circuit…)',
     type: 'keyword'
   })
 ];
@@ -122,12 +126,37 @@ const FIGURE_LINES = [
   'pause'
 ];
 const CIRCUIT_LINES = ['boucle:', 'bascule: 1 | K', 'masse: oui'];
+const MECA_LINES = [
+  'support: sol',
+  'support: plan 30',
+  'support: mur',
+  'support: plafond',
+  'support: astre | T',
+  'support: aucun',
+  'solide: S',
+  'solide: S | bille',
+  'ressort: k',
+  'fil: 30 | \\theta',
+  'mouvement: droite',
+  'force: \\vec{P} | poids',
+  'force: \\vec{R} | reaction',
+  'force: \\vec{f} | frottement',
+  'force: \\vec{T} | tension',
+  'force: \\vec{F} | gravitation',
+  'vitesse: \\vec{v}',
+  'acceleration: \\vec{a}',
+  'repere: x ; y',
+  'trajectoire: 10 ; 45',
+  'chrono: 8',
+  'satellite: S | 3 | 40',
+  'pause'
+];
 const META = ['id: ', 'titre: ', 'chapitre: ', 'niveau: '];
 
 /** Contexte de la ligne : dans l'en-tête, un @tableau, une @courbe ou une @figure ? */
-function where(lines: string[]): 'front' | 'tableau' | 'courbe' | 'figure' | 'circuit' | 'text' {
+function where(lines: string[]): 'front' | 'tableau' | 'courbe' | 'figure' | 'circuit' | 'mecanique' | 'text' {
   let front = false;
-  let graph: 'tableau' | 'courbe' | 'figure' | 'circuit' | null = null;
+  let graph: 'tableau' | 'courbe' | 'figure' | 'circuit' | 'mecanique' | null = null;
   lines.forEach((l, i) => {
     const t = l.trim();
     if (t === '---') front = i === 0 ? true : front ? false : front;
@@ -135,6 +164,7 @@ function where(lines: string[]): 'front' | 'tableau' | 'courbe' | 'figure' | 'ci
     else if (t.startsWith('@courbe')) graph = 'courbe';
     else if (t.startsWith('@figure')) graph = 'figure';
     else if (t.startsWith('@circuit')) graph = 'circuit';
+    else if (/^@m[eé]canique/.test(t)) graph = 'mecanique';
     else if (t.startsWith('@fin')) graph = null;
   });
   return front ? 'front' : (graph ?? 'text');
@@ -165,7 +195,9 @@ export function completeTableau(ctx: CompletionContext): CompletionResult | null
             ? FIGURE_LINES
             : at === 'circuit'
               ? CIRCUIT_LINES
-              : null;
+              : at === 'mecanique'
+                ? MECA_LINES
+                : null;
   if (!list) return ctx.explicit ? { from: ctx.pos, options: [...blockSnippets, ...commands] } : null;
   const w = /[\wÀ-ÿ]*$/.exec(before)?.[0] ?? '';
   if (!w && !ctx.explicit) return null;

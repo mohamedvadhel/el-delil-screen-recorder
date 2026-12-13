@@ -163,6 +163,33 @@ Le circuit s'écrit comme une boucle : `-` met les dipôles en série, `//` en d
 - Une seule ligne `boucle:` par circuit, au plus 40 dipôles. Une ligne qui commence par `%` est ignorée.
 - L'analyse et le dessin des circuits se chargent à la demande (ils ne pèsent pas sur l'ouverture de l'application) ; l'éditeur signale les erreurs comme pour les autres blocs.
 
+## Schéma de mécanique
+
+```
+@mecanique
+support: plan 30
+solide: S
+mouvement: monte
+force: \vec{P} | poids
+force: \vec{R} | reaction
+pause
+force: \vec{f} | frottement | 0.6
+repere: x ; y
+@fin
+```
+
+Le schéma est calculé à partir de la situation : le studio place le support, le solide et chaque force à son point d'application, dans la bonne direction. Les éléments se tracent dans l'ordre (support et solide d'abord, puis forces, vitesse et repère dans l'ordre des lignes), avec un arrêt à chaque `pause`.
+
+- `support:` `sol`, `plan 30` (angle en degrés ; `| \beta` pour nommer l'angle, `\alpha` par défaut), `mur` (sol et mur, pour un ressort horizontal), `plafond` (ressort vertical ou pendule), `astre | T` (satellite), `aucun` (chute, projectile).
+- `solide: S` (un pavé ; `solide: S | bille` pour une bille), `ressort: k` (entre le mur, le plafond ou le haut du plan et le solide), `fil: 30 | \theta` (pendule écarté de 30° de la verticale ; support `plafond` par défaut).
+- `mouvement:` `droite`, `gauche`, `monte`, `descend`, `haut` ou `bas` : sens du mouvement (frottement opposé, vitesse, repère).
+- `force: nom | type | longueur | couleur` : type `poids` (vertical vers le bas), `reaction` (normale au support, au contact), `frottement` (au contact, opposé au mouvement), `tension` (vers l'attache du fil ou du ressort ; `rappel` aussi), `poussee` (Archimède, vers le haut), `gravitation` (vers le centre de l'astre), ou un angle en degrés par rapport à l'horizontale. Longueur relative (1 par défaut), couleur 2 par défaut.
+- `vitesse: \vec{v}` et `acceleration: \vec{a}` : au centre d'inertie, dans le sens du mouvement (accélération vers le centre pour un satellite). Options : longueur, couleur (3 par défaut).
+- `repere: x ; y | O` : repère orthonormé lié au support (le long du plan incliné, vertical vers le bas pour un ressort suspendu).
+- `trajectoire: v0 ; angle ; hauteur` : tir d'un projectile (g = 9,8 m/s²) avec repère, vecteur vitesse initiale, sommet S et portée P. `chrono: 10` ajoute les positions à intervalles de temps égaux (chronophotographie).
+- `satellite: S | 3 | 40` : satellite sur son orbite circulaire (rayon relatif à celui de l'astre, position en degrés).
+- Une ligne qui commence par `%` est ignorée.
+
 ## Archive `.tableau.zip`
 
 Pour transmettre un cours avec ses annotations (bouton **Partager**), l'application produit une archive zip ordinaire :
