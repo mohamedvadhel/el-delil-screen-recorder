@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ensureRenderers } from '../render/lazy';
   import { Archive, ChevronRight, FileCode, Printer, X } from './icons';
   import type { Lesson } from '../core';
   import type { InkJSON } from '../ink/model';
@@ -35,7 +36,8 @@
       const [{ studentHtml }, theme, board] = await Promise.all([
         import('../render/student'),
         import('./theme.css?raw'),
-        import('./board.css?raw')
+        import('./board.css?raw'),
+        ensureRenderers(lesson)
       ]);
       const title = library.current.title;
       const html = studentHtml(lesson, title, theme.default + board.default);

@@ -60,6 +60,14 @@ export type CurveItem =
   | { t: 'fonction'; expr: string; label?: string; color: 1 | 2 | 3; dashed: boolean }
   | { t: 'point'; x: number; y: number; label?: string }
   | { t: 'escalier'; u0: number; n: number; name: string; f: number }
+  /** Tangente à la fonction n° f (indice dans items) au point d'abscisse a. */
+  | { t: 'tangente'; f: number; a: number; label?: string; color: 1 | 2 | 3 }
+  /** Droite verticale x = c (asymptote, abscisse remarquable). */
+  | { t: 'verticale'; x: number; label?: string; color: 1 | 2 | 3 }
+  /** Lecture graphique : point de la courbe f d'abscisse x, projeté sur les deux axes. */
+  | { t: 'lecture'; f: number; x: number; lx?: string; ly?: string }
+  /** Points de mesure (croix), révélés un à un. */
+  | { t: 'mesures'; pts: [number, number][]; label?: string; color: 1 | 2 | 3 }
   | { t: 'pause' };
 
 export type FigPt = [number, number];
@@ -102,6 +110,10 @@ export type Block =
       y: [number, number];
       grid: boolean;
       ortho: boolean;
+      /** Abscisses en échelle logarithmique (diagramme de Bode, décroissance sur plusieurs décades). */
+      logx: boolean;
+      /** Noms des axes (LaTeX), par exemple « t\\,(\\text{ms}) » et « u_C\\,(\\text{V}) ». */
+      names: [string, string] | null;
       items: CurveItem[];
     }
   | {

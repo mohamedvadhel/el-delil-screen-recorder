@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { parseInline, parseLesson, plainText, type Lesson } from '../core';
   import { LIMITS, SPEEDS, SPEED_NAMES, matchSpeed, type SpeedId } from '../engine/pauses';
+  import { ensureRenderers } from '../render/lazy';
   import { Writer, type WriterState } from '../engine/writer';
   import Ink from './Ink.svelte';
   import Library from './Library.svelte';
@@ -303,10 +304,17 @@
     return () => writer?.destroy();
   });
 
-  // recharge le tableau quand le cours change
+  // recharge le tableau quand le cours change ; les rendus différés (figures…) sont chargés à côté,
+  // et le tableau rechargé s'il en manquait un (rare : le temps d'ouvrir la première étape suffit)
   $effect(() => {
     const L = lesson;
     writer?.load(L);
+    void ensureRenderers(L).then((fresh) => {
+      if (!fresh || lesson !== L || !writer || !col?.querySelector('.fg-wait')) return;
+      const k = writer.state.step;
+      if (k < 0) writer.load(L);
+      else writer.go(k);
+    });
   });
   $effect(() => {
     document.documentElement.dataset['skin'] = prefs.skin;

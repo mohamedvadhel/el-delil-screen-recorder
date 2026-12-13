@@ -149,8 +149,24 @@ export function parseCourbe(lines: { text: string; line: number }[], start: numb
   let y: [number, number] = [-1, 5];
   let grid = true;
   let ortho = false;
+  let logx = false;
+  let names: [string, string] | null = null;
   const its: CurveItem[] = [];
   let nf = 0;
+  /** Fonction n° k (à partir de 1, hors « droite: ») : indice dans its. */
+  const fn = (k: string | undefined): number => {
+    const want = Math.max(1, Number.parseInt(k ?? '1', 10) || 1);
+    let seen = 0;
+    const at = its.findIndex((it) => it.t === 'fonction' && !it.dashed && ++seen === want);
+    if (at < 0)
+      throw new ExprError(
+        want > 1 ? `il n'y a pas de fonction n° ${want}` : 'ajoute d’abord une ligne « fonction: … »'
+      );
+    return at;
+  };
+  const colorOf = (opts: string[], d: 1 | 2 | 3): 1 | 2 | 3 =>
+    Number(opts.find((o) => /^[123]$/.test(o)) ?? d) as 1 | 2 | 3;
+  const labelOf = (opts: string[]): string | undefined => opts.find((o) => o && !/^[123]$/.test(o));
   for (const { text, line } of lines) {
     const l = text.trim();
     if (!l) continue;
@@ -169,12 +185,56 @@ export function parseCourbe(lines: { text: string; line: number }[], start: numb
     const p0 = parts[0] ?? '';
     try {
       if (k === 'x' || k === 'y') {
-        const a = items(v).map(evalConst);
+        const a = items(p0).map(evalConst);
         const [lo, hi] = a;
         if (a.length !== 2 || lo === undefined || hi === undefined || !(hi > lo))
           throw new ExprError(`intervalle ${k} invalide (écris « ${k}: min ; max »)`);
-        if (k === 'x') x = [lo, hi];
-        else y = [lo, hi];
+        const log = k === 'x' && parts.slice(1).some((o) => /^log/i.test(o));
+        if (log && !(lo > 0)) throw new ExprError('échelle logarithmique : les abscisses doivent être positives');
+        if (k === 'x') {
+          x = [lo, hi];
+          logx = log;
+        } else y = [lo, hi];
+      } else if (k === 'axes') {
+        const [nx, ny] = splitTop(p0, ';').map((s) => s.trim());
+        if (!nx || !ny) throw new ExprError('axes : écris « axes: t\\,(\\text{s}) ; u\\,(\\text{V}) »');
+        names = [nx, ny];
+      } else if (k === 'tangente') {
+        const [a, n] = items(p0);
+        const f = fn(n);
+        const opts = parts.slice(1);
+        const label = labelOf(opts);
+        its.push({ t: 'tangente', f, a: evalConst(a ?? ''), color: colorOf(opts, 1), ...(label ? { label } : {}) });
+      } else if (k === 'verticale' || k === 'asymptote') {
+        const c = evalConst(p0.replace(/^x\s*=\s*/i, ''));
+        const opts = parts.slice(1);
+        const label = labelOf(opts) ?? (k === 'asymptote' ? `x=${p0.replace(/^x\s*=\s*/i, '')}` : undefined);
+        its.push({ t: 'verticale', x: c, color: colorOf(opts, 1), ...(label ? { label } : {}) });
+      } else if (k === 'lecture') {
+        // lecture: 2 — lecture: y = 0.5 (abscisse où la courbe vaut 0.5) — « ; 2 » : deuxième fonction
+        const [a, n] = items(p0);
+        const f = fn(n);
+        const fi = its[f];
+        const yv = /^y\s*=\s*(.+)$/i.exec(a ?? '');
+        let at: number;
+        if (yv && fi?.t === 'fonction') {
+          const target = evalConst(yv[1] ?? '');
+          const g = compile(fi.expr);
+          const found = solve((t) => g(t) - target, x[0], x[1], logx);
+          if (found === null) throw new ExprError(`la courbe n'atteint pas y = ${yv[1]} dans la fenêtre`);
+          at = found;
+        } else at = evalConst(a ?? '');
+        const [lx, ly] = parts.slice(1);
+        its.push({ t: 'lecture', f, x: at, ...(lx ? { lx } : {}), ...(ly ? { ly } : {}) });
+      } else if (k === 'mesures' || k === 'mesure') {
+        const pts = items(p0).map((pq): [number, number] => {
+          const xy = pq.split(/\s+/).filter(Boolean).map(evalConst);
+          if (xy.length !== 2) throw new ExprError('mesures : écris « mesures: 0 0 ; 1 2.1 ; 2 3.9 »');
+          return [xy[0] ?? 0, xy[1] ?? 0];
+        });
+        const opts = parts.slice(1);
+        const label = labelOf(opts);
+        its.push({ t: 'mesures', pts, color: colorOf(opts, 3), ...(label ? { label } : {}) });
       } else if (k === 'grille') grid = !/^(non|no|0|false)$/i.test(v.trim());
       else if (k === 'repere' || k === 'repère') ortho = /ortho/i.test(v);
       else if (k === 'fonction' || k === 'droite' || k === 'courbe') {
@@ -200,18 +260,52 @@ export function parseCourbe(lines: { text: string; line: number }[], start: numb
         const a = items(p0);
         const u0 = evalConst((a[0] ?? '').replace(/^u_?0\s*=\s*/i, ''));
         const n = Math.min(12, Math.max(1, Number.parseInt(a[1] ?? '4', 10) || 4));
-        const f = its.findIndex((it) => it.t === 'fonction' && !it.dashed);
-        if (f < 0) throw new ExprError('escalier : ajoute d’abord une ligne « fonction: … »');
-        its.push({ t: 'escalier', u0, n, name: parts[1] || 'u', f });
+        its.push({ t: 'escalier', u0, n, name: parts[1] || 'u', f: fn('1') });
       } else
         throw new ExprError(
-          `type de ligne « ${m[1]} » inconnu (x, y, fonction, droite, point, escalier, grille, repere, pause)`
+          `type de ligne « ${m[1]} » inconnu (x, y, axes, fonction, droite, point, tangente, asymptote, verticale, lecture, mesures, escalier, grille, repere, pause)`
         );
     } catch (e) {
       diag.push({ line, severity: 'error', message: `Courbe : ${e instanceof Error ? e.message : String(e)}.` });
     }
   }
-  return { t: 'courbe', line: start, x, y, grid, ortho, items: its };
+  return { t: 'courbe', line: start, x, y, grid, ortho, logx, names, items: its };
+}
+
+/** Abscisse où g s'annule dans [a, b] (premier changement de signe, puis dichotomie) ; null s'il n'y en a pas. */
+export function solve(g: (x: number) => number, a: number, b: number, log = false): number | null {
+  const at = (u: number): number => (log ? 10 ** u : u);
+  const [u0, u1] = log ? [Math.log10(a), Math.log10(b)] : [a, b];
+  const val = (u: number): number => {
+    try {
+      return g(at(u));
+    } catch {
+      return NaN;
+    }
+  };
+  const N = 600;
+  let pu = u0;
+  let pv = val(u0);
+  if (pv === 0) return at(u0);
+  for (let i = 1; i <= N; i++) {
+    const u = u0 + ((u1 - u0) * i) / N;
+    const v = val(u);
+    if (v === 0) return at(u);
+    if (Number.isFinite(v) && Number.isFinite(pv) && Math.sign(v) !== Math.sign(pv)) {
+      let lo = pu;
+      let hi = u;
+      for (let k = 0; k < 60; k++) {
+        const mid = (lo + hi) / 2;
+        const mv = val(mid);
+        if (Math.sign(mv) === Math.sign(val(lo))) lo = mid;
+        else hi = mid;
+      }
+      return at((lo + hi) / 2);
+    }
+    pu = u;
+    pv = v;
+  }
+  return null;
 }
 
 /* ---------- contenu d'un bloc ---------- */

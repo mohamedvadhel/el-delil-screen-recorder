@@ -255,3 +255,19 @@ describe('bloc @figure : toutes les constructions et options', () => {
     expect(r.errors.some((m) => m.includes('au plus 120'))).toBe(true);
   });
 });
+
+describe('rendu différé des figures', () => {
+  it('place réservée tant que le rendu n’est pas chargé, puis la figure', async () => {
+    const { renderBlock } = await import('../../src/render/dom');
+    const { ensureRenderers, lazyKinds } = await import('../../src/render/lazy');
+    const L = parseLesson('::: etape 1 A\n@figure\npoint: A(0 ; 0)\n@fin\n:::\n');
+    const b = L.steps[0]?.blocks[0];
+    if (!b) throw new Error('bloc attendu');
+    expect(lazyKinds(L)).toEqual(['figure']);
+    expect(renderBlock(b).classList.contains('fg-wait')).toBe(true);
+    expect(await ensureRenderers(L)).toBe(true);
+    expect(await ensureRenderers(L)).toBe(false);
+    expect(renderBlock(b).classList.contains('fg')).toBe(true);
+    expect(lazyKinds(parseLesson('::: etape 1 A\nTexte\n:::\n'))).toEqual([]);
+  });
+});

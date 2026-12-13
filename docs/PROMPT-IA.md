@@ -90,6 +90,12 @@ escalier: ln(2) ; 3 | u
 - Après « | » : l'étiquette en LaTeX.
 - droite: trace une droite en pointillés (y = l'expression).
 - escalier: u0 ; nombre de termes | nom — construit les termes de u_{n+1} = f(u_n) avec la première fonction.
+- axes: t\,(\text{s}) ; u_C\,(\text{V}) — nomme les axes avec leurs unités (à faire pour toute courbe de physique ou de chimie).
+- x: 10 ; 100000 | log — abscisses logarithmiques (diagramme de Bode).
+- tangente: 0 — tangente à la première fonction en x = 0 (méthode de la tangente à l'origine pour τ).
+- asymptote: 2 — droite verticale x = 2 en pointillés.
+- lecture: 1 | \tau | 0{,}63\,E — marque le point de la courbe d'abscisse 1 et ses projections sur les axes ; lecture: y = 3 | t_{1/2} trouve l'abscisse où la courbe vaut 3.
+- mesures: 0 0 ; 1 2.1 ; 2 3.9 — points de mesure expérimentaux.
 - « pause » seule sur une ligne arrête l'animation à cet endroit.
 
 ## 7. Figure de géométrie

@@ -82,6 +82,29 @@ escalier: ln(2) ; 3 | u
 - Options après `|` : étiquette LaTeX, couleur `1`/`2`/`3`, `pointillé`.
 - `escalier: u0 ; n | nom` : construction des `n` premiers termes de `u_{n+1} = f(u_n)` avec la première `fonction`.
 
+### Courbes de physique et de chimie
+
+```
+@courbe
+x: 0 ; 5
+y: 0 ; 7
+axes: t\,(\text{ms}) ; u_C\,(\text{V})
+fonction: 6(1 - e^(-x)) | u_C(t)
+droite: 6 | E
+tangente: 0 | 2
+lecture: 1 | \tau | 0{,}63\,E
+lecture: y = 3 | t_{1/2}
+mesures: 0.5 2.4 ; 1.5 4.6 ; 2.5 5.5 | 3
+@fin
+```
+
+- `axes: nom des x ; nom des y` : noms des axes en LaTeX, avec leur unité.
+- `x: 10 ; 100000 | log` : abscisses en échelle logarithmique (diagramme de Bode), graduées en puissances de 10.
+- `tangente: a` : tangente à la première fonction au point d'abscisse `a` (`tangente: a ; 2` pour la deuxième fonction). Options : couleur, étiquette.
+- `asymptote: 2` ou `verticale: 2` : droite verticale x = 2 en pointillés (étiquette par défaut « x=2 » pour une asymptote).
+- `lecture: 1 | \tau | 0{,}63\,E` : point de la courbe d'abscisse 1, projeté en pointillés sur les deux axes, avec l'étiquette de l'abscisse puis celle de l'ordonnée. `lecture: y = 3` cherche l'abscisse où la courbe vaut 3 (temps de demi-réaction, demi-vie, volume à l'équivalence…). `; 2` après la valeur : deuxième fonction.
+- `mesures: x y ; x y ; …` : points expérimentaux (croix), révélés un à un. Options : couleur (3 par défaut), étiquette.
+
 ## Figure de géométrie
 
 ```
