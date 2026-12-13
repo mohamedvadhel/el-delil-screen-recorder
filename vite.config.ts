@@ -126,6 +126,7 @@ export default defineConfig(({ mode }) => ({
         'src/render/**',
         'src/ink/model.ts',
         'src/ink/geometry.ts',
+        'src/ink/instruments.ts',
         'src/ink/outline.ts',
         'src/ink/store.ts',
         'src/storage/backup.ts',

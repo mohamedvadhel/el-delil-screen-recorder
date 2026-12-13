@@ -8,6 +8,8 @@ export const ink = $state({
   width: 'moyen' as WidthId,
   spot: false,
   zoom: false,
+  /** Fond du tableau : uni, quadrillé ou pointé (repris d'une séance à l'autre). */
+  fond: '' as '' | 'quad' | 'points',
   /** Page blanche affichée (0 : aucune). */
   page: 0,
   pages: 1,
@@ -27,6 +29,7 @@ export function loadInkPrefs(): void {
     const r = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as Record<string, unknown> | null;
     if (COLORS.includes(r?.['color'] as InkColor)) ink.color = r?.['color'] as InkColor;
     if (['fin', 'moyen', 'epais'].includes(r?.['width'] as string)) ink.width = r?.['width'] as WidthId;
+    if (r?.['fond'] === 'quad' || r?.['fond'] === 'points') ink.fond = r['fond'];
   } catch {
     /* préférences illisibles : valeurs par défaut */
   }
@@ -34,7 +37,7 @@ export function loadInkPrefs(): void {
 
 export function saveInkPrefs(): void {
   try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ color: ink.color, width: ink.width }));
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ color: ink.color, width: ink.width, fond: ink.fond }));
   } catch {
     /* stockage indisponible */
   }

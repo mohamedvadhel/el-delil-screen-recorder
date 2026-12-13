@@ -60,3 +60,7 @@ export { default as RotateCw } from '@lucide/svelte/icons/rotate-cw';
 export { default as Images } from '@lucide/svelte/icons/images';
 export { default as EyeOff } from '@lucide/svelte/icons/eye-off';
 export { default as Pencil } from '@lucide/svelte/icons/pencil';
+export { default as DraftingCompass } from '@lucide/svelte/icons/drafting-compass';
+export { default as Gauge } from '@lucide/svelte/icons/gauge';
+export { default as Ruler } from '@lucide/svelte/icons/ruler';
+export { default as TriangleRight } from '@lucide/svelte/icons/triangle-right';

@@ -315,3 +315,49 @@ test('rappels pilotés depuis la fenêtre présentateur', async ({ page, context
   await expect(thumb).toHaveAttribute('aria-pressed', 'false');
   await pres.close();
 });
+
+test('géométrie : le stylo suit la règle, le compas trace un arc, fond quadrillé', async ({ page }) => {
+  await page.getByRole('button', { name: 'Géométrie' }).click();
+  const tray = page.getByRole('dialog', { name: 'Géométrie' });
+  await tray.getByRole('button', { name: 'Quadrillé' }).click();
+  await expect(page.locator('.stage')).toHaveAttribute('data-fond', 'quad');
+  await tray.getByRole('button', { name: 'Règle' }).click();
+  await expect(page.getByRole('button', { name: 'Stylo', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  const ruler = page.locator('.instruments rect.body');
+  await expect(ruler).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tray).toBeHidden();
+  // trait tremblé juste au-dessus du bord de la règle : enregistré comme un segment droit
+  const rb = await ruler.boundingBox();
+  if (!rb) throw new Error('règle introuvable');
+  const y = rb.y - 12;
+  await page.mouse.move(rb.x + 40, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 12; i++) await page.mouse.move(rb.x + 40 + i * 25, y + (i % 2 ? 6 : -6));
+  await page.mouse.up();
+  await expect(strokes(page)).toHaveAttribute('data-strokes', '1');
+  // compas : la tête tourne autour de la pointe, la mine trace un arc
+  await page.getByRole('button', { name: 'Géométrie' }).click();
+  await tray.getByRole('button', { name: 'Règle' }).click();
+  await tray.getByRole('button', { name: 'Compas' }).click();
+  await page.keyboard.press('Escape');
+  const head = page.locator('.instruments .tete');
+  const pt = page.locator('.instruments .pointe');
+  const hb = await head.boundingBox();
+  const pb = await pt.boundingBox();
+  if (!hb || !pb) throw new Error('compas introuvable');
+  const c = [pb.x + pb.width / 2, pb.y + pb.height / 2] as const;
+  const h = [hb.x + hb.width / 2, hb.y + hb.height / 2] as const;
+  const R = Math.hypot(h[0] - c[0], h[1] - c[1]);
+  const a0 = Math.atan2(h[1] - c[1], h[0] - c[0]);
+  await page.mouse.move(...h);
+  await page.mouse.down();
+  for (let i = 1; i <= 20; i++) {
+    const a = a0 + (i / 20) * Math.PI;
+    await page.mouse.move(c[0] + R * Math.cos(a), c[1] + R * Math.sin(a));
+  }
+  await page.mouse.up();
+  await expect(strokes(page)).toHaveAttribute('data-strokes', '2');
+  await expect.poll(() => savedTools(page)).toEqual(['poly', 'poly']);
+  if (process.env.SHOT) await page.locator('.board').screenshot({ path: process.env.SHOT });
+});

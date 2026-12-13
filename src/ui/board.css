@@ -585,6 +585,21 @@ body.cam .pause-badge {
   transform: translate(calc(-100% - 8px), -115%);
 }
 
+/* fond du tableau choisi dans « Géométrie » : il défile avec le cours */
+.stage[data-fond='quad'] {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 13%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-attachment: local;
+}
+.stage[data-fond='points'] {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ink) 38%, transparent) 1.4px, transparent 1.6px);
+  background-size: 32px 32px;
+  background-position: -16px -16px;
+  background-attachment: local;
+}
+
 /* fiche imprimable : toute la correction, sur fond blanc, sans l'interface ni les annotations */
 @media print {
   @page {
