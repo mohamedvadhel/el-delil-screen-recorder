@@ -58,6 +58,11 @@ const commands: Completion[] = [
     detail: 'animation pilotée : ressort, pendule, chute, rc, radioactivite, onde',
     type: 'keyword'
   }),
+  snippetCompletion('@chimie\navancement: ${2 H2O2 -> 2 H2O + O2}\ninitial: ${0.02} ; 0 ; 0\n@fin', {
+    label: '@chimie',
+    detail: 'tableau d’avancement, axe des pH, formule, montage',
+    type: 'keyword'
+  }),
   snippetCompletion('@fin', {
     label: '@fin',
     detail: 'fin du bloc (tableau, courbe, figure, circuit…)',

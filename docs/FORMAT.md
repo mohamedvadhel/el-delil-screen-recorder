@@ -213,6 +213,32 @@ Une animation montre un phénomène qui évolue dans le temps, avec à côté la
 - Paramètres : `nom: valeur` ou `nom = valeur`, séparés par `;` ou sur plusieurs lignes, ou sur la ligne du modèle : `modele: rc | R = 2 ; C = 470`. Chaque paramètre a un intervalle permis (l'éditeur le rappelle en cas d'erreur).
 - `courbe: non` : la scène seule, sans la courbe.
 
+## Chimie
+
+```
+@chimie
+avancement: 2 H2O2 -> 2 H2O + O2
+initial: 0.02 ; 0 ; 0
+pause
+ph: 4.8 | CH3COOH | CH3COO-
+mesure: 3
+pause
+formule: CH3-C(=O)-O-CH2-CH3 | éthanoate d'éthyle
+groupe: C O | ester
+pause
+montage: dosage
+burette: soude, $c_B = 0{,}10$ mol/L
+@fin
+```
+
+Un bloc `@chimie` enchaîne des éléments, chacun tracé à son tour (arrêt à chaque `pause`) :
+
+- **Tableau d'avancement** : `avancement: réactifs -> produits` (flèche `->`, `→`, `=` ou `⇌` ; coefficients devant les espèces), puis `initial:` une quantité par espèce, dans l'ordre de l'équation (nombre, `excès` pour le solvant ou un réactif en large excès, ou symbole LaTeX comme `n_1`). Le studio écrit les lignes « initial », « en cours » et « final », calcule x_max et désigne le réactif limitant. `xf: 1.2e-4` ajoute l'état final réel et le taux d'avancement final τ = x_f / x_max ; `unite: mmol` change l'unité.
+- **Formules** : écriture « calculatrice » convertie automatiquement : `H2O2`, `Cu2+` (ion monoatomique : le chiffre est la charge), `MnO4-`, `SO4^2-` ou `SO4--`, `Cu(s)`, `(aq)`. Une formule en LaTeX (avec `\`) reste telle quelle.
+- **Axe des pH** : `ph: pKa | acide | base`, une ligne par couple (sur le même axe) ; `mesure: 7` marque un pH (étiquette après `|`). Les domaines de prédominance sont colorés de part et d'autre de chaque pKa.
+- **Formule semi-développée** : `formule: CH3-CH(OH)-CH3 | nom` ; `-`, `=` et `#` pour les liaisons simple, double et triple ; entre parenthèses après un groupe, une ramification (la première en dessous, la seconde au-dessus ; `(=O)` pour une double liaison). `groupe: C O | ester` entoure les groupes d'atomes nommés et écrit la famille.
+- **Montages** : `montage: dosage` (potence, burette graduée, bécher, agitateur magnétique, pH-mètre), `montage: pile` (deux demi-piles, pont salin, résistance, sens des électrons et du courant), `montage: reflux` (chauffe-ballon, ballon, réfrigérant à boules). Les lignes qui suivent changent les légendes : `burette`, `titrant`, `becher`, `agitateur`, `phmetre` ; `anode`, `cathode`, `solution1`, `solution2` (formules) ; `ballon`, `refrigerant`, `chauffe`, `eau`. Les formules d'une légende s'écrivent entre `$…$`.
+
 ## Archive `.tableau.zip`
 
 Pour transmettre un cours avec ses annotations (bouton **Partager**), l'application produit une archive zip ordinaire :
