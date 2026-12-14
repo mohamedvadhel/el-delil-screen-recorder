@@ -1,3 +1,4 @@
+import { rand } from './random';
 import type { AnimModel, Params } from './anim';
 import { param } from './param';
 import { add, dir, mul, type Pt, type Ink, type SceneItem } from './scene';
@@ -328,7 +329,280 @@ function transform(id: 'rotation' | 'homothetie' | 'translation'): AnimModel {
     }
   };
 }
+// Multiplication par un complexe de module r et d’argument θ.
+const affix = ({ x = 2, y = 1 }: Params): Pt => [x, y];
+function product(t: number, p: Params): Pt {
+  const [x, y] = affix(p),
+    [a, b] = mul(dir(t), p.r ?? 1.5);
+  return [a * x - b * y, b * x + a * y];
+}
+const angular = { symbol: 'θ', label: 'Angle', unit: '°' };
+const complexe: AnimModel = {
+  id: 'complexe',
+  title: 'Produit de nombres complexes',
+  axis: angular,
+  tmax: () => 360,
+  checkpoint: () => ({ t: 90, label: 'Quart de tour' }),
+  params: [
+    param('x', 'x', '', -3, 3, 0.1, 2),
+    param('y', 'y', '', -3, 3, 0.1, 1),
+    param('r', 'r', '', 0.5, 2, 0.1, 1.5)
+  ],
+  handles: [{ id: 'x', point: affix, value: ([x]) => x, second: { id: 'y', value: ([, y]) => y } }],
+  scene(t, p) {
+    const a = affix(p),
+      b = product(t, p),
+      radius = Math.hypot(...b);
+    const scene = axes(-3.5, 3.5);
+    if (radius) scene.push({ t: 'circle', c: [0, 0], r: radius, color: 2, style: 'dash' });
+    if (Math.hypot(...a))
+      scene.push(
+        { t: 'vec', a: [0, 0], b: a, color: 2, label: 'z' },
+        { t: 'vec', a: [0, 0], b, color: 3, label: 'wz' }
+      );
+    return [...scene, mark(b), mark(a, 2)];
+  },
+  curve: {
+    label: '\\Im(wz)',
+    unit: '',
+    y: (t, p) => product(t, p)[1],
+    marks: () => [],
+    range: (p) => {
+      const r = Math.hypot(...product(0, p));
+      return range([-r, r]);
+    }
+  },
+  readout: (t, p) => [
+    ['\\theta', t, '°'],
+    ['\\Re(wz)', product(t, p)[0], ''],
+    ['\\Im(wz)', product(t, p)[1], ''],
+    ['|z|', Math.hypot(...affix(p)), ''],
+    ['|wz|', Math.hypot(...product(t, p)), '']
+  ]
+};
+
+// d décroît de 4 à 1/4. Chaque branche a son propre chemin.
+const approach = (s: number) => 4 ** (1 - 2 * s);
+const asymptotes: AnimModel = {
+  id: 'asymptotes',
+  title: 'Limites et asymptotes',
+  params: [param('a', 'a', '', -2, 2, 0.1, 1), param('b', 'b', '', -2, 2, 0.1, 1)],
+  axis: axis('s', 'Progression'),
+  tmax: () => 1,
+  checkpoint: () => ({ t: 0.5, label: 'Distance unité' }),
+  handles: [
+    { id: 'a', point: ({ a = 1, b = 1 }) => [a, b], value: ([x]) => x, second: { id: 'b', value: ([, y]) => y } }
+  ],
+  scene(s, { a = 1, b = 1 }) {
+    const out = axes(-6, 6);
+    for (const pts of [
+      [
+        [a, -6],
+        [a, 6]
+      ],
+      [
+        [-6, b],
+        [6, b]
+      ]
+    ] as Pt[][])
+      out.push({ t: 'path', pts, color: 1, style: 'dash' });
+    for (const sign of [-1, 1]) {
+      const point = (u: number): Pt => [a + sign * approach(u), b + sign / approach(u)];
+      const color = sign === 1 ? 3 : 2;
+      out.push(line(between(0, 1, point), color), mark(point(s), color));
+    }
+    return [...out, mark([a, b], 1), label([a + 0.55, b - 0.65], 'C')];
+  },
+  curve: { label: '1/d', unit: '', y: (s) => 1 / approach(s), range: () => [0, 4.4], marks: () => [] },
+  readout: (s, { a = 1, b = 1 }) => [
+    ['a', a, ''],
+    ['b', b, ''],
+    ['d', approach(s), ''],
+    ['f(a-d)', b - 1 / approach(s), ''],
+    ['f(a+d)', b + 1 / approach(s), '']
+  ]
+};
+
+function ellipseAt(t: number, { b = 3 }: Params) {
+  const [x, y] = dir(t),
+    c = Math.sqrt(25 - b * b),
+    m: Pt = [5 * x, b * y];
+  return { m, c, left: Math.hypot(m[0] + c, m[1]), right: Math.hypot(m[0] - c, m[1]) };
+}
+const ellipse: AnimModel = {
+  id: 'ellipse',
+  title: 'Ellipse et distances aux foyers',
+  params: [param('b', 'b', '', 1, 5, 0.1, 3)],
+  axis: angular,
+  tmax: () => 360,
+  handles: [{ id: 'b', point: ({ b = 3 }) => [0, b], value: ([, y]) => y }],
+  checkpoint: () => ({ t: 90, label: 'Petit axe' }),
+  scene(t, p) {
+    const { m, c } = ellipseAt(t, p),
+      f: Pt = [-c, 0],
+      g: Pt = [c, 0];
+    const out = [
+      line([
+        [-5, 0],
+        [5, 0]
+      ]),
+      line([
+        [0, -5],
+        [0, 5]
+      ]),
+      line(between(0, 360, (u) => ellipseAt(u, p).m)),
+      line([f, m], 2),
+      line([g, m], 3),
+      mark(f, 2),
+      mark(g),
+      mark(m),
+      mark([0, p.b ?? 3], 2)
+    ];
+    if (c) out.push(label([-c, -0.55], 'F'), label([c, -0.55], 'G'));
+    return out;
+  },
+  curve: { label: 'MF', unit: '', y: (t, p) => ellipseAt(t, p).left, range: () => [0, 10], marks: () => [] },
+  readout(t, p) {
+    const { left, right } = ellipseAt(t, p);
+    return [
+      ['\\theta', t, '°'],
+      ['MF', left, ''],
+      ['MG', right, ''],
+      ['MF+MG', left + right, '']
+    ];
+  }
+};
+
+const probability = (x: number, { a = 2 }: Params) => 10 * Math.max(0, x - a);
+const uniforme: AnimModel = {
+  id: 'uniforme',
+  title: 'Loi uniforme sur un intervalle',
+  params: [param('a', 'a', '', 0, 9, 0.1, 2)],
+  axis: axis('x', 'Borne mobile'),
+  tmax: () => 10,
+  handles: [{ id: 'a', point: ({ a = 2 }) => [a, 0], value: ([x]) => x }],
+  checkpoint: () => ({ t: 7, label: 'Borne à sept' }),
+  scene(x, { a = 2 }) {
+    const out = [
+      line([
+        [-0.5, 0],
+        [10.5, 0]
+      ]),
+      line(
+        [
+          [0, 0],
+          [0, 4],
+          [10, 4],
+          [10, 0]
+        ],
+        2
+      ),
+      label([-0.7, 4], '0{,}1')
+    ];
+    if (x > a)
+      out.push(
+        line(
+          [
+            [a, 0],
+            [a, 4],
+            [x, 4],
+            [x, 0]
+          ],
+          3,
+          true
+        )
+      );
+    for (let i = 0; i <= 10; i += 2) out.push(label([i, -0.6], String(i)));
+    return [
+      ...out,
+      line(
+        [
+          [a, 0],
+          [a, 4]
+        ],
+        2
+      ),
+      line(
+        [
+          [x, 0],
+          [x, 4]
+        ],
+        3
+      ),
+      mark([a, 0], 2),
+      mark([x, 4])
+    ];
+  },
+  curve: { label: 'P', unit: '\\%', y: probability, range: () => [0, 100], marks: () => [] },
+  readout: (x, p) => [
+    ['a', p.a ?? 2, ''],
+    ['x', x, ''],
+    ['P(a\\le X\\le x)', probability(x, p), '%']
+  ]
+};
+
+// Une série fixe permet de comparer plusieurs probabilités sur les mêmes tirages.
+const draws = Array.from({ length: 10 }, (_, i) => Array.from({ length: 100 }, rand(i + 1)));
+function sample(n: number, { p = 0.5, serie = 1 }: Params) {
+  const values = draws[serie - 1] ?? [];
+  const count = Math.max(1, Math.round(n));
+  let hits = 0;
+  for (let i = 0; i < count; i++) if ((values[i] ?? 1) < p) hits++;
+  return { hits, freq: (100 * hits) / count, values };
+}
+const echantillon: AnimModel = {
+  id: 'echantillon',
+  title: 'Fluctuation des fréquences',
+  params: [param('p', 'p', '', 0, 1, 0.01, 0.5), { ...param('serie', 'S', '', 1, 10, 1, 1), integer: true }],
+  axis: axis('n', 'Taille de l’échantillon', 1, true),
+  tmax: () => 100,
+  handles: [{ id: 'p', point: ({ p = 0.5 }) => [10 * p, -1], value: ([x]) => x / 10 }],
+  checkpoint: () => ({ t: 50, label: 'Cinquante essais' }),
+  scene(n, p) {
+    const { values } = sample(n, p);
+    const out = [
+      line([
+        [0, -1],
+        [10, -1]
+      ]),
+      mark([10 * (p.p ?? 0.5), -1], 2),
+      label([-0.6, -1], 'p')
+    ];
+    values.forEach((v, i) =>
+      out.push({
+        t: 'circle',
+        c: [(i % 10) + 0.5, 9 - Math.floor(i / 10)],
+        r: 0.31,
+        style: i < n ? 'fill' : 'thin',
+        color: i >= n ? 1 : v < (p.p ?? 0.5) ? 3 : 2
+      })
+    );
+    return out;
+  },
+  curve: {
+    label: 'f_n',
+    unit: '\\%',
+    y: (n, p) => sample(n, p).freq,
+    range: () => [0, 100],
+    marks: ({ p = 0.5 }) => [{ y: 100 * p, label: 'p' }]
+  },
+  readout(n, p) {
+    const { hits, freq } = sample(n, p);
+    return [
+      ['n', n, ''],
+      ['k', hits, ''],
+      ['f_n', freq, '%'],
+      ['p', 100 * (p.p ?? 0.5), '%']
+    ];
+  }
+};
+
 export const maths = {
+  complexe,
+  asymptotes,
+  ellipse,
+  uniforme,
+  echantillon,
   tangente: calculus(false),
   integrale: calculus(true),
   suite,

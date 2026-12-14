@@ -52,3 +52,60 @@ it('valide les sept étapes du cours de maths', () => {
   expect(lesson.steps).toHaveLength(7);
   expect([...lesson.diagnostics, ...sciDiagnostics(lesson)]).toEqual([]);
 });
+
+it('multiplie les modules et additionne les arguments', () => {
+  const values = m.complexe.readout(90, { x: 2, y: 1, r: 1.5 });
+  expect(values[1]?.[1]).toBeCloseTo(-1.5);
+  expect(values[2]?.[1]).toBeCloseTo(3);
+  expect(values[4]?.[1]).toBeCloseTo(1.5 * Math.sqrt(5));
+  expect(m.complexe.curve.range({ x: 0, y: 0 })).toEqual([-0.12, 0.12]);
+  expect(m.complexe.scene(0, { x: 0, y: 0 }).some((i) => i.t === 'vec')).toBe(false);
+});
+it('sépare les branches et rapproche les deux abscisses du pôle', () => {
+  for (const s of [0, 0.5, 1]) {
+    const p = { a: -2, b: 2 };
+    const branches = m.asymptotes.scene(s, p).filter((i) => i.t === 'path' && i.color !== 1);
+    expect(branches).toHaveLength(2);
+    for (const [i, item] of branches.entries()) {
+      if (item.t !== 'path') throw Error('Branche absente');
+      for (const [x, y] of item.pts) {
+        expect(Math.sign(x - p.a)).toBe(i ? 1 : -1);
+        expect((x - p.a) * (y - p.b)).toBeCloseTo(1);
+      }
+    }
+    const d = 4 ** (1 - 2 * s);
+    expect(m.asymptotes.readout(s, p).map((a) => a[1])).toEqual([-2, 2, d, 2 - 1 / d, 2 + 1 / d]);
+  }
+});
+it('conserve la somme des distances focales jusque dans le cas circulaire', () => {
+  for (const b of [1, 3, 4.9, 5])
+    for (let t = 0; t <= 360; t += 5) {
+      const values = m.ellipse.readout(t, { b });
+      expect(values[3]?.[1]).toBeCloseTo(10);
+      if (b === 5) expect(values[1]?.[1]).toBeCloseTo(5);
+    }
+});
+it('ne compte aucune aire avant la borne et normalise la densité', () => {
+  expect(m.uniforme.curve.y(1, { a: 3 })).toBe(0);
+  expect(m.uniforme.curve.y(7, { a: 2 })).toBe(50);
+  expect(m.uniforme.curve.y(10, { a: 0 })).toBe(100);
+});
+it('compte seulement les essais révélés et rejoue les mêmes tirages', () => {
+  for (const p of [0, 0.5, 1])
+    for (const n of [1, 50, 100]) {
+      const drawn = m.echantillon.scene(n, { p }).filter((i) => i.t === 'circle' && i.style === 'fill');
+      expect(drawn).toHaveLength(n);
+      const hits = drawn.filter((i) => i.t !== 'pause' && i.color === 3).length;
+      expect(m.echantillon.curve.y(n, { p })).toBeCloseTo((100 * hits) / n);
+      if (p !== 0.5) expect(hits).toBe(n * p);
+    }
+  expect(m.echantillon.curve.y(50, {})).toBe(58);
+  expect(m.echantillon.curve.y(50, { serie: 2 })).not.toBe(58);
+});
+it('valide les cinq étapes et refuse un numéro de série fractionnaire', () => {
+  const source = readFileSync('lessons/maths-7e.tableau.md', 'utf8');
+  const lesson = parseLesson(source);
+  expect(lesson.steps).toHaveLength(5);
+  expect([...lesson.diagnostics, ...sciDiagnostics(lesson)]).toEqual([]);
+  expect(sciDiagnostics(parseLesson(source.replace('serie=1', 'serie=1.5')))).not.toHaveLength(0);
+});

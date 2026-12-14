@@ -6,7 +6,7 @@ La priorité actuelle est la vidéo du professeur. L’élève suit la démonstr
 
 | Besoin | Disponible dans Studio | À vérifier ou à compléter |
 | --- | --- | --- |
-| Choisir une expérience | 45 modèles dans **Éditer → Simulations**. Voir le [catalogue avec les paramètres](FORMAT.md#animation-pilotée). | Rapprocher chaque chapitre du programme mauritanien d’une expérience ou signaler le manque. |
+| Choisir une expérience | 50 modèles dans **Éditer → Simulations**. Voir le [catalogue avec les paramètres](FORMAT.md#animation-pilotée). | Rapprocher chaque chapitre du programme mauritanien d’une expérience ou signaler le manque. |
 | Montrer une variation | Lecture pas à pas, curseurs, courbes et gestes selon le modèle. [Plans inclinés](../lessons/plans-inclines.tableau.md), [cinématique](../lessons/cinematique.tableau.md). | Vérifier sur les vidéos que l’élève voit le geste, la grandeur qui change et la conclusion. |
 | Construire sans formule | [Atelier 3D](FORMAT.md#atelier-visuel-3d) avec distances, angles, aires de triangle, volumes de tétraèdre, projections et intersections. | Les sections d’un solide par un plan restent accessibles par les modèles dédiés et les formules. |
 | Adapter un cas proposé par l’IA | [Consignes de génération](PROMPT-IA.md), paramètres et blocs libres [2D](../lessons/libre.tableau.md) et [3D](../lessons/calculs-3d.tableau.md). | Essayer des énoncés réels. Vérifier les unités, le domaine des formules et au moins un résultat connu avant de filmer. Relever les constructions manquantes. |
@@ -15,7 +15,7 @@ La priorité actuelle est la vidéo du professeur. L’élève suit la démonstr
 
 ## Prochaine vérification du programme
 
-Voir le [relevé de mathématiques par niveau et série](MATHS-MAURITANIE.md) et les [huit expériences à filmer](../lessons/maths-mauritanie.tableau.md). Les programmes de physique-chimie et de sciences naturelles doivent encore être vérifiés auprès de sources disciplinaires.
+Voir le [relevé de mathématiques par niveau et série](MATHS-MAURITANIE.md), les [cinq modèles de 7e](../lessons/maths-7e.tableau.md) et les [huit expériences à filmer](../lessons/maths-mauritanie.tableau.md). Les programmes de physique-chimie et de sciences naturelles doivent encore être vérifiés auprès de sources disciplinaires.
 
 Pour chaque classe et série, relever le chapitre, la référence du programme officiel, l’objectif demandé, l’expérience existante, l’action du professeur et le résultat attendu. Classer ensuite la couverture en complète, partielle ou absente. Les exemples suivants illustrent des limites déjà identifiables dans les modèles. La conformité au programme reste à établir.
 
@@ -33,7 +33,7 @@ Pour chaque classe et série, relever le chapitre, la référence du programme o
 
 ## Physique-chimie et sciences naturelles à filmer
 
-Les liens ci-dessous mènent à des séances de démonstration. Les classes et séries restent à rattacher aux programmes officiels de ces matières. Le test `tests/unit/programme.test.ts` vérifie que chacun des 45 modèles, mathématiques comprises, apparaît au moins une fois dans les cours d’exemple.
+Les liens ci-dessous mènent à des séances de démonstration. Les classes et séries restent à rattacher aux programmes officiels de ces matières. Le test `tests/unit/programme.test.ts` vérifie que chacun des 50 modèles, mathématiques comprises, apparaît au moins une fois dans les cours d’exemple.
 
 | Séance | Expériences | Geste et observation à filmer |
 | --- | --- | --- |

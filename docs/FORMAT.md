@@ -215,6 +215,11 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 | `croisement` | échiquier à un locus | `p1` 1, `p2` 1 | part des cases aa révélées sur quatre |
 | `axone` | propagation du potentiel d’action | `x` 40 mm, `v` 20 m/s | potentiel à la sonde en mV |
 | `coeur` | cycle du ventricule gauche | `fc` 75 bpm, `vtd` 120 mL, `vts` 50 mL | volume en mL |
+| `complexe` | produit de z par un complexe de module r | `x` 2, `y` 1, `r` 1,5 | partie imaginaire du produit selon l’angle |
+| `asymptotes` | hyperbole translatée | `a` 1, `b` 1 | écart absolu à l’asymptote horizontale |
+| `ellipse` | demi-grand axe 5 | `b` 3 | distance au foyer gauche |
+| `uniforme` | loi uniforme sur [0, 10] | `a` 2 | probabilité de a ≤ X ≤ x en % |
+| `echantillon` | 100 épreuves de Bernoulli | `p` 0,5, `serie` 1 | fréquence de succès en % |
 | `tangente` | polynôme et tangente | `a` 0, `b` 1, `c` 0, `d` −1 | dérivée |
 | `integrale` | aire algébrique | mêmes coefficients, `base` 0 | intégrale de base à x |
 | `suite` | récurrence affine | `a` 0,5, `b` 1, `u0` 0 | termes de rang 0 à 10 |
@@ -391,6 +396,14 @@ Pour une section, déclarer le solide au préalable avec exactement les mêmes p
 - Dans l’échiquier, `p1` et `p2` indiquent chacun un nombre entier de copies de A, de 0 (aa) à 2 (AA). Les gamètes du premier parent sont en colonnes. Chaque case vaut un quart, sous les hypothèses de ségrégation mendélienne et de fécondation aléatoire. Pₖ est la contribution des k premières cases, lues ligne par ligne. Seul le tableau complet donne la distribution finale.
 - Tirer la sonde au départ pour modifier `x` de 10 à 80 mm. La vitesse `v` varie de 10 à 40 m/s. Après un délai x/v en ms, le profil simplifié passe de −70 à +30 mV en 0,8 ms puis à −80 mV en 1,2 ms avant de revenir au repos en 1,5 ms. Les segments montrent les zones au-dessus et en dessous du repos. Le modèle suppose une conduction uniforme.
 - Le ventricule gauche se contracte à volume constant jusqu’à 8 %, éjecte jusqu’à 40 %, se relâche à volume constant jusqu’à 50 % puis se remplit. Les phases ont des proportions fixes et les variations de volume sont linéaires. Les flèches indiquent les flux et les barres les valves fermées. Régler `fc` de 50 à 120 battements/min, `vtd` de 100 à 150 mL et `vts` de 30 à 80 mL. Le débit en L/min vaut fc × (vtd − vts) / 1000. La durée affichée correspond à un cycle de 60/fc secondes.
+
+**Cours de 7e.** Ouvrir [Cinq expériences de mathématiques](../lessons/maths-7e.tableau.md) ou rechercher « 7e » dans la bibliothèque. La touche `0` ramène au début de l’axe pour déplacer les points au stylet. Pendant la lecture, utiliser les curseurs ou cliquer sur le graphique pour choisir la progression. Les angles sont exprimés en degrés.
+
+- `complexe` fait tourner z = x + iy en le multipliant par r(cos θ + i sin θ). Déplacer z dans le carré [−3, 3]² et régler r entre 0,5 et 2. Le cercle décrit le lieu du produit. Quand z est nul, le produit reste à l’origine.
+- `asymptotes` utilise f(x) = b + 1/(x − a). Déplacer C(a, b) dans [−2, 2]². Les deux abscisses a ± d se rapprochent du pôle sans l’atteindre, avec d = 4^(1 − 2s) pour s de 0 à 1. La courbe de droite est celle de 1/d selon s. Le dessin est limité à 0,25 ≤ d ≤ 4.
+- `ellipse` montre M(5 cos θ, b sin θ). Tirer le sommet supérieur pour régler b de 1 à 5. Les foyers sont en (±√(25 − b²), 0). Pour b = 5, ils se confondent au centre du cercle.
+- `uniforme` permet de tirer la borne a de 0 à 9. La borne x parcourt [0, 10]. La hauteur du rectangle représente la densité 0,1. La surface colorée est nulle quand x < a, puis vaut (x − a)/10.
+- `echantillon` révèle les essais par lignes de gauche à droite. Tirer le point sous la grille pour régler p de 0 à 1. S (`serie`, entier de 1 à 10) sélectionne une suite pseudo-aléatoire reproductible. À série constante, un essai réussit si le même tirage uniforme est inférieur à p. La fréquence est définie à partir de n = 1. Le trait horizontal indique la probabilité théorique. Les séries sont des illustrations de la fluctuation d’échantillonnage.
 
 **Mathématiques interactives.** Ouvrir [Sept expériences de mathématiques](../lessons/mathematiques.tableau.md). La touche `0` revient à la première valeur de l’axe, parfois négative.
 

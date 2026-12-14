@@ -2,6 +2,10 @@
 
 [Ouvrir les huit expériences](../lessons/maths-mauritanie.tableau.md) · [Catalogue des modèles](FORMAT.md#animation-pilotée) · [Atelier 3D](FORMAT.md#atelier-visuel-3d)
 
+## Expériences de 7e
+
+[Ouvrir les cinq simulations de 7e](../lessons/maths-7e.tableau.md) ou chercher **7e** dans **Éditer → Simulations**. Pour la série Maths, les coniques figurent page 226. Pour les deux séries scientifiques, la simulation des asymptotes réinvestit les limites étudiées en 6e. Voir les [manipulations et intervalles de réglage](FORMAT.md#animation-pilotée).
+
 ## Préparer un enregistrement
 
 Dans Studio, ouvrir le fichier `maths-mauritanie.tableau.md`, choisir une étape et terminer son écriture avec **F**. Lancer la lecture ou choisir **Repère** au survol de la simulation. Les notes du professeur indiquent la manipulation suivante. Les résultats ci-dessous correspondent aux réglages initiaux.
@@ -21,7 +25,7 @@ Dans Studio, ouvrir le fichier `maths-mauritanie.tableau.md`, choisir une étape
 
 Les documents du ministère de l’Éducation nationale et de la Réforme du système éducatif portent la mention IGENRSE, version 0.3.1, août 2022. Copies diffusées par [Maurimath](https://www.maurimath.net/Programmesmaths.php). Une éventuelle révision ultérieure reste à vérifier. La mention « expérimental » figure notamment sur les pages de 4AS.
 
-Les **153 entrées** correspondent aux chapitres repérés par niveau et série. Un chapitre commun à deux séries compte deux fois. **69 entrées** disposent d’au moins une piste de démonstration, parfois limitée à une seule propriété. **84 entrées** portent un tiret faute d’expérience identifiée ici. Le tiret laisse ouverte la possibilité d’utiliser les autres outils du tableau ou de créer un exemple par formules. Ces nombres ne mesurent pas le pourcentage du programme maîtrisé.
+Les **153 entrées** correspondent aux chapitres repérés par niveau et série. Un chapitre commun à deux séries compte deux fois. **71 entrées** disposent d’au moins une piste de démonstration, parfois limitée à une seule propriété. **82 entrées** portent un tiret faute d’expérience identifiée ici. Le tiret laisse ouverte la possibilité d’utiliser les autres outils du tableau ou de créer un exemple par formules. Ces nombres ne mesurent pas le pourcentage du programme maîtrisé.
 
 Les titres sont abrégés et les rubriques en arabe traduites. Les séries suivent la table des matières et les pages d’ouverture, certains pieds de page indiquant une autre série. SN désigne les sciences de la nature, LM les lettres modernes et LO les lettres originales. Les codes entre accents graves renvoient aux modèles de Studio. Les références E1 à E8 renvoient aux étapes du fichier ci-dessus.
 
@@ -170,7 +174,7 @@ Les titres sont abrégés et les rubriques en arabe traduites. Les séries suive
 | 122 | Equations, inéquations, systèmes et matrices | — |
 | 123 | Trigonométrie | — |
 | 125 | Suites numériques | `suite`, récurrence affine |
-| 127 | Limites et continuité d’une fonction numérique | — |
+| 127 | Limites et continuité d’une fonction numérique | `asymptotes`, limites latérales de la fonction inverse translatée |
 | 130 | Dérivation de fonctions numériques | `tangente`, pente sur un polynôme |
 | 132 | Etude et représentation de fonctions numériques | `tangente`, lecture des variations sur un polynôme |
 | 135 | Calcul vectoriel et barycentre | E4, deux points pondérés |
@@ -190,7 +194,7 @@ Les titres sont abrégés et les rubriques en arabe traduites. Les séries suive
 | 156 | Equations, inéquations, systèmes et matrices | — |
 | 157 | Trigonométrie | — |
 | 160 | Suites numériques | `suite`, récurrence affine |
-| 161 | Limites et continuité d’une fonction numérique | — |
+| 161 | Limites et continuité d’une fonction numérique | `asymptotes`, limites latérales de la fonction inverse translatée |
 | 165 | Dérivation de fonctions numériques | `tangente`, pente sur un polynôme |
 | 168 | Etude et représentation de fonctions numériques | `tangente`, lecture des variations sur un polynôme |
 | 171 | Dénombrement | — |
@@ -221,7 +225,7 @@ Les titres sont abrégés et les rubriques en arabe traduites. Les séries suive
 | Page | Chapitre | Démonstration disponible |
 | ---: | --- | --- |
 | 202 | Arithmétique | — |
-| 205 | Nombres complexes | E5, multiplication par i |
+| 205 | Nombres complexes | E5 et `complexe`, rotation et changement de module |
 | 208 | Matrices et systèmes linéaires | — |
 | 212 | Intégration | `integrale`, aire algébrique d’un polynôme |
 | 213 | Fonctions logarithmes | E6, fonctions réciproques |
@@ -231,21 +235,21 @@ Les titres sont abrégés et les rubriques en arabe traduites. Les séries suive
 | 219 | Barycentre et produit scalaire | E4 et `vecteurs` |
 | 221 | Configuration dans l’espace | Atelier, positions relatives de droites et plans |
 | 222 | Transformations du plan | `rotation`, `homothetie`, `translation` selon la transformation |
-| 226 | Courbes planes | E8, propriété bifocale de l’ellipse |
-| 228 | Probabilités et échantillonnage | `binomiale`, dix épreuves indépendantes |
+| 226 | Courbes planes | E8 et `ellipse`, propriété bifocale de l’ellipse |
+| 228 | Probabilités et échantillonnage | `binomiale`, `uniforme` et `echantillon`, fréquences observées |
 
 ### 7 SN
 
 | Page | Chapitre | Démonstration disponible |
 | ---: | --- | --- |
-| 238 | Nombres complexes | E5, multiplication par i |
+| 238 | Nombres complexes | E5 et `complexe`, rotation et changement de module |
 | 240 | Suites numériques | `suite`, récurrence affine |
 | 242 | Généralités sur les fonctions numériques | `tangente`, lecture des variations sur un polynôme |
 | 247 | Primitives et intégrales | `integrale`, aire algébrique d’un polynôme |
 | 248 | Fonctions logarithmes | E6, fonctions réciproques |
 | 250 | Fonctions exponentielles | E6, fonctions réciproques |
 | 251 | Equations différentielles | E7, premier ordre homogène |
-| 253 | Probabilités et échantillonnage | `binomiale`, dix épreuves indépendantes |
+| 253 | Probabilités et échantillonnage | `binomiale`, `uniforme` et `echantillon`, fréquences observées |
 
 ### 7 LM
 

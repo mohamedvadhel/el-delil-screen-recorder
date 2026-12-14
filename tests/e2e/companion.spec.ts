@@ -260,6 +260,13 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await pc.keyboard.press('0');
     await expect(abscissa).toHaveValue('-2');
     await tablet.getByRole('button', { name: 'Tableau', exact: true }).click();
+    await pc.locator('header input[type=file]').setInputFiles('lessons/maths-7e.tableau.md');
+    await pc.locator('.ps').first().click();
+    await pc.keyboard.press('f');
+    await expect(tablet.locator('header')).toContainText('Cinq expériences');
+    await drag(-22, 16);
+    await expect(a.locator('input').first()).not.toHaveValue('2');
+    await expect(a.locator('input').nth(1)).not.toHaveValue('1');
     await pc.locator('header input[type=file]').setInputFiles('lessons/libre.tableau.md');
     await pc.locator('.ps').nth(3).click();
     await pc.keyboard.press('f');
@@ -333,6 +340,10 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await release(px);
     await expect(panel.getByLabel('Coordonnée x')).toHaveValue('0');
     await press();
+    // Le défilement du cours masqué ne doit pas annuler le geste sur la grille fixe.
+    await pc.locator('.stage').evaluate((el) => {
+      el.scrollTop = el.scrollTop > 0 ? 0 : el.scrollHeight;
+    });
     await pen.send('Input.dispatchMouseEvent', {
       type: 'mouseMoved',
       pointerType: 'pen',

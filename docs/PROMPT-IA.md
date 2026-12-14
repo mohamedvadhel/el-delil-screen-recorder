@@ -172,6 +172,8 @@ k: 20 ; m: 0.5
 - mitose ou meiose (2n=2 après réplication, sans enjambement, aucun paramètre). croisement (un locus, p1 et p2 nombres entiers de copies de A, 0 pour aa, 1 pour Aa, 2 pour AA).
 - axone (sonde x de 10 à 80 mm, vitesse v de 10 à 40 m/s), coeur (ventricule gauche, fc de 50 à 120 bpm, vtd de 100 à 150 mL, vts de 30 à 80 mL). Modèles schématiques.
 - tangente, integrale (f(x)=ax³+bx²+cx+d, a et b de −2 à 2, c de −3 à 3, d de −4 à 4, x de −2 à 2, base de −2 à 2 pour integrale). Donner les quatre coefficients, même nuls.
+- Pour la 7e, complexe (z = x + iy, x et y entre −3 et 3, multiplicateur de module r entre 0,5 et 2 avec angle variable), asymptotes (b + 1/(x − a), a et b entre −2 et 2), ellipse (demi-grand axe 5, b de 1 à 5, série Maths).
+- uniforme (loi sur [0, 10], a de 0 à 9, probabilité entre a et la borne mobile), echantillon (fréquence sur 1 à 100 essais, p de 0 à 1, serie entière de 1 à 10). Garder la même série pour reproduire les tirages.
 - suite (u suivant = a u + b, |a| ≤ 0,9, |b| ≤ 2, |u0| ≤ 5, dix pas), binomiale (10 essais, p de 0 à 1).
 - rotation et homothetie de centre O, translation (dx et dy de −4 à 4). Les trois acceptent x et y de −3 à 3 pour le sommet A.
 - atome (hydrogène 1s, probabilité cumulée selon le rayon, aucune orbite), liaison (H₂, r0 100–250 pm, rapprochement imposé), cinetique (A → B, ordre 1, volume fixe, B initialement absent, c0 20–100 mmol/L, k 0,1–1 s⁻¹).

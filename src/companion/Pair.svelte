@@ -47,14 +47,16 @@
   }
   const atelier = () => stage?.parentElement?.querySelector('.atelier');
   function viewport() {
+    // L’atelier flotte au-dessus du cours, qui peut encore défiler sous la grille.
+    const panel = atelier();
     return JSON.stringify([
-      !!atelier(),
+      !!panel,
       lessonId,
       board.step,
       ink.tool,
       ink.page,
       ink.zoom,
-      stage?.scrollTop,
+      panel?.scrollTop ?? stage?.scrollTop,
       innerWidth,
       innerHeight
     ]);

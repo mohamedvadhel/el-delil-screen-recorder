@@ -7,6 +7,11 @@ import { chemistry } from '../core/chemistry';
 
 export const subjects = ['Physique', 'Mathématiques', 'Chimie', 'SVT'];
 const keywords: Record<string, string> = {
+  complexe: 'affixe module argument produit rotation 7e',
+  asymptotes: 'hyperbole limites fonction inverse 7e',
+  ellipse: 'coniques foyers cercle 7e',
+  uniforme: 'probabilités densité aire 7e',
+  echantillon: 'statistiques échantillonnage bernoulli 7e',
   cube: 'géométrie espace plan section hexagone triangle',
   sphere: 'géométrie espace section cercle rayon',
   droiteplan: 'géométrie espace intersection projection distance parallèle',

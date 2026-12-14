@@ -621,3 +621,42 @@ test('Calculs 3D : mesures et sections indépendantes de la vue', async ({ page,
     }
   }
 });
+
+test('7e : déplacer le complexe et retrouver les cinq repères du cours', async ({ page, browserName }) => {
+  await page.locator('header input[type=file]').setInputFiles('lessons/maths-7e.tableau.md');
+  const a = page.locator('.card.live .anim');
+  const values = a.locator('.anim-v');
+  for (const [i, name, expected] of [
+    [0, 'Quart de tour', '3'],
+    [1, 'Distance unité', '1'],
+    [2, 'Petit axe', '5'],
+    [3, 'Borne à sept', '50'],
+    [4, 'Cinquante essais', '58']
+  ] as const) {
+    await openStep(page, i);
+    await page.keyboard.press('f');
+    const ring = a.locator('.anim-handle');
+    await expect(ring).toHaveCount(1);
+    const jump = a.getByRole('button', { name, exact: true });
+    await jump.focus();
+    await jump.click();
+    await expect(values.nth(2)).toHaveText(expected);
+    await expect(a.locator('.katex-error')).toHaveCount(0);
+    if (i === 4) await expect(a.locator('.anim-scene circle')).toHaveCount(101);
+    if (i === 0 && browserName === 'chromium') {
+      await page.keyboard.press('0');
+      await expect(ring).toBeVisible();
+      await ring.scrollIntoViewIfNeeded();
+      const box = await ring.boundingBox();
+      if (!box) throw Error('Point absent');
+      const x = box.x + box.width / 2,
+        y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x - 38, y + 18, { steps: 5 });
+      await page.mouse.up();
+      await expect(values.nth(1)).not.toHaveText('3');
+      await expect(values.nth(2)).not.toHaveText('1,5');
+    }
+  }
+});

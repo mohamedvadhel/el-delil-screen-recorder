@@ -1,3 +1,4 @@
+import { rand } from './random';
 import { geometry3d } from './geometry3d';
 import { space } from './space';
 import { parseCustom } from './custom';
@@ -152,18 +153,6 @@ function zigzag(a: Pt, b: Pt, amp = 0.22, turns = 10): Pt[] {
   return out;
 }
 const vec = (a: Pt, d: Pt, label: string, color: 1 | 2 | 3): SceneItem => ({ t: 'vec', a, b: add(a, d), label, color });
-
-/** Générateur pseudo-aléatoire reproductible (mêmes noyaux à chaque lecture). */
-function rand(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let x = s;
-    x = Math.imul(x ^ (x >>> 15), x | 1);
-    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
-    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /* ---------- modèles ---------- */
 

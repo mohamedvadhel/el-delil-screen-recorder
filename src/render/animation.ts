@@ -765,7 +765,7 @@ class Player {
     const d: string[] = [];
     const n = this.discrete ? end : samples;
     let pen = false;
-    for (let i = 0; i <= n; i++) {
+    for (let i = this.discrete ? this.min : 0; i <= n; i++) {
       const t = this.discrete ? i : this.min + ((end - this.min) * i) / n;
       const x = tx(t),
         y = ty(this.curve.y(t, p));
