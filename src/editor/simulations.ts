@@ -6,6 +6,9 @@ import { chemistry } from '../core/chemistry';
 
 export const subjects = ['Physique', 'Mathématiques', 'Chimie', 'SVT'];
 const keywords: Record<string, string> = {
+  pyramide: 'géométrie espace volume section carré',
+  methane: 'chimie molécule tetraedre carbone hydrogène CH4',
+  helice: 'physique hélice champ magnétique électron trajectoire',
   svt: 'sciences naturelles vie terre biologie',
   mitose: 'division cellule chromosome',
   meiose: 'division chromosome génétique',
@@ -35,13 +38,14 @@ const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}
 export const catalog = Object.values(MODELS)
   .map((model) => {
     const id = model.id;
-    const subject = Object.hasOwn(maths, id)
-      ? 'Mathématiques'
-      : Object.hasOwn(svt, id)
-        ? 'SVT'
-        : Object.hasOwn(chemistry, id)
-          ? 'Chimie'
-          : 'Physique';
+    const subject =
+      id === 'pyramide' || Object.hasOwn(maths, id)
+        ? 'Mathématiques'
+        : Object.hasOwn(svt, id)
+          ? 'SVT'
+          : id === 'methane' || Object.hasOwn(chemistry, id)
+            ? 'Chimie'
+            : 'Physique';
     const words = normalize(
       [model.title, id, subject, keywords[id], subject === 'SVT' ? keywords['svt'] : ''].join(' ')
     );

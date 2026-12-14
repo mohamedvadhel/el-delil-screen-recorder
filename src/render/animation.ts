@@ -28,6 +28,8 @@ const SPEEDS = [1, 0.5, 0.25];
 const fr2 = (v: number): string => frNumber(Math.round(v * 100) / 100 || 0);
 const f = (v: number): string => v.toFixed(1);
 const SW = 420;
+let nextShade = 0;
+const cameraKeys = ['azimut', 'elevation', 'zoom'];
 const SH = 300;
 const CW = 300;
 const CH = 220;
@@ -103,6 +105,7 @@ class Player {
   private forcesBtn?: HTMLButtonElement;
   private compareBtn?: HTMLButtonElement;
   private dragging = false;
+  private shade?: SVGRadialGradientElement;
   private timeline = h('input') as HTMLInputElement;
   private playBtn!: HTMLButtonElement;
   private speedBtn!: HTMLButtonElement;
@@ -123,6 +126,7 @@ class Player {
     if (a.model.fieldGrid) sp.classList.add('anim-field');
     sp.append(this.scene, this.labels);
     panes.append(sp);
+    if (a.model.space) this.installCamera();
     if (a.model.handles) this.installHandles();
     const seek = a.model.sceneSeek;
     if (seek) {
@@ -171,6 +175,65 @@ class Player {
     this.el.append(unit, this.ui);
     this.el.addEventListener('anim-cmd', (e) => this.cmd((e as CustomEvent<AnimCmd>).detail));
     this.rebuild();
+  }
+
+  private setParam(id: string | undefined, value: number | undefined) {
+    const spec = this.a.model.params.find((s) => s.id === id);
+    if (!spec || value === undefined || !Number.isFinite(value)) return false;
+    const previous = this.p[spec.id] ?? spec.def;
+    this.p[spec.id] = Math.min(spec.max, Math.max(spec.min, spec.integer ? Math.round(value) : value));
+    if (this.a.model.validate) {
+      try {
+        this.a.model.validate(this.p);
+        this.warning.hidden = true;
+      } catch (e) {
+        this.p[spec.id] = previous;
+        this.warning.hidden = false;
+        this.warning.textContent = e instanceof Error ? e.message : 'Réglage impossible';
+      }
+    }
+    const s = this.sliders.get(spec.id);
+    if (s) {
+      s.input.value = String(this.p[spec.id]);
+      s.out.textContent = `${frNumber(this.p[spec.id] ?? 0)} ${spec.unit}`.trim();
+    }
+    return true;
+  }
+
+  private orient(azimut: number, elevation: number, zoom?: number) {
+    const yaw = ((((Math.round(azimut) + 180) % 360) + 360) % 360) - 180;
+    this.setParam('azimut', yaw);
+    this.setParam('elevation', Math.round(elevation));
+    if (zoom !== undefined) this.setParam('zoom', zoom);
+    this.frame();
+    this.publish(true);
+  }
+
+  private installCamera() {
+    this.scene.classList.add('orbit');
+    const shade = svg('radialGradient', { id: 'shade-' + ++nextShade, cx: '32%', cy: '26%', r: '76%' });
+    for (const [offset, color, opacity] of [
+      [0, 'white', 0.85],
+      [0.33, 'white', 0],
+      [0.55, 'black', 0.04],
+      [1, 'black', 0.65]
+    ] as const)
+      shade.append(svg('stop', { offset, 'stop-color': color, 'stop-opacity': opacity }));
+    this.shade = shade;
+    registerGesture(this.scene, (_, x, y) => {
+      const { azimut = 0, elevation = 0 } = this.p;
+      const unit = 240 / Math.max(1, this.scene.getBoundingClientRect().width);
+      return { move: (u, v) => this.orient(azimut - (u - x) * unit, elevation + (v - y) * unit) };
+    });
+    this.scene.addEventListener(
+      'wheel',
+      (e) => {
+        if (e.ctrlKey || !e.deltaY) return;
+        e.preventDefault();
+        this.cmd({ action: 'param', id: 'zoom', value: (this.p['zoom'] ?? 100) - Math.sign(e.deltaY) * 5 });
+      },
+      { passive: false }
+    );
   }
 
   /* ---------- commandes ---------- */
@@ -294,26 +357,9 @@ class Player {
         this.seek(this.min);
         break;
       case 'param': {
-        const spec = this.a.model.params.find((s) => s.id === c.id);
-        if (!spec || c.value === undefined || !Number.isFinite(c.value)) return;
-        const previous = this.p[spec.id] ?? spec.def;
-        this.p[spec.id] = Math.min(spec.max, Math.max(spec.min, spec.integer ? Math.round(c.value) : c.value));
-        if (this.a.model.validate) {
-          try {
-            this.a.model.validate(this.p);
-            this.warning.hidden = true;
-          } catch (e) {
-            this.p[spec.id] = previous;
-            this.warning.hidden = false;
-            this.warning.textContent = e instanceof Error ? e.message : 'Réglage impossible';
-          }
-        }
-        const s = this.sliders.get(spec.id);
-        if (s) {
-          s.input.value = String(this.p[spec.id]);
-          s.out.textContent = `${frNumber(this.p[spec.id] ?? 0)} ${spec.unit}`.trim();
-        }
-        this.rebuild();
+        if (!this.setParam(c.id, c.value)) return;
+        if (this.a.model.space && cameraKeys.includes(c.id ?? '')) this.frame();
+        else this.rebuild();
         break;
       }
     }
@@ -410,6 +456,18 @@ class Player {
       btn('Pas en avant', '▶▏', 'step'),
       this.speedBtn
     );
+    if (this.a.model.space) {
+      for (const [name, az, el] of [
+        ['Face', 0, 0],
+        ['Dessus', 0, 90],
+        ['Vue initiale', this.a.params['azimut'] ?? 32, this.a.params['elevation'] ?? 23]
+      ] as const) {
+        const b = h('button', 'anim-b', name) as HTMLButtonElement;
+        b.type = 'button';
+        b.onclick = () => this.orient(az, el, name === 'Vue initiale' ? (this.a.params['zoom'] ?? 100) : undefined);
+        bar.append(b);
+      }
+    }
     const def = defaults(this.a.model);
     for (const s of this.a.model.params) {
       const lab = h('label', 'anim-p');
@@ -484,7 +542,7 @@ class Player {
     const tmax = m.tmax(this.p);
     this.timeline.max = String(tmax);
     this.t = Math.min(this.t, tmax);
-    if (!this.dragging) {
+    if (!this.dragging && !m.space) {
       const all: SceneItem[] = [];
       for (let i = 0; i <= 24; i++) all.push(...m.scene(this.min + ((tmax - this.min) * i) / 24, this.p));
       const [x0, x1, y0, y1] = bounds(all);
@@ -539,6 +597,10 @@ class Player {
   private frame(): void {
     this.timeline.value = String(this.t);
     const m = this.a.model;
+    if (m.space) {
+      const k = (115 * (this.p['zoom'] ?? 100)) / 100;
+      this.view = { x0: -SW / (2 * k), x1: SW / (2 * k), y0: -SH / (2 * k), y1: SH / (2 * k), k };
+    }
     const items = m.scene(this.t, this.p);
     if (this.components && this.forces && m.components) items.push(...m.components(this.t, this.p));
     if (this.energyIndex)
@@ -575,6 +637,10 @@ class Player {
               `${cls} sc-${it.style === 'fill' ? 'fill' : it.style}${it.style === 'dash' ? ' anim-dash' : ''}`
             )
           );
+          if (this.shade && it.style === 'fill')
+            g.append(
+              svg('circle', { cx: f(x), cy: f(y), r: f(r), fill: 'url(#' + this.shade.id + ')', stroke: 'none' })
+            );
           break;
         }
         case 'vec': {
@@ -644,6 +710,7 @@ class Player {
         g.append(ring);
       }
     this.scene.replaceChildren(g);
+    if (this.shade) this.scene.prepend(this.shade);
     for (const [key, el] of this.cache)
       if (key.startsWith('s:') && !used.has(key)) {
         el.remove();

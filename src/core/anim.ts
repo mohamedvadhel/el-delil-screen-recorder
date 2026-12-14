@@ -1,3 +1,4 @@
+import { space } from './space';
 import { parseCustom } from './custom';
 import { svt } from './svt';
 import { maths } from './maths';
@@ -52,6 +53,7 @@ interface Axis {
   discrete?: boolean;
 }
 export interface AnimModel {
+  space?: boolean;
   definition?: string[];
   validate?: (p: Params) => void;
   sceneSeek?: (x: number) => number;
@@ -571,6 +573,7 @@ const onde: AnimModel = {
 };
 
 export const MODELS: Readonly<Record<string, AnimModel>> = {
+  ...space,
   ...svt,
   ...maths,
   ...chemistry,

@@ -1025,3 +1025,17 @@ body.cam .pause-badge {
   fill: currentColor;
   fill-opacity: 0.16;
 }
+.anim svg.orbit {
+  touch-action: none;
+  cursor: grab;
+  overflow: hidden;
+}
+.anim svg.orbit:active {
+  cursor: grabbing;
+}
+.anim-scene:has(.orbit) {
+  overflow: hidden;
+}
+.anim .orbit .anim-dash {
+  opacity: 0.48;
+}

@@ -515,3 +515,46 @@ test('SVT : suivre les divisions, révéler les génotypes et sonder les cycles'
     }
   }
 });
+
+test('3D : tourner et zoomer sans déplacer la mesure', async ({ page, browserName }) => {
+  await page.locator('header input[type=file]').setInputFiles('lessons/espace.tableau.md');
+  const a = page.locator('.card.live .anim');
+  const scene = a.locator('.orbit');
+  const slider = (id: string) => a.getByRole('slider', { name: new RegExp('Paramètre ' + id) });
+  for (const [i, [name, index, result]] of (
+    [
+      ['Mi-hauteur', 2, '4'],
+      ['Tiers de tour', 3, '109,47'],
+      ['Un tour', 0, '17,86']
+    ] as const
+  ).entries()) {
+    await openStep(page, i);
+    await page.keyboard.press('f');
+    await expect(scene).toBeVisible();
+    await expect(a.locator('.katex-error')).toHaveCount(0);
+    if (browserName === 'webkit') continue;
+    const jump = a.getByRole('button', { name, exact: true });
+    await jump.focus();
+    await jump.click();
+    const values = a.locator('.anim-v');
+    await expect(values.nth(index)).toHaveText(result);
+    const measured = await values.allTextContents();
+    const initial = await slider('azimut').inputValue();
+    await scene.hover();
+    const box = await scene.boundingBox();
+    if (!box) throw Error('Scène absente');
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 55, box.y + box.height / 2 + 30, { steps: 5 });
+    await page.mouse.up();
+    await expect(slider('azimut')).not.toHaveValue(initial);
+    await page.mouse.wheel(0, -100);
+    await expect(slider('zoom')).toHaveValue('105');
+    await a.getByRole('button', { name: 'Dessus', exact: true }).click();
+    await expect(slider('elevation')).toHaveValue('90');
+    await expect(values).toHaveText(measured);
+    await a.getByRole('button', { name: 'Vue initiale', exact: true }).click();
+    await expect(slider('azimut')).toHaveValue(initial);
+    await expect(slider('zoom')).toHaveValue('100');
+    await expect(values).toHaveText(measured);
+  }
+});

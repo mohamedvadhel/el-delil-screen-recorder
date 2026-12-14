@@ -203,6 +203,9 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 
 | Modèle | Phénomène | Paramètres (défaut) | Courbe |
 | --- | --- | --- | --- |
+| `pyramide` | section parallèle à la base carrée | a, h en cm (2 à 6) | aire en cm² selon la hauteur relative |
+| `methane` | CH₄ tétraédrique | caméra seule | abscisse de H₁ en pm selon la rotation |
+| `helice` | électron dans un champ uniforme | b en mT (1 à 5), v en Mm/s (1 à 4), w en Mm/s (−1 à 1) | x en mm selon t en ns |
 | `mitose` | séparation des chromatides sœurs | aucun | ADN par cellule en unités C |
 | `meiose` | séparation des homologues puis des chromatides | aucun | ADN par cellule en unités C |
 | `croisement` | échiquier à un locus | `p1` 1, `p2` 1 | part des cases aa révélées sur quatre |
@@ -244,6 +247,16 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 
 - Paramètres : `nom: valeur` ou `nom = valeur`, séparés par `;` ou sur plusieurs lignes, ou sur la ligne du modèle : `modele: rc | R = 2 ; C = 470`. Chaque paramètre a un intervalle permis (l'éditeur le rappelle en cas d'erreur).
 - `courbe: non` : la scène seule, sans la courbe.
+
+### Caméra 3D
+
+Les trois modèles du [cours sur l’espace](../lessons/espace.tableau.md) acceptent `azimut` (−180 à 180°), `elevation` (−90 à 90°) et `zoom` (50 à 180 %, pas de 5). Exemple : `modele: pyramide | a=4 ; h=5 ; azimut=0 ; elevation=90 ; zoom=120`.
+
+La projection est orthographique. Glisser sur la scène pour tourner, utiliser la molette ou le curseur pour zoomer. **Face** regarde vers +y et **Dessus** vers −z. **Vue initiale** rétablit le cadrage du cours sans modifier la progression. L’export JSON v1 conserve le cadrage courant. Les courbes et mesures restent dans le repère du modèle. Le cadrage automatique adapte l’échelle à chaque expérience.
+
+- Pour la pyramide droite, à s % de la hauteur depuis la base, le côté vaut a(1 − s/100). L’aire varie comme son carré.
+- Dans le méthane, CH vaut 109 pm et l’angle HCH vaut arccos(−1/3). θ fait tourner la molécule autour de la liaison verticale. Les tailles des sphères sont schématiques.
+- Pour un électron non relativiste dans B dirigé suivant +z, v et w sont les composantes perpendiculaire et parallèle de la vitesse initiale. Avec ω = |e|B/m, le rayon vaut v/ω, la période T = 2π/ω et le pas signé wT. La scène suit deux tours, à partir de x = R, y = z = 0.
 
 ### Simulation libre en 2D
 
