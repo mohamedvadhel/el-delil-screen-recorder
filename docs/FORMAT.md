@@ -203,6 +203,10 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 
 | Modèle | Phénomène | Paramètres (défaut) | Courbe |
 | --- | --- | --- | --- |
+| `droiteplan` | projection sur z = 0 | h de −2 à 2 cm, k entier de −2 à 2 | distance MH selon t |
+| `cube` | coupe par x + y + z = sa | a de 2 à 6 cm | aire de section selon s |
+| `sphere` | coupe horizontale | r de 1 à 8 cm (rayon de la sphère) | rayon de section selon l’altitude relative |
+| `vecteurs` | produit scalaire | normes u et v de 1 à 5, inclinaison de 0 à 90° | produit selon l’angle θ |
 | `pyramide` | section parallèle à la base carrée | a, h en cm (2 à 6) | aire en cm² selon la hauteur relative |
 | `methane` | CH₄ tétraédrique | caméra seule | abscisse de H₁ en pm selon la rotation |
 | `helice` | électron dans un champ uniforme | b en mT (1 à 5), v en Mm/s (1 à 4), w en Mm/s (−1 à 1) | x en mm selon t en ns |
@@ -250,10 +254,14 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 
 ### Caméra 3D
 
-Les trois modèles du [cours sur l’espace](../lessons/espace.tableau.md) acceptent `azimut` (−180 à 180°), `elevation` (−90 à 90°) et `zoom` (50 à 180 %, pas de 5). Exemple : `modele: pyramide | a=4 ; h=5 ; azimut=0 ; elevation=90 ; zoom=120`.
+Les sept modèles des cours [Explorer l’espace](../lessons/espace.tableau.md) et [Géométrie dans l’espace](../lessons/geometrie-3d.tableau.md) acceptent `azimut` (−180 à 180°), `elevation` (−90 à 90°) et `zoom` (50 à 180 %, pas de 5). Exemple : `modele: pyramide | a=4 ; h=5 ; azimut=0 ; elevation=90 ; zoom=120`.
 
 La projection est orthographique. Glisser sur la scène pour tourner, utiliser la molette ou le curseur pour zoomer. **Face** regarde vers +y et **Dessus** vers −z. **Vue initiale** rétablit le cadrage du cours sans modifier la progression. L’export JSON v1 conserve le cadrage courant. Les courbes et mesures restent dans le repère du modèle. Le cadrage automatique adapte l’échelle à chaque expérience.
 
+- Sur la droite, M = (t, 0, h + kt) pour −3 ≤ t ≤ 3. H = (t, 0, 0). **Distance minimale** amène à l’intersection si k ≠ 0. Si k = 0, la distance est constante et le lecteur choisit t = 0.
+- Dans le cube [0,a]³, s varie de 0 à 3. N compte les sommets de la section. Les boutons du tableau et du présentateur placent le plan exactement aux positions 1, 1,5 et 2.
+- Dans la sphère de rayon R, l’altitude du plan est sR/100 avec −100 ≤ s ≤ 100. La distance d au centre est sa valeur absolue. Le rayon du cercle vaut √(R² − d²).
+- Le premier vecteur suit l’axe x. Le plan des vecteurs est incliné de β autour de x. La projection signée du second vecteur vaut v cos θ et le produit scalaire uv cos θ.
 - Pour la pyramide droite, à s % de la hauteur depuis la base, le côté vaut a(1 − s/100). L’aire varie comme son carré.
 - Dans le méthane, CH vaut 109 pm et l’angle HCH vaut arccos(−1/3). θ fait tourner la molécule autour de la liaison verticale. Les tailles des sphères sont schématiques.
 - Pour un électron non relativiste dans B dirigé suivant +z, v et w sont les composantes perpendiculaire et parallèle de la vitesse initiale. Avec ω = |e|B/m, le rayon vaut v/ω, la période T = 2π/ω et le pas signé wT. La scène suit deux tours, à partir de x = R, y = z = 0.

@@ -183,6 +183,9 @@
           {#if st.anim.energy}
             <button title="Changer de courbe" onclick={() => animTo({ action: 'energy' })}>{st.anim.energy}</button>
           {/if}
+          {#each st.anim.presets ?? [] as preset (preset.t)}
+            <button onclick={() => animTo({ action: 'seek', value: preset.t })}>{preset.label}</button>
+          {/each}
           {#if st.anim.checkpoint}
             {@const point = st.anim.checkpoint}
             <button aria-pressed={st.anim.auto} onclick={() => animTo({ action: 'auto' })}>Pause auto</button>

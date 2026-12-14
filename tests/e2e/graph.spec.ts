@@ -558,3 +558,43 @@ test('3D : tourner et zoomer sans déplacer la mesure', async ({ page, browserNa
     await expect(values).toHaveText(measured);
   }
 });
+
+test('Géométrie 3D : comparer les positions exactes du cours', async ({ page, browserName }) => {
+  await page.locator('header input[type=file]').setInputFiles('lessons/geometrie-3d.tableau.md');
+  const a = page.locator('.card.live .anim');
+  const values = a.locator('.anim-v');
+  const jump = async (name: string, i: number, text: string) => {
+    const btn = a.getByRole('button', { name, exact: true });
+    await btn.focus();
+    await btn.click();
+    await expect(values.nth(i)).toHaveText(text);
+  };
+  for (let i = 0; i < 4; i++) {
+    await openStep(page, i);
+    await page.keyboard.press('f');
+    await expect(a.locator('.orbit')).toBeVisible();
+    await expect(a.locator('.katex-error')).toHaveCount(0);
+    if (browserName === 'webkit') continue;
+    if (i === 0) {
+      await jump('Distance minimale', 2, '0');
+      await a.getByRole('slider', { name: 'Paramètre k', exact: true }).fill('0');
+      await expect(values.last()).toHaveText('1');
+      await a.getByRole('slider', { name: /Paramètre h/ }).fill('0');
+      await expect(values.last()).toHaveText('0');
+    } else if (i === 1) {
+      await jump('Triangle · 1', 1, '3');
+      await jump('Hexagone régulier', 1, '6');
+      await jump('Triangle · 2', 1, '3');
+    } else if (i === 2) {
+      await jump('−60 %', 2, '4');
+      await jump('Grand cercle', 2, '5');
+      await jump('+60 %', 2, '4');
+    } else {
+      await jump('60°', 2, '6');
+      await jump('Orthogonalité', 2, '0');
+      await jump('120°', 2, '−6');
+      await a.getByRole('slider', { name: /Paramètre inclinaison/ }).fill('90');
+      await expect(values.last()).toHaveText('−6');
+    }
+  }
+});

@@ -4,7 +4,7 @@ import type { Pt, SceneItem, Ink } from './scene';
 
 export type XYZ = [number, number, number];
 const rad = Math.PI / 180;
-const camera = [
+export const camera = [
   param('azimut', '\\text{Azimut}', '°', -180, 180, 1, 32),
   param('elevation', '\\text{Élévation}', '°', -90, 90, 1, 23),
   param('zoom', '\\text{Zoom}', '%', 50, 180, 5, 100)
@@ -19,7 +19,7 @@ export function projection({ azimut = 32, elevation = 23 }: Params) {
   return ([x, y, z]: XYZ): XYZ => [c * x + s * y, v * (-s * x + c * y) + u * z, u * (s * x - c * y) + v * z];
 }
 const origin: XYZ = [0, 0, 0];
-function view(p: Params, scale: number) {
+export function view(p: Params, scale: number) {
   const rotate = projection(p);
   const project = (a: XYZ): Pt => {
     const [x, y] = rotate(a);

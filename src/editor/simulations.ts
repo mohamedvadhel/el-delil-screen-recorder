@@ -1,3 +1,4 @@
+import { geometry3d } from '../core/geometry3d';
 import { customSource } from '../core/custom';
 import { MODELS, type Animation } from '../core/anim';
 import { maths } from '../core/maths';
@@ -6,6 +7,10 @@ import { chemistry } from '../core/chemistry';
 
 export const subjects = ['Physique', 'Mathématiques', 'Chimie', 'SVT'];
 const keywords: Record<string, string> = {
+  cube: 'géométrie espace plan section hexagone triangle',
+  sphere: 'géométrie espace section cercle rayon',
+  droiteplan: 'géométrie espace intersection projection distance parallèle',
+  vecteurs: 'géométrie espace angle orthogonalité projection',
   pyramide: 'géométrie espace volume section carré',
   methane: 'chimie molécule tetraedre carbone hydrogène CH4',
   helice: 'physique hélice champ magnétique électron trajectoire',
@@ -39,7 +44,7 @@ export const catalog = Object.values(MODELS)
   .map((model) => {
     const id = model.id;
     const subject =
-      id === 'pyramide' || Object.hasOwn(maths, id)
+      id === 'pyramide' || Object.hasOwn(geometry3d, id) || Object.hasOwn(maths, id)
         ? 'Mathématiques'
         : Object.hasOwn(svt, id)
           ? 'SVT'

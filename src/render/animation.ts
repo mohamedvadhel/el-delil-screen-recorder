@@ -428,6 +428,7 @@ class Player {
       ...(this.energyBtn ? { energy: this.graphLabel } : {}),
       ...(m.forceReadoutStart !== undefined ? { forces: this.forces } : {}),
       ...(this.a.courbe ? { comparing: !!this.reference } : {}),
+      ...(m.presets ? { presets: m.presets } : {}),
       ...(m.checkpoint ? { checkpoint: m.checkpoint(this.p) } : {}),
       playing: this.playing,
       speed: this.speed,
@@ -488,6 +489,12 @@ class Player {
     this.timeline.addEventListener('input', () => this.cmd({ action: 'seek', value: this.timeline.valueAsNumber }));
     time.append(this.timeline);
     bar.append(time);
+    for (const { label, t } of this.a.model.presets ?? []) {
+      const preset = h('button', 'anim-b', label) as HTMLButtonElement;
+      preset.type = 'button';
+      preset.onclick = () => this.cmd({ action: 'seek', value: t });
+      bar.append(preset);
+    }
     const checkpoint = this.a.model.checkpoint;
     if (checkpoint) {
       const jump = h('button', 'anim-b', checkpoint(this.p).label) as HTMLButtonElement;

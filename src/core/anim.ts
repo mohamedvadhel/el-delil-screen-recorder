@@ -1,3 +1,4 @@
+import { geometry3d } from './geometry3d';
 import { space } from './space';
 import { parseCustom } from './custom';
 import { svt } from './svt';
@@ -71,6 +72,7 @@ export interface AnimModel {
   energies?: CurveSpec[];
   forceReadoutStart?: number;
   relativePadding?: number;
+  presets?: { label: string; t: number }[];
   checkpoint?: (p: Params) => { label: string; t: number };
   id: string;
   title: string;
@@ -574,6 +576,7 @@ const onde: AnimModel = {
 
 export const MODELS: Readonly<Record<string, AnimModel>> = {
   ...space,
+  ...geometry3d,
   ...svt,
   ...maths,
   ...chemistry,
@@ -619,6 +622,7 @@ export interface AnimState {
   auto?: boolean;
   forces?: boolean;
   comparing?: boolean;
+  presets?: { label: string; t: number }[];
   checkpoint?: { label: string; t: number };
   title: string;
   playing: boolean;

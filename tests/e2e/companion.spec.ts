@@ -288,6 +288,16 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await tablet.mouse.move(sx + 25, sy + 10, { steps: 5 });
     await tablet.mouse.up();
     await expect(a.getByRole('slider', { name: /Paramètre azimut/ })).not.toHaveValue('32');
+    await pc.locator('header input[type=file]').setInputFiles('lessons/geometrie-3d.tableau.md');
+    await pc.locator('.ps').nth(2).click();
+    await pc.keyboard.press('f');
+    await tablet.getByRole('button', { name: 'Présentateur' }).click();
+    await tablet.getByRole('button', { name: '−60 %', exact: true }).click();
+    await expect(a.locator('.anim-v').first()).toHaveText('−60');
+    await expect(a.locator('.anim-v').last()).toHaveText('4');
+    await tablet.getByRole('button', { name: 'Grand cercle', exact: true }).click();
+    await expect(a.locator('.anim-v').last()).toHaveText('5');
+    await tablet.getByRole('button', { name: 'Tableau', exact: true }).click();
     await tablet.getByText('Quitter', { exact: true }).click();
     await expect(pc.locator('.paired')).toHaveCount(0);
     await expect(tablet.getByText('Session terminée.')).toBeVisible();
