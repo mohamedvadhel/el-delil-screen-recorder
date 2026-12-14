@@ -9,7 +9,7 @@ export type Ink = 1 | 2 | 3;
 
 export type SceneItem =
   /** `style` : trait plein, fin, en pointillés, ou hachures (sol, mur, support). */
-  | { t: 'path'; pts: Pt[]; closed?: boolean; style: 'line' | 'thin' | 'dash' | 'hatch'; color: Ink }
+  | { t: 'path'; pts: Pt[]; closed?: boolean; tint?: boolean; style: 'line' | 'thin' | 'dash' | 'hatch'; color: Ink }
   | { t: 'circle'; c: Pt; r: number; style: 'line' | 'thin' | 'dash' | 'fill'; color: Ink }
   /** Vecteur de a vers b, étiquette près de la pointe. */
   | { t: 'vec'; a: Pt; b: Pt; label?: string; color: Ink }

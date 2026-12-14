@@ -203,6 +203,9 @@ Une animation montre un phénomène qui évolue dans le temps, avec à côté la
 
 | Modèle | Phénomène | Paramètres (défaut) | Courbe |
 | --- | --- | --- | --- |
+| `troisforces` | point de 1 kg soumis à trois forces constantes | `fx` 3 N, `fy` 4 N, `p` 8 N | norme de v(t) |
+| `levier` | moments de deux charges verticales | `d` 0,8 m, `f1` 10 N, `f2` 8 N | somme des moments en N·m |
+| `archimede` | immersion imposée d’un cube | `rho` 1000 kg/m³, `volume` 1 L, `m` 0,8 kg, `g` 10 m/s² | poussée en N |
 | `plan` | solide sur plan incliné | `angle` 30°, `m` 1 kg, `mu` 0, `s0` 3 m, `g` 9,8 m/s² | s(t) |
 | `poulie` | plan et contrepoids | comme `plan`, avec `m2` 1 kg | s(t) |
 | `planressort` | ressort idéal sur plan sans frottement | `angle` 30°, `m` 1 kg, `k` 40 N/m, `s0` 4 m, `g` 9,8 m/s² | s(t) |
@@ -231,6 +234,17 @@ Avec le pointeur, revenir à zéro (touche 0) puis faire glisser le centre du so
 
 - Plan et poulie utilisent le même coefficient μ en adhérence et en glissement. Le frottement compense l’effort tangent au repos jusqu’à μN. La poulie et le fil inextensible sont idéaux. Quand s augmente, la masse suspendue descend. L’observation se termine entre les repères 0,5 et 5,5 m au premier atteint ou après 20 s, et dure 4 s à l’équilibre. Aucun choc simulé.
 - Le ressort est fixé en s = 6 m, de longueur naturelle 2,5 m. Deux périodes sans amortissement. L’équilibre est en s = 3,5 − mg sin(α)/k.
+
+### Forces, moments et énergie
+
+[Ouvrir le cours de démonstration](../lessons/forces-energie.tableau.md). Dans le tableau ou le présentateur, « Pause auto » arrête la lecture au prochain passage par le repère (sommet, équilibre du levier ou immersion totale). Relancer la lecture pour continuer. La commande reste active lors d’un nouvel essai. Le bouton portant le nom du repère permet d’y aller directement.
+
+- `troisforces` représente un point matériel initialement au repos. Les deux forces imposées sont T = (−3, 4) N et P = (0, −p) N. À t = 0, saisir la pointe de F pour ajuster ses deux composantes. « Projections » affiche la décomposition de F. Une résultante non nulle accélère le point pendant une seconde.
+- `levier` maintient la barre horizontale pour mesurer les moments des deux charges autour de O. La charge de gauche se place à la distance d du pivot (modifiable par glissement à t = 0). La distance de droite augmente de 0 à 2 m à 0,5 m/s. Le moment positif est antihoraire. La courbe donne f1 × d − f2 × d₂. La réaction du pivot et le couple de maintien ne sont pas dessinés.
+- `archimede` impose une descente uniforme sans traînée dans un liquide homogène à niveau fixe. Le volume déplacé augmente pendant 4 s puis reste constant pendant 2 s. La poussée vaut ρgVᵢ avec Vᵢ en m³. Le tableau indique les volumes en litres. L’indicateur Fₘ à droite représente la force de maintien, positive vers le haut. Ce modèle ne prédit pas la trajectoire libre du cube.
+- Pour les trois plans inclinés, « Projections » décompose le poids selon la pente et sa normale. Le bouton « Courbe » passe de la position à l’énergie cinétique, potentielle puis mécanique. La référence suit le choix du graphe. L’énergie potentielle de pesanteur du solide est nulle au pied du plan. Le contrepoids est inclus avec une origine à s = 6 m. Pour le ressort, l’énergie potentielle comprend également le terme élastique. Le frottement diminue l’énergie mécanique lors du glissement.
+
+Les options d’affichage et de pause restent locales à la démonstration. L’export conserve les paramètres nécessaires pour rejouer les mouvements.
 
 ### Export pour un futur lecteur mobile
 

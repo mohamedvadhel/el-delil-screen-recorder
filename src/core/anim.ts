@@ -1,3 +1,4 @@
+import { statics } from './statics';
 import { inclines } from './incline';
 import { kinematics } from './kinematics';
 /**
@@ -36,7 +37,14 @@ export interface CurveSpec {
 }
 
 export interface AnimModel {
-  handles?: { id: string; point: (p: Params) => Pt; value: (point: Pt, p: Params) => number }[];
+  handles?: {
+    second?: { id: string; value: (point: Pt) => number };
+    id: string;
+    point: (p: Params) => Pt;
+    value: (point: Pt, p: Params) => number;
+  }[];
+  components?: (t: number, p: Params) => SceneItem[];
+  energies?: CurveSpec[];
   forceReadoutStart?: number;
   relativePadding?: number;
   checkpoint?: (p: Params) => { label: string; t: number };
@@ -560,6 +568,7 @@ const onde: AnimModel = {
 export const MODELS: Readonly<Record<string, AnimModel>> = {
   ...kinematics,
   ...inclines,
+  ...statics,
   ressort,
   pendule,
   chute,
@@ -571,13 +580,28 @@ export const MODELS: Readonly<Record<string, AnimModel>> = {
 /** Commandes reçues par l'élément (événement « anim-cmd » sur l'élément) et état publié (événement « anim-state »). */
 /** `state` : ne change rien, republie l'état (étape qui s'affiche, présentateur qui se connecte). */
 export type AnimAction =
-  'toggle' | 'step' | 'back' | 'slow' | 'reset' | 'param' | 'forces' | 'compare' | 'seek' | 'state';
+  | 'toggle'
+  | 'step'
+  | 'back'
+  | 'slow'
+  | 'reset'
+  | 'param'
+  | 'components'
+  | 'energy'
+  | 'auto'
+  | 'forces'
+  | 'compare'
+  | 'seek'
+  | 'state';
 export interface AnimCmd {
   action: AnimAction;
   id?: string;
   value?: number;
 }
 export interface AnimState {
+  components?: boolean;
+  energy?: string;
+  auto?: boolean;
   forces?: boolean;
   comparing?: boolean;
   checkpoint?: { label: string; t: number };

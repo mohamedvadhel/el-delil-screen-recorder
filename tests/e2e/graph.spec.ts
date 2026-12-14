@@ -315,3 +315,61 @@ test('plan incliné : déplacement, forces et référence', async ({ page, brows
   await a.getByRole('button', { name: 'Effacer la référence' }).click();
   await expect(a.locator('.anim-reference')).toHaveCount(0);
 });
+
+test('forces, projection, pause au moment nul et courbes énergétiques', async ({ page, browserName }) => {
+  await page.locator('header input[type=file]').setInputFiles('lessons/forces-energie.tableau.md');
+  const a = page.locator('.card.live .anim');
+  await openStep(page, 0);
+  await page.keyboard.press('f');
+  await expect(a.locator('.anim-v').last()).toHaveText('2,83');
+  if (browserName === 'webkit') return;
+  const tip = a.locator('[data-handle="fx"]');
+  await tip.hover();
+  const box = await tip.boundingBox();
+  if (!box) throw new Error('Pointe absente');
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 22, box.y + box.height / 2 - 18, { steps: 3 });
+  await page.mouse.up();
+  await expect(a.locator('input').first()).not.toHaveValue('5');
+  await expect(a.locator('input').nth(1)).not.toHaveValue('2');
+  await a.hover();
+  await a.getByRole('button', { name: 'Décomposer la force' }).click();
+  await expect(a.locator('.sc-vec')).toHaveCount(5);
+  await openStep(page, 1);
+  await page.keyboard.press('f');
+  await a.hover();
+  await a.getByRole('button', { name: 'Pause automatique au repère' }).click();
+  await a.getByRole('button', { name: 'Lecture' }).click();
+  await expect(a.getByRole('button', { name: 'Lecture' })).toBeVisible();
+  await expect(a.locator('.anim-v').first()).toHaveText('2');
+  await expect(a.locator('.anim-v').last()).toHaveText('0');
+  await page.keyboard.press('j');
+  await expect(a.locator('.anim-v').first()).toHaveText('4');
+  await openStep(page, 3);
+  await page.keyboard.press('f');
+  await a.hover();
+  const cycle = a.getByRole('button', { name: 'Changer de courbe' });
+  for (const label of ['Énergie cinétique', 'Énergie potentielle', 'Énergie mécanique']) {
+    await cycle.click();
+    await expect(a.locator('.anim-read')).toContainText(label);
+  }
+  await expect(a.locator('.anim-read')).toContainText('20 J');
+});
+
+test('Archimède : la partie immergée est visible et la poussée atteint un plateau', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles('lessons/forces-energie.tableau.md');
+  await openStep(page, 2);
+  await page.keyboard.press('f');
+  const a = page.locator('.card.live .anim');
+  const tints = a.locator('.anim-tint');
+  await expect(tints).toHaveCount(2);
+  await expect(tints.last()).not.toHaveCSS('fill', 'none');
+  const time = a.getByRole('slider', { name: 'Temps' });
+  await time.fill('2');
+  await expect(a.locator('.anim-v').nth(3)).toHaveText('5');
+  for (const t of ['4', '6']) {
+    await time.fill(t);
+    await expect(a.locator('.anim-v').nth(3)).toHaveText('10');
+    await expect(a.locator('.anim-v').last()).toHaveText('−2');
+  }
+});

@@ -1013,3 +1013,11 @@ body.cam .pause-badge {
 .anim-hide-forces .anim-force {
   visibility: hidden;
 }
+.anim-b[aria-pressed='true'] {
+  background: var(--pen2);
+  color: var(--raise);
+}
+.anim path.anim-tint {
+  fill: currentColor;
+  fill-opacity: 0.16;
+}

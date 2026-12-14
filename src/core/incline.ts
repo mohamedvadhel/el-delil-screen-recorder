@@ -1,4 +1,4 @@
-import type { AnimModel, Params, ParamSpec } from './anim';
+import type { AnimModel, Params, ParamSpec, CurveSpec } from './anim';
 import { add, dir, mul, perp, type Pt, type SceneItem } from './scene';
 
 type Kind = 'plan' | 'poulie' | 'planressort';
@@ -50,7 +50,26 @@ export function inclineState(kind: Kind, t: number, p: Params) {
 function make(kind: Kind, title: string): AnimModel {
   const spring = kind === 'planressort',
     pulley = kind === 'poulie';
+  const forceScale = (p: Params, weight: number, tension: number, u: Pt) =>
+    1.45 / Math.max(weight, tension, spring ? (p.k ?? 40) * Math.abs(3.5 - (p.s0 ?? 4)) + 2 * weight * u[1] : 0);
   const state = (t: number, p: Params) => inclineState(kind, t, p);
+  // Origine de l’énergie potentielle au pied du plan. Pour la poulie,
+  // l'altitude du contrepoids est comptée depuis sa position en s=6.
+  const energy = (t: number, p: Params) => {
+    const z = state(t, p);
+    const M = pulley ? (p.m2 ?? 1) : 0;
+    const kinetic = 0.5 * ((p.m ?? 1) + M) * z.v * z.v;
+    const potential =
+      z.weight * z.s * z.u[1] + M * (p.g ?? 9.8) * (6 - z.s) + (spring ? 0.5 * (p.k ?? 40) * (3.5 - z.s) ** 2 : 0);
+    return [kinetic, potential, kinetic + potential] as const;
+  };
+  const energies: CurveSpec[] = (['E_c', 'E_p', 'E_m'] as const).map((label, i) => ({
+    label,
+    unit: 'J',
+    y: (t, p) => energy(t, p)[i] ?? 0,
+    range: (p) => [0, Math.max(0.1, energy(0, p)[2] * 1.1)],
+    marks: () => []
+  }));
   const at = (p: Params, s: number, h = 0): Pt => {
     const u = dir(p.angle ?? 30);
     return add(mul(u, s), mul(perp(u), h));
@@ -59,6 +78,19 @@ function make(kind: Kind, title: string): AnimModel {
     id: kind,
     title,
     forceReadoutStart: 4,
+    energies,
+    components: (t, p) => {
+      const { s, u, weight, tension } = state(t, p);
+      const origin = at(p, s, 0.28);
+      const length = forceScale(p, weight, tension, u) * weight;
+      const along = add(origin, mul(u, -length * u[1]));
+      const across = add(origin, mul(perp(u), -length * u[0]));
+      return [
+        { t: 'vec', a: origin, b: along, label: 'P_s', color: 2 },
+        { t: 'vec', a: origin, b: across, label: 'P_n', color: 2 },
+        { t: 'path', pts: [along, add(origin, [0, -length]), across], style: 'dash', color: 2 }
+      ];
+    },
     relativePadding: 0.14,
     params: [
       spec('angle', '\\alpha', '°', 5, 70, 1, 30),
@@ -123,8 +155,7 @@ function make(kind: Kind, title: string): AnimModel {
         items.push({ t: 'path', pts, style: 'thin', color: 1 });
       }
       // Même échelle pour toutes les forces sur le solide, constante pendant un essai.
-      const scale =
-        1.45 / Math.max(weight, tension, spring ? (p.k ?? 40) * Math.abs(3.5 - (p.s0 ?? 4)) + 2 * weight * u[1] : 0);
+      const scale = forceScale(p, weight, tension, u);
       function force(d: Pt, n: number, label: string, color: 1 | 2 | 3, origin = c) {
         if (Math.abs(n) > 1e-8)
           items.push({ t: 'vec', a: origin, b: add(origin, mul(d, n * scale)), color, label: '\\vec ' + label });

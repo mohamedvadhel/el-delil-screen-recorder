@@ -168,6 +168,9 @@ k: 20 ; m: 0.5
 @fin
 
 - Modèles et paramètres : ressort (k, m, x0, h) — pendule (L, th0, h) — chute (m, k) — rc (E, R en kΩ, C en µF) — radioactivite (t12) — onde (lambda, v, A, d).
+- Pour trois forces concourantes, utilise troisforces (fx et fy entre −8 et 8 N, p entre 1 et 12 N). Départ au repos, masse 1 kg, forces F = (fx, fy), T = (−3, 4) et P = (0, −p) en N.
+- Pour étudier les moments, levier (d de 0,2 à 1 m, f1 de 1 à 10 N, f2 de 5 à 15 N) garde la barre horizontale et déplace le point d’application droit à 0,5 m/s.
+- Pour l’immersion imposée d’un cube, archimede (rho de 500 à 1500 kg/m³, volume de 0,5 à 3 L, m de 0,2 à 3 kg, g de 1 à 10 m/s²). Ne pas l’utiliser pour une chute libre en fluide. Les projections, énergies des plans et pauses automatiques se pilotent dans l’interface.
 - Dynamique depuis le repos, axe du plan vers le haut, s0 en mètres depuis le pied. Utilise plan (angle, m, mu, s0, g), poulie (mêmes paramètres avec m2 suspendue), planressort (angle, m, k, s0, g). Angle en degrés de 5 à 70, m de 0,5 à 2 kg, g de 1 à 10 m/s². Pour plan et poulie, s0 de 1 à 5, mu de 0 à 1, m2 de 0,2 à 2 kg. Pour planressort, s0 de 2 à 4,5, k de 30 à 80 N/m, sans frottement, longueur naturelle 2,5 m et attache à 6 m. Si l’exercice sort de ces hypothèses, indique la limite et garde les données de l’énoncé.
 - Cinématique en unités SI, angle en degrés au-dessus de l’horizontale. Utilise mru (x0, v0, duree), mruv (x0, v0, a, duree), mcu (r, periode), chutelibre (h, g, départ au repos) ou parabole (h, g, v0, angle). Distingue chute avec frottement de chutelibre sans frottement. Pour parabole et chutelibre, y est orienté vers le haut et g est positif.
 - Choisis des valeurs réalistes tirées de l'énoncé ; « courbe: non » pour la scène seule.

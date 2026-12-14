@@ -152,8 +152,21 @@
               {st.anim.comparing ? 'Effacer la référence' : 'Conserver cet essai'}
             </button>
           {/if}
+          {#if st.anim.components !== undefined}
+            <button
+              disabled={st.anim.forces === false}
+              aria-pressed={st.anim.components}
+              onclick={() => animTo({ action: 'components' })}
+            >
+              Projections
+            </button>
+          {/if}
+          {#if st.anim.energy}
+            <button title="Changer de courbe" onclick={() => animTo({ action: 'energy' })}>{st.anim.energy}</button>
+          {/if}
           {#if st.anim.checkpoint}
             {@const point = st.anim.checkpoint}
+            <button aria-pressed={st.anim.auto} onclick={() => animTo({ action: 'auto' })}>Pause auto</button>
             <button onclick={() => animTo({ action: 'seek', value: point.t })}>{point.label}</button>
           {/if}
           {#each st.anim.params as p (p.id)}
@@ -567,5 +580,8 @@
     footer .main {
       flex-basis: 100%;
     }
+  }
+  .aparams button[aria-pressed='true'] {
+    outline: 2px solid currentColor;
   }
 </style>

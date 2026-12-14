@@ -62,6 +62,22 @@ class Player {
   private values: HTMLElement[] = [];
   private reference: Params | null = null;
   private comparison = h('div', 'anim-comparison');
+  private components = false;
+  private auto = false;
+  private energyIndex = 0;
+  private componentsBtn?: HTMLButtonElement;
+  private autoBtn?: HTMLButtonElement;
+  private energyBtn?: HTMLButtonElement;
+  private energyValue = h('span', 'anim-r');
+  private get curve() {
+    const m = this.a.model;
+    return m.energies?.[this.energyIndex - 1] ?? m.curve;
+  }
+  private get graphLabel() {
+    return (
+      ['Position', 'Énergie cinétique', 'Énergie potentielle', 'Énergie mécanique'][this.energyIndex] ?? 'Position'
+    );
+  }
   private forces = true;
   private forcesBtn?: HTMLButtonElement;
   private compareBtn?: HTMLButtonElement;
@@ -138,7 +154,19 @@ class Player {
       this.dragging = true;
       move = (event) => {
         const here = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix);
-        const v = handle.value([origin[0] + (here.x - start.x) / k, origin[1] - (here.y - start.y) / k], this.p);
+        const point: Pt = [origin[0] + (here.x - start.x) / k, origin[1] - (here.y - start.y) / k];
+        if (handle.second) {
+          const second = this.a.model.params.find((s) => s.id === handle.second?.id);
+          if (second) {
+            const value = Number(
+              (second.min + Math.round((handle.second.value(point) - second.min) / second.step) * second.step).toFixed(
+                8
+              )
+            );
+            if (value !== this.p[second.id]) this.cmd({ action: 'param', id: second.id, value });
+          }
+        }
+        const v = handle.value(point, this.p);
         const value = Number((spec.min + Math.round((v - spec.min) / spec.step) * spec.step).toFixed(8));
         if (value !== this.p[spec.id]) this.cmd({ action: 'param', id: spec.id, value });
       };
@@ -158,9 +186,27 @@ class Player {
     const tmax = this.a.model.tmax(this.p);
     const dt = tmax / 100;
     switch (c.action) {
+      case 'auto':
+        if (!this.autoBtn) return;
+        this.auto = !this.auto;
+        this.autoBtn.setAttribute('aria-pressed', String(this.auto));
+        break;
+      case 'components':
+        if (!this.componentsBtn) return;
+        this.components = !this.components;
+        this.componentsBtn.setAttribute('aria-pressed', String(this.components));
+        this.frame();
+        break;
+      case 'energy':
+        if (!this.energyBtn || !this.a.model.energies) return;
+        this.energyIndex = (this.energyIndex + 1) % (1 + this.a.model.energies.length);
+        this.energyBtn.textContent = 'Courbe · ' + this.graphLabel + ' ↻';
+        this.rebuild();
+        break;
       case 'forces': {
         if (!this.forcesBtn) return;
         this.forces = !this.forces;
+        if (this.componentsBtn) this.componentsBtn.disabled = !this.forces;
         const label = this.forces ? 'Masquer les forces' : 'Afficher les forces';
         this.forcesBtn.title = label;
         this.forcesBtn.textContent = label;
@@ -231,10 +277,12 @@ class Player {
         return;
       }
       const tmax = this.a.model.tmax(this.p);
-      this.t = Math.min(tmax, this.t + ((now - this.last) / 1000) * this.speed);
+      const stop = this.auto ? this.a.model.checkpoint?.(this.p).t : undefined;
+      const limit = stop !== undefined && stop > this.t ? Math.min(tmax, stop) : tmax;
+      this.t = Math.min(limit, this.t + Math.max(0, (now - this.last) / 1000) * this.speed);
       this.last = now;
       this.frame();
-      if (this.t >= tmax) {
+      if (this.t >= limit) {
         this.pause();
         this.publish(true);
         return;
@@ -266,6 +314,9 @@ class Player {
     const m = this.a.model;
     return {
       title: m.title,
+      ...(this.componentsBtn ? { components: this.components } : {}),
+      ...(this.autoBtn ? { auto: this.auto } : {}),
+      ...(this.energyBtn ? { energy: this.graphLabel } : {}),
       ...(m.forceReadoutStart !== undefined ? { forces: this.forces } : {}),
       ...(this.a.courbe ? { comparing: !!this.reference } : {}),
       ...(m.checkpoint ? { checkpoint: m.checkpoint(this.p) } : {}),
@@ -319,7 +370,9 @@ class Player {
       const jump = h('button', 'anim-b', checkpoint(this.p).label) as HTMLButtonElement;
       jump.type = 'button';
       jump.addEventListener('click', () => this.cmd({ action: 'seek', value: checkpoint(this.p).t }));
-      bar.append(jump);
+      this.autoBtn = btn('Pause automatique au repère', 'Pause auto', 'auto');
+      this.autoBtn.setAttribute('aria-pressed', 'false');
+      bar.append(jump, this.autoBtn);
     }
     if (this.a.courbe) {
       this.compareBtn = btn('Conserver cet essai', 'Conserver cet essai', 'compare');
@@ -328,6 +381,19 @@ class Player {
     if (this.a.model.forceReadoutStart !== undefined) {
       this.forcesBtn = btn('Masquer les forces', 'Masquer les forces', 'forces');
       bar.append(this.forcesBtn);
+    }
+    if (this.a.model.components) {
+      this.componentsBtn = btn('Décomposer la force', 'Projections', 'components');
+      this.componentsBtn.setAttribute('aria-pressed', 'false');
+      bar.append(this.componentsBtn);
+    }
+    if (this.a.courbe && this.a.model.energies) {
+      this.energyBtn = btn(
+        'Changer de courbe de position ou d’énergie',
+        'Courbe · ' + this.graphLabel + ' ↻',
+        'energy'
+      );
+      bar.append(this.energyBtn);
     }
     const download = h('button', 'anim-b', 'Exporter') as HTMLButtonElement;
     download.type = 'button';
@@ -383,6 +449,7 @@ class Player {
       this.readout.append(item);
       this.values.push(v);
     }
+    if (this.energyIndex) this.readout.append(this.energyValue);
     this.frame();
   }
 
@@ -408,6 +475,9 @@ class Player {
     this.timeline.value = String(this.t);
     const m = this.a.model;
     const items = m.scene(this.t, this.p);
+    if (this.components && this.forces && m.components) items.push(...m.components(this.t, this.p));
+    if (this.energyIndex)
+      this.energyValue.textContent = this.graphLabel + ' = ' + fr2(this.curve.y(this.t, this.p)) + ' J';
     const g = svg('g');
     const used = new Set<string>();
     const pts = (a: Pt[], closed = false): string =>
@@ -426,7 +496,7 @@ class Player {
                     : pts(it.pts, it.closed),
                 fill: 'none'
               },
-              `${cls} sc-${it.style}${it.style === 'dash' ? ' anim-dash' : ''}`
+              `${cls} sc-${it.style}${it.style === 'dash' ? ' anim-dash' : ''}${it.tint ? ' anim-tint' : ''}`
             )
           );
           break;
@@ -516,11 +586,11 @@ class Player {
       const d: string[] = [];
       for (let i = 0; i <= n; i++) {
         const t = (this.t * i) / n;
-        d.push(`${i ? 'L' : 'M'}${f(this.curveMap.tx(t))} ${f(this.curveMap.ty(m.curve.y(t, this.p)))}`);
+        d.push(`${i ? 'L' : 'M'}${f(this.curveMap.tx(t))} ${f(this.curveMap.ty(this.curve.y(t, this.p)))}`);
       }
       this.traced.setAttribute('d', d.join(''));
       this.dot.setAttribute('cx', f(this.curveMap.tx(this.t)));
-      this.dot.setAttribute('cy', f(this.curveMap.ty(m.curve.y(this.t, this.p))));
+      this.dot.setAttribute('cy', f(this.curveMap.ty(this.curve.y(this.t, this.p))));
     }
     m.readout(this.t, this.p).forEach(([, v], i) => {
       const el = this.values[i];
@@ -529,7 +599,7 @@ class Player {
   }
 
   private drawCurve(tmax: number): void {
-    const c = this.a.model.curve;
+    const c = this.curve;
     const ref = this.reference;
     const range = c.range(this.p);
     const other = ref ? c.range(ref) : range;
