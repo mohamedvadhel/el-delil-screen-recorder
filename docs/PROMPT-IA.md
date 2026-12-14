@@ -168,7 +168,7 @@ k: 20 ; m: 0.5
 @fin
 
 - Modèles et paramètres : ressort (k, m, x0, h) — pendule (L, th0, h) — chute (m, k) — rc (E, R en kΩ, C en µF) — radioactivite (t12) — onde (lambda, v, A, d).
-- 3D : pyramide (section parallèle, a et h de 2 à 6 cm), methane (CH₄ tétraédrique), helice (électron, b de 1 à 5 mT, v perpendiculaire de 1 à 4 et w parallèle de −1 à 1 Mm/s). Autres modèles 3D : droiteplan (M = (t, 0, h + kt), plan z = 0, h entre −2 et 2 cm, k entier entre −2 et 2), cube (coupe x + y + z = sa, a de 2 à 6 cm), sphere (rayon r de 1 à 8 cm), vecteurs (produit scalaire, normes u et v de 1 à 5, inclinaison de 0 à 90°). Caméra facultative pour ces sept modèles : azimut de −180 à 180, elevation de −90 à 90 en degrés, zoom de 50 à 180 % par 5. Pas de scène libre 3D.
+- 3D : pyramide (section parallèle, a et h de 2 à 6 cm), methane (CH₄ tétraédrique), helice (électron, b de 1 à 5 mT, v perpendiculaire de 1 à 4 et w parallèle de −1 à 1 Mm/s). Autres modèles 3D : droiteplan (M = (t, 0, h + kt), plan z = 0, h entre −2 et 2 cm, k entier entre −2 et 2), cube (coupe x + y + z = sa, a de 2 à 6 cm), sphere (rayon r de 1 à 8 cm), vecteurs (produit scalaire, normes u et v de 1 à 5, inclinaison de 0 à 90°). Caméra facultative pour ces sept modèles : azimut de −180 à 180, elevation de −90 à 90 en degrés, zoom de 50 à 180 % par 5.
 - mitose ou meiose (2n=2 après réplication, sans enjambement, aucun paramètre). croisement (un locus, p1 et p2 nombres entiers de copies de A, 0 pour aa, 1 pour Aa, 2 pour AA).
 - axone (sonde x de 10 à 80 mm, vitesse v de 10 à 40 m/s), coeur (ventricule gauche, fc de 50 à 120 bpm, vtd de 100 à 150 mL, vts de 30 à 80 mL). Modèles schématiques.
 - tangente, integrale (f(x)=ax³+bx²+cx+d, a et b de −2 à 2, c de −3 à 3, d de −4 à 4, x de −2 à 2, base de −2 à 2 pour integrale). Donner les quatre coefficients, même nuls.
@@ -183,7 +183,7 @@ k: 20 ; m: 0.5
 - archimede (rho 500–1500 kg/m³, volume 0,5–3 L, m 0,2–3 kg, g 1–10 m/s²), immersion imposée d’un cube, hors chute libre.
 - Départ au repos, axe montant, s0 depuis le pied. plan (angle 5–70°, m 0,5–2 kg, mu 0–1, s0 1–5 m, g 1–10 m/s²), poulie (idem avec m2 suspendue 0,2–2 kg), planressort (mêmes angle, m et g, s0 2–4,5 m, k 30–80 N/m, sans frottement, longueur naturelle 2,5 m, attache à 6 m).
 - En unités SI, mru (x0, v0, duree), mruv (ajoute a), mcu (r, periode), chutelibre (h, g, départ au repos), parabole (h, g, v0, angle en degrés au-dessus de l’horizontale). Pour ces deux derniers, verticale ascendante, g positif, sans frottement. chute inclut les frottements.
-- Si aucun modèle ne convient et que tu connais les équations explicites en 2D, propose une animation libre. Précise les hypothèses et vérifie les unités. Aucun script. Ne suppose pas de résolution automatique des forces ou des collisions.
+- Si aucun modèle ne convient et que tu connais les équations explicites en 2D ou 3D, propose une animation libre. Précise les hypothèses et vérifie les unités. Aucun script. Ne suppose pas de résolution automatique des forces ou des collisions.
 
 @animation
 modele: libre
@@ -199,6 +199,23 @@ repere: 3
 
 - Durée de 0.1 à 120 s, t en secondes. 40 lignes maximum. Déclare les variables avant usage, noms distincts de 1 à 10 lettres minuscules. param: nom ; min ; max ; pas ; initial ; unité (6 maximum). relation: nom ; expression. Utilise + - * / ^, sin, cos, sqrt, abs, exp, ln, pi et les parenthèses. Angles en radians.
 - De 1 à 10 points de nom majuscule unique. point: P ; x ; y définit xp et yp. liaison: B ; A ; longueur ; angle crée B depuis A. segment: A ; B ou vecteur: A ; B relient deux points existants. cercle: A ; rayon. trace: A montre sa trajectoire (une par scène). Une seule mesure obligatoire. Repère facultatif à temps fixe. Conserve les formules définies sur toute la durée.
+
+- En 3D, garde « modele: libre » et ajoute « espace: 5 » (rayon du cadre centré sur l’origine, à adapter). Écris « point: A ; x ; y ; z » avec trois formules. Réutilise xa, ya, za. Garde segment, vecteur, trace et mesure. Remplace les constructions 2D liaison et cercle par les directives adaptées. Droite et pavé utilisent deux points distincts, plan trois points non alignés, tetraedre quatre points non coplanaires. Pour pave, les trois coordonnées des sommets opposés doivent différer. Pour sphere, donne le centre et le rayon strictement positif. Exprime les intersections et projections par des formules. Ne réutilise pas azimut, elevation ou zoom comme variables.
+
+@animation
+modele: libre
+espace: 5
+duree: 4
+point: A ; -2 ; -1 ; 0
+point: B ; 2 ; -1 ; 0
+point: C ; -2 ; 2 ; 0
+point: M ; 0 ; 0 ; t-2
+plan: A ; B ; C
+droite: A ; C
+vecteur: B ; M
+mesure: distance ; abs(zm) ; cm
+repere: 2
+@fin
 
 - Garde les données de l’énoncé. Si elles sortent du modèle, explique la limite. Utilise « courbe: non » pour la scène seule.
 

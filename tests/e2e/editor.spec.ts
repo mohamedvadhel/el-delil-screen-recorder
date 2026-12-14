@@ -196,3 +196,43 @@ repere: 4
   await expect(editor(page)).toContainText('param: a ; 1 ; 5 ; 1 ; 4 ;');
   await expect(status(page)).toHaveText('Aucune erreur');
 });
+
+test('construction libre 3D : conserver volume, caméra et brouillons', async ({ page, browserName }) => {
+  await page.getByRole('button', { name: 'Simulations', exact: true }).click();
+  const d = page.getByRole('dialog', { name: 'Simulations' });
+  await d.getByRole('button', { name: 'Créer par formules' }).click();
+  const field = d.getByLabel('Description du modèle');
+  const source = await field.inputValue();
+  await d.getByRole('button', { name: 'Brouillon 3D' }).click();
+  const a = d.locator('.anim');
+  await expect(a.locator('.orbit')).toBeVisible();
+  const text = await field.inputValue();
+  await field.fill(text.replace('tetraedre: A ; B ; C ; D', 'tetraedre: A ; B ; C ; A'));
+  await d.getByRole('button', { name: 'Actualiser l’aperçu' }).click();
+  await expect(d.getByRole('alert')).toContainText('dégénérée');
+  await field.fill(text);
+  await d.getByRole('button', { name: 'Brouillon 2D' }).click();
+  await expect(field).toHaveValue(source);
+  await d.getByRole('button', { name: 'Brouillon 3D' }).click();
+  await a.getByRole('button', { name: 'Repère', exact: true }).click();
+  await expect(a.locator('.anim-v').last()).toHaveText('6');
+  await a.getByRole('slider', { name: /Paramètre v / }).fill('0.5');
+  await a.getByRole('button', { name: 'Dessus', exact: true }).click();
+  await a.getByRole('slider', { name: /Paramètre zoom/ }).fill('120');
+  await expect(a.locator('.anim-v').last()).toHaveText('4');
+  if (browserName === 'chromium') {
+    const download = page.waitForEvent('download');
+    await a.getByRole('button', { name: 'Exporter' }).click();
+    let json = '';
+    for await (const chunk of await (await download).createReadStream()) json += String(chunk);
+    await field.fill('');
+    await d
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'tetra.simulation.json', mimeType: 'application/json', buffer: Buffer.from(json) });
+    await expect(a.getByRole('slider', { name: /Paramètre zoom/ })).toHaveValue('120');
+    await expect(a.getByRole('slider', { name: /Paramètre elevation/ })).toHaveValue('90');
+  }
+  await d.getByRole('button', { name: 'Insérer une étape' }).click();
+  await expect(editor(page)).toContainText('espace: 4.5 ; 0 ; 90 ; 120');
+  await expect(status(page)).toHaveText('Aucune erreur');
+});

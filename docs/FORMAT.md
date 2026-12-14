@@ -304,6 +304,41 @@ Déclarer les noms avant usage. Utiliser 1 à 10 lettres minuscules, sans réuti
 
 Maximum de 40 lignes utiles de 240 caractères chacune. Les valeurs calculées doivent rester finies et de valeur absolue au plus un million. Studio vérifie 101 instants et le repère à chaque réglage. Cet échantillonnage ne garantit pas la validité entre deux instants. Une valeur indéfinie à la lecture est signalée au tableau.
 
+### Simulation libre en 3D
+
+Dans **Créer par formules**, ouvre **Brouillon 3D**. Les deux brouillons conservent leur texte tant que la fenêtre reste ouverte. Le collage d’un bloc complet fonctionne dans les deux brouillons. [Quatre constructions commentées](../lessons/constructions-3d.tableau.md) montrent le volume d’un tétraèdre, la traversée d’un plan, une sphère circonscrite et une hélice.
+
+```text
+@animation
+modele: libre
+espace: 4.5 ; -32 ; 26 ; 100
+titre: Volume du tétraèdre
+duree: 4
+param: v ; 0 ; 1 ; 0.1 ; 1 ; cm/s
+point: A ; -2 ; -1 ; -1
+point: B ; 2 ; -1 ; -1
+point: C ; -2 ; 2 ; -1
+point: D ; xa ; ya ; za+1+v*t
+tetraedre: A ; B ; C ; D
+mesure: volume ; (xb-xa)*(yc-ya)*(zd-za)/6 ; cm³
+repere: 2
+@fin
+```
+
+La directive `espace: rayon` active la 3D et fixe le cadrage autour de (0,0,0). Choisir un rayon entre 0,001 et 1 000 000 couvrant le mouvement. La forme longue `espace: rayon ; azimut ; elevation ; zoom` fixe aussi la caméra initiale. Les angles de caméra sont en degrés entiers, le zoom en pourcentage par pas de 5, avec les bornes de **Caméra 3D**. Ces trois noms sont réservés. La rotation de la vue laisse les calculs inchangés. Pour déplacer un point, utiliser les curseurs ou la lecture. Le glissement sur la scène tourne la caméra.
+
+| Directive | Construction |
+|---|---|
+| `point: A ; x ; y ; z` | Trois expressions définissent xa, ya, za. |
+| `segment: A ; B`, `vecteur: A ; B`, `trace: A` | Segment, flèche ou trajectoire en coordonnées 3D. |
+| `droite: A ; B` | Portion de la droite passant par deux points distincts. |
+| `plan: A ; B ; C` | Portion de plan passant par trois points non alignés. |
+| `tetraedre: A ; B ; C ; D` | Six arêtes reliant quatre points non coplanaires. |
+| `pave: A ; B` | Pavé droit parallèle aux axes. Les sommets opposés diffèrent sur chaque axe. |
+| `sphere: O ; rayon` | Contour et équateur de la sphère de centre O. Rayon strictement positif. |
+
+Le temps, les paramètres, les relations, la mesure et les limites du modèle 2D restent applicables. Les constructions doivent rester définies durant la lecture. Écrire explicitement les coordonnées des intersections et des projections. Les directives `liaison` et `cercle` sont réservées à la 2D. L’export JSON v2 conserve aussi la caméra courante. Un lecteur doit comprendre la directive `espace` pour rejouer ces fichiers.
+
 **Sciences naturelles.** Ouvrir [Du chromosome au cœur](../lessons/svt.tableau.md). Les modèles schématiques illustrent des relations de cours. Le curseur en pourcentage indique la progression de la scène.
 
 - Les divisions partent d’une cellule diploïde à une paire d’homologues, après réplication, sans enjambement représenté. Une couleur par homologue, un trait par chromatide, un point au centromère. C désigne la quantité d’ADN d’un lot haploïde non répliqué. Le palier change quand les cellules sont séparées. En méiose, comparer 45 % et 90 %. Ces positions sont des repères pédagogiques sans durée biologique associée.

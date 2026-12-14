@@ -38,6 +38,24 @@ point: B ; xa ; 0
 segment: A ; B
 mesure: h ; ya ; m
 repere: 3`);
+  let otherDraft = $state(`modele: libre
+espace: 4.5 ; -32 ; 26 ; 100
+titre: Volume du tétraèdre
+duree: 4
+param: v ; 0 ; 1 ; 0.1 ; 1 ; cm/s
+point: A ; -2 ; -1 ; -1
+point: B ; 2 ; -1 ; -1
+point: C ; -2 ; 2 ; -1
+point: D ; xa ; ya ; za+1+v*t
+tetraedre: A ; B ; C ; D
+mesure: volume ; (xb-xa)*(yc-ya)*(zd-za)/6 ; cm³
+repere: 2`);
+  let spatialDraft = $state(false);
+  function switchDraft() {
+    [draft, otherDraft] = [otherDraft, draft];
+    spatialDraft = !spatialDraft;
+    apply();
+  }
   let custom = $state.raw<Animation>();
   function apply() {
     error = '';
@@ -65,6 +83,10 @@ repere: 3`);
       const a = decodeSimulation(await f.text());
       free = !!a.model.definition;
       if (free) {
+        if (spatialDraft !== !!a.model.space) {
+          otherDraft = draft;
+          spatialDraft = !!a.model.space;
+        }
         custom = a;
         draft = customSource(a);
         return;
@@ -132,7 +154,8 @@ repere: 3`);
           {/each}
         </div>
       {:else}
-        <small>Colle une description de l’IA ou adapte l’exemple. Les angles sont en radians.</small>
+        <button class="btn" onclick={switchDraft}>{spatialDraft ? 'Brouillon 2D' : 'Brouillon 3D'}</button>
+        <small>Colle une description ou adapte l’exemple. En 3D, glisse sur la figure pour la tourner.</small>
       {/if}
     </div>
     {#if free || (selected && preview)}

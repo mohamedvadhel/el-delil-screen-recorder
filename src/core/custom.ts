@@ -1,3 +1,5 @@
+import { camera, type XYZ } from './space';
+import { arities, construction, coords, validShape, type Shape } from './construction';
 import type { Animation, AnimModel, Params, ParamSpec } from './anim';
 import { formula, reserved } from './expr';
 import type { Pt, SceneItem } from './scene';
@@ -5,7 +7,7 @@ import type { Diagnostic } from './types';
 import { param } from './param';
 
 type Row = { text: string; line: number };
-type Rule = { id: string; value: (scope: Params) => number; line: number; positive: boolean };
+type Rule = { id: string; value: (scope: Params) => number; line: number; positive: boolean; shape?: Shape };
 const limit = 1e6;
 function numeric(s: string) {
   if (!/^[+-]?(?:\d+[.,]?\d*|[.,]\d+)(?:e[+-]?\d+)?$/.test(s) || Math.abs(Number(s.replace(',', '.'))) > limit)
@@ -22,7 +24,12 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
   try {
     const rows = body.filter((r) => r.text.trim() && !r.text.trim().startsWith('%'));
     if (rows.length > 40) throw Error('40 lignes maximum');
+    const spatial = rows.some((r) => /^espace\s*:/i.test(r.text.trim()));
+    const shapes: Shape[] = [];
+    let size = 0,
+      traceId = '';
     const names = new Set(['t']);
+    const cameraName = (id: string) => spatial && camera.some((p) => p.id === id);
     const points = new Set<string>();
     const params: ParamSpec[] = [];
     const rules: Rule[] = [];
@@ -38,7 +45,7 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
     let trace: ((s: Params) => Pt) | undefined;
     const seen = new Set<string>();
     const define = (id: string, value: Rule['value'], positive = false) => {
-      if (!/^[a-z]{1,10}$/.test(id) || names.has(id) || reserved(id))
+      if (!/^[a-z]{1,10}$/.test(id) || names.has(id) || cameraName(id) || reserved(id))
         throw Error('Nom réservé, invalide ou déjà défini « ' + id + ' »');
       names.add(id);
       rules.push({ id, value, line: at, positive });
@@ -61,11 +68,45 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
         if (fields.length < min || fields.length > max || fields.some((x) => !x))
           throw Error('Champs incorrects pour ' + key);
       }
-      if (['modele', 'titre', 'duree', 'repere', 'mesure', 'courbe', 'trace'].includes(key)) {
+      if (['modele', 'titre', 'duree', 'repere', 'mesure', 'courbe', 'trace', 'espace'].includes(key)) {
         if (seen.has(key)) throw Error('Directive répétée « ' + key + ' »');
         seen.add(key);
       }
+      const arity = arities.get(key);
+      if (spatial && arity) {
+        count(key === 'sphere' ? 2 : arity);
+        const ids = fields.slice(0, arity);
+        ids.forEach(ref);
+        const shape: Shape = { kind: key, ids };
+        if (key === 'sphere') {
+          shape.radius = 'rayon' + shapes.length;
+          rules.push({ id: shape.radius, value: compile(b), line: at, positive: true });
+        }
+        shapes.push(shape);
+        rules.push({
+          id: key + shapes.length,
+          value: (s) => (validShape(shape, s) ? 1 : NaN),
+          shape,
+          line: at,
+          positive: false
+        });
+        continue;
+      }
+      if (spatial && (key === 'liaison' || key === 'cercle')) throw Error(key + ' est réservé à la 2D');
       switch (key) {
+        case 'espace': {
+          if (fields.length !== 1) count(4);
+          size = numeric(a);
+          if (size < 0.001) throw Error('Rayon du cadre 3D trop petit');
+          for (const [i, spec] of camera.entries()) {
+            const field = fields[i + 1];
+            const value = field === undefined ? spec.def : numeric(field);
+            if (value < spec.min || value > spec.max || !Number.isInteger((value - spec.min) / spec.step))
+              throw Error('Caméra invalide pour ' + spec.id);
+            def[spec.id] = value;
+          }
+          break;
+        }
         case 'modele':
           count(1);
           if (a.toLowerCase() !== 'libre') throw Error('Modèle libre attendu');
@@ -105,7 +146,8 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
             Math.abs((initial - min) / step - Math.round((initial - min) / step)) > 1e-5
           )
             throw Error('Vérifie les bornes, le pas et la valeur initiale des six paramètres maximum');
-          if (!/^[a-z]{1,10}$/.test(a) || names.has(a) || reserved(a)) throw Error('Paramètre invalide ou déjà défini');
+          if (!/^[a-z]{1,10}$/.test(a) || names.has(a) || cameraName(a) || reserved(a))
+            throw Error('Paramètre invalide ou déjà défini');
           names.add(a);
           params.push(param(a, a, unit(f), min, max, step, initial));
           def[a] = initial;
@@ -123,10 +165,16 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
         case 'point':
         case 'liaison': {
           const polar = key === 'liaison';
-          count(polar ? 4 : 3);
+          count(spatial || polar ? 4 : 3);
           if (!/^[A-Z]$/.test(a) || points.has(a) || points.size >= 10)
             throw Error('Chaque point doit avoir une lettre majuscule distincte (10 maximum)');
           const suffix = a.toLowerCase();
+          if (spatial) {
+            const values = [b, c, d].map(compile);
+            values.forEach((v, i) => define('xyz'.charAt(i) + suffix, v));
+            points.add(a);
+            break;
+          }
           if (polar) {
             const origin = ref(b),
               radius = compile(c),
@@ -166,6 +214,7 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
         }
         case 'trace':
           count(1);
+          traceId = a;
           trace = ref(a);
           break;
         case 'segment':
@@ -201,12 +250,23 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
         const v = rule.value(scope);
         if (!Number.isFinite(v) || Math.abs(v) > limit || (rule.positive && v < 0)) {
           at = rule.line;
+          if (rule.shape)
+            throw Error(
+              'Construction dégénérée (' +
+                rule.shape.kind +
+                ' ' +
+                rule.shape.ids.join('') +
+                ') à t = ' +
+                Number(t.toFixed(4))
+            );
           throw Error('Valeur non définie ou hors limites pour ' + rule.id + ' à t = ' + Number(t.toFixed(4)));
         }
         scope[rule.id] = v;
       }
       return scope;
     }
+    const physical = params.slice();
+    if (spatial) params.push(...camera);
     const grid = samples(duration);
     const times = [...grid];
     if (checkpoint !== undefined) times.push(checkpoint);
@@ -228,6 +288,18 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
     // Coordonnées à temps fixes, réutilisées pour la lecture, le retour en arrière et les changements de cadre.
     let last: Params | undefined;
     let trail: Pt[] = [];
+    let trail3: XYZ[] = [];
+    function spaceScene(t: number, p: Params, scope: Params) {
+      const track: XYZ[] = [];
+      if (traceId && t > 0) {
+        if (!last || physical.some((q) => last?.[q.id] !== p[q.id])) {
+          trail3 = grid.map((time) => coords(traceId, run(time, p)));
+          last = { ...p };
+        }
+        track.push(...trail3.slice(0, Math.ceil((t * 100) / duration)), coords(traceId, scope));
+      }
+      return construction(scope, size, points, shapes, track);
+    }
     function trajectory(t: number, p: Params, current: Params): SceneItem[] {
       const position = trace;
       if (!position || t === 0) return [];
@@ -243,7 +315,7 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
       id: 'libre',
       title,
       params,
-      handles,
+      ...(spatial ? { space: true } : { handles }),
       tmax: () => duration,
       definition: rows.map((r) => r.text.trim()),
       validate,
@@ -264,6 +336,7 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
       scene(t, p) {
         try {
           const scope = run(t, p);
+          if (spatial) return spaceScene(t, p, scope);
           return [...trajectory(t, p, scope), ...objects.map((draw) => draw(scope))];
         } catch {
           return [{ t: 'label', p: [0, 0], text: '\\text{Valeur indéfinie}', color: 3 }];
@@ -285,6 +358,13 @@ export function customSource({ model, params }: Animation) {
   return (
     model.definition
       ?.map((row) => {
+        if (model.space && /^espace\s*:/i.test(row))
+          return (
+            'espace: ' +
+            row.split(';')[0]?.split(':')[1]?.trim() +
+            ' ; ' +
+            camera.map((q) => params[q.id] ?? q.def).join(' ; ')
+          );
         const match = /^param\s*:\s*([a-z]+)\s*;/i.exec(row);
         if (!match) return row;
         const fields = row.split(';');

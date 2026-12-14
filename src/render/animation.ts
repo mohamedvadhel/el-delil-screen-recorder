@@ -182,7 +182,7 @@ class Player {
     if (!spec || value === undefined || !Number.isFinite(value)) return false;
     const previous = this.p[spec.id] ?? spec.def;
     this.p[spec.id] = Math.min(spec.max, Math.max(spec.min, spec.integer ? Math.round(value) : value));
-    if (this.a.model.validate) {
+    if (this.a.model.validate && !(this.a.model.space && cameraKeys.includes(spec.id))) {
       try {
         this.a.model.validate(this.p);
         this.warning.hidden = true;

@@ -86,6 +86,8 @@ Dans **Éditer → Simulations**, choisis une matière ou saisis un mot comme «
 
 Pour réutiliser des réglages dans un autre cours, clique sur **Exporter** dans le lecteur puis sur **Importer** dans la bibliothèque de simulations. Le modèle et ses paramètres sont repris depuis le début de l’expérience. Les notes du professeur restent dans le cours.
 
+**Brouillon 3D** dans **Créer par formules** permet de définir une [construction personnalisée](docs/FORMAT.md#simulation-libre-en-3d). Essaie [les quatre exercices en 3D](lessons/constructions-3d.tableau.md) puis règle la caméra avant l’export JSON.
+
 **Créer par formules** ouvre un exemple modifiable. Colle les équations proposées par ton IA au format [simulation libre](docs/FORMAT.md#simulation-libre-en-2d), puis teste-les avant insertion. Essaie [la roue, les deux mobiles, la cycloïde et la distance minimale](lessons/libre.tableau.md). Le calcul se fait localement.
 
 ## Filmer
