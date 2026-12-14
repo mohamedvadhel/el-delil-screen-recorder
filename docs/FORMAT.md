@@ -232,6 +232,12 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 | `cinetique` | réaction A → B du premier ordre | `c0` 80 mmol/L, `k` 0,3 s⁻¹ | concentration de A |
 | `dilution` | ajout d’eau à une solution de HCl | `va` 20 mL, `ca` 50 mmol/L | concentration en fonction du volume ajouté |
 | `dosage` | dosage de HCl par NaOH | mêmes paramètres et `cb` 50 mmol/L | pH en fonction du volume de base versé |
+| `laplace` | fil horizontal dans un champ tournant | `I` 2 A, `B` 0,3 T, `L` 20 cm | composante Fz en mN selon θ |
+| `rails` | barre mobile sur deux rails | `I` 2 A, `B` 0,3 T | déplacement en m selon t |
+| `forcee` | oscillations forcées en régime permanent | `h` 1 kg/s, `f` 1 Hz | position en cm selon t |
+| `resonance` | réponse en amplitude du même oscillateur | `h` 1 kg/s | amplitude en cm selon f |
+| `rlc` | circuit RLC série sous 6 V efficaces | `R` 20 Ω, `L` 100 mH, `C` 100 µF | intensité efficace en mA selon f |
+| `interferences` | superposition de deux ondes sinusoïdales | `phase` 0° | somme en cm à l’origine selon t |
 | `champe` | électron dans un champ électrique uniforme vertical | `E` 3 kV/m, `v0` 2 Mm/s | y en mm selon t en ns |
 | `champb` | électron dans un champ magnétique uniforme perpendiculaire à la page | `B` 6 mT, `v0` 2 Mm/s | y en mm selon t en ns |
 | `serie` | deux résistances en série | `U` 6 V, `R1` 100 Ω, `R2` 200 Ω, `fermeture` 1 s | charge totale en mC |
@@ -396,6 +402,15 @@ Pour une section, déclarer le solide au préalable avec exactement les mêmes p
 - Dans l’échiquier, `p1` et `p2` indiquent chacun un nombre entier de copies de A, de 0 (aa) à 2 (AA). Les gamètes du premier parent sont en colonnes. Chaque case vaut un quart, sous les hypothèses de ségrégation mendélienne et de fécondation aléatoire. Pₖ est la contribution des k premières cases, lues ligne par ligne. Seul le tableau complet donne la distribution finale.
 - Tirer la sonde au départ pour modifier `x` de 10 à 80 mm. La vitesse `v` varie de 10 à 40 m/s. Après un délai x/v en ms, le profil simplifié passe de −70 à +30 mV en 0,8 ms puis à −80 mV en 1,2 ms avant de revenir au repos en 1,5 ms. Les segments montrent les zones au-dessus et en dessous du repos. Le modèle suppose une conduction uniforme.
 - Le ventricule gauche se contracte à volume constant jusqu’à 8 %, éjecte jusqu’à 40 %, se relâche à volume constant jusqu’à 50 % puis se remplit. Les phases ont des proportions fixes et les variations de volume sont linéaires. Les flèches indiquent les flux et les barres les valves fermées. Régler `fc` de 50 à 120 battements/min, `vtd` de 100 à 150 mL et `vts` de 30 à 80 mL. Le débit en L/min vaut fc × (vtd − vts) / 1000. La durée affichée correspond à un cycle de 60/fc secondes.
+
+**Physique avancée.** Ouvrir [De la force de Laplace aux interférences](../lessons/physique-avancee.tableau.md). Revenir au début avec la touche `0` pour manipuler les points au stylet. Les curseurs restent disponibles pendant la lecture.
+
+- `laplace` utilise un fil orienté vers la droite et un champ B(cos θ, sin θ, 0). La force est perpendiculaire au tableau. En unités SI, Fz = I × L × B × sin θ. Le courant signé varie de −4 à 4 A en tirant le point sous le fil. B va de −0,5 à 0,5 T et L de 10 à 30 cm. Le signe de B inverse la direction de référence. La courbe décrit une succession d’orientations du champ de 0 à 360°. **Masquer les forces** cache aussi cette courbe.
+- `rails` conserve les mêmes plages de courant et de champ. Ici, B positif sort du tableau et I positif monte dans la barre. Sa longueur vaut 0,2 m et sa masse 0,2 kg. Le courant est imposé, sans frottement ni effet de bord. La barre part du repos et x = I L B t²/(2m). Le dessin est schématique. Tirer verticalement la pointe du courant pour l’inverser.
+- `forcee` et `resonance` utilisent une masse de 0,5 kg, un ressort de 20 N/m et une excitation de 0,4 cos(2πft) N. Le point sous le ressort règle l’amortissement visqueux h entre 1 et 4 kg/s. En régime permanent, pour ω = 2πf, l’amplitude en mètres est 0,4 / √((20 − 0,5ω²)² + (hω)²). Le retard de phase est compté positivement. Pour étudier le régime libre amorti, utiliser `ressort` à l’étape 3.
+- `forcee` montre cinq secondes à fréquence fixe de 0,2 à 2 Hz. `resonance` balaie les fréquences de 0 à 2 Hz et place la masse à son élongation maximale. Le segment 2A représente la course totale. Le maximum d’amplitude se trouve à √(40 − 2h²)/(2π) Hz dans cette plage de h. La fréquence propre reste √40/(2π) Hz.
+- `rlc` balaie de 0 à 120 Hz. Tirer le point sous le montage pour régler R de 10 à 60 Ω. L varie de 50 à 200 mH et C de 50 à 200 µF. La barre I indique l’intensité efficace. Le courant est nul en régime permanent à fréquence nulle. Son maximum vaut 6/R ampères à 1/(2π√(LC)) Hz, avec L et C en unités SI. La résistance inclut toutes les pertes ohmiques.
+- `interferences` superpose deux ondes de même sens, même fréquence (1 Hz) et même amplitude (1 cm). La piste règle le déphasage de 0 à 360°. Les deux premières lignes représentent les contributions et la troisième leur somme, chacune sur sa propre ligne d’équilibre. L’amplitude résultante vaut 2|cos(φ/2)| cm. Le graphique suit le bord gauche pendant trois secondes.
 
 **Cours de 7e.** Ouvrir [Cinq expériences de mathématiques](../lessons/maths-7e.tableau.md) ou rechercher « 7e » dans la bibliothèque. La touche `0` ramène au début de l’axe pour déplacer les points au stylet. Pendant la lecture, utiliser les curseurs ou cliquer sur le graphique pour choisir la progression. Les angles sont exprimés en degrés.
 

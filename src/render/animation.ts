@@ -157,6 +157,7 @@ class Player {
       });
     }
     const cp = h('div', 'anim-curve');
+    if (a.model.forceCurve) cp.classList.add('anim-force');
     this.plot = svg('svg', { viewBox: `0 0 ${CW} ${CH}`, preserveAspectRatio: 'xMidYMid meet' });
     this.plotLabels = h('div', 'anim-labels');
     cp.append(this.plot, this.plotLabels);
@@ -715,6 +716,7 @@ class Player {
           break;
         }
         case 'label': {
+          if (it.force && !this.forces) break;
           const [x, y] = this.P(it.p);
           this.label(it.text, x, y, used, this.labels, SW, SH);
           break;

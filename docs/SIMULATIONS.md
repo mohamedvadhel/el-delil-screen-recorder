@@ -6,7 +6,7 @@ La priorité actuelle est la vidéo du professeur. L’élève suit la démonstr
 
 | Besoin | Disponible dans Studio | À vérifier ou à compléter |
 | --- | --- | --- |
-| Choisir une expérience | 50 modèles dans **Éditer → Simulations**. Voir le [catalogue avec les paramètres](FORMAT.md#animation-pilotée). | Rapprocher chaque chapitre du programme mauritanien d’une expérience ou signaler le manque. |
+| Choisir une expérience | 56 modèles dans **Éditer → Simulations**. Voir le [catalogue avec les paramètres](FORMAT.md#animation-pilotée). | Rapprocher chaque chapitre du programme mauritanien d’une expérience ou signaler le manque. |
 | Montrer une variation | Lecture pas à pas, curseurs, courbes et gestes selon le modèle. [Plans inclinés](../lessons/plans-inclines.tableau.md), [cinématique](../lessons/cinematique.tableau.md). | Vérifier sur les vidéos que l’élève voit le geste, la grandeur qui change et la conclusion. |
 | Construire sans formule | [Atelier 3D](FORMAT.md#atelier-visuel-3d) avec distances, angles, aires de triangle, volumes de tétraèdre, projections et intersections. | Les sections d’un solide par un plan restent accessibles par les modèles dédiés et les formules. |
 | Adapter un cas proposé par l’IA | [Consignes de génération](PROMPT-IA.md), paramètres et blocs libres [2D](../lessons/libre.tableau.md) et [3D](../lessons/calculs-3d.tableau.md). | Essayer des énoncés réels. Vérifier les unités, le domaine des formules et au moins un résultat connu avant de filmer. Relever les constructions manquantes. |
@@ -33,7 +33,7 @@ Pour chaque classe et série, relever le chapitre, la référence du programme o
 
 ## Physique-chimie et sciences naturelles à filmer
 
-Les liens ci-dessous mènent à des séances de démonstration. Les classes et séries restent à rattacher aux programmes officiels de ces matières. Le test `tests/unit/programme.test.ts` vérifie que chacun des 50 modèles, mathématiques comprises, apparaît au moins une fois dans les cours d’exemple.
+Les liens ci-dessous mènent à des séances de démonstration. Les classes et séries restent à rattacher aux programmes officiels de ces matières. Le test `tests/unit/programme.test.ts` vérifie que chacun des 56 modèles, mathématiques comprises, apparaît au moins une fois dans les cours d’exemple.
 
 | Séance | Expériences | Geste et observation à filmer |
 | --- | --- | --- |
@@ -41,6 +41,7 @@ Les liens ci-dessous mènent à des séances de démonstration. Les classes et s
 | [Plans inclinés](../lessons/plans-inclines.tableau.md) | Plan simple, poulie et ressort | Modifier la pente et comparer deux essais. Le modèle avec ressort néglige le frottement. |
 | [Forces et énergie](../lessons/forces-energie.tableau.md) | Trois forces, levier, poussée d’Archimède et énergie sur un plan | Immerger le cube et repérer le plateau de poussée. La descente est imposée. |
 | [Le temps en physique](../lessons/temps-physique.tableau.md) | Ressort, pendule simple, chute avec résistance, charge RC, onde, radioactivité | Doubler R puis retrouver la tension de 3,79 V. Comparer ensuite le retard d’une onde à sa période. |
+| [Physique avancée](../lessons/physique-avancee.tableau.md) | Force de Laplace, rails, oscillations libres et forcées, résonances mécanique et électrique, interférences | Masquer la force puis inverser I et B séparément. Comparer les effets de l’amortissement mécanique et de la résistance sur les pics de résonance. |
 | [Électricité](../lessons/electricite.tableau.md) | Électron dans un champ électrique ou magnétique, résistances en série ou en dérivation | Inverser le champ et suivre la déviation. Les circuits utilisent des sources idéales. |
 | [Atome et solutions](../lessons/chimie.tableau.md) | Hydrogène, liaison H₂, cinétique du premier ordre, dilution, dosage | Rejoindre l’équivalence puis faire varier la concentration. La neutralité à l’équivalence dépend ici du couple acide fort et base forte. |
 | [Espace](../lessons/espace.tableau.md) | Méthane et trajectoire hélicoïdale d’un électron, aux étapes 2 et 3 | Tourner la molécule. Distinguer les angles mesurés des angles apparents de la projection. |

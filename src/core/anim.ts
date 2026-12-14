@@ -1,3 +1,4 @@
+import { advanced, oscillations } from './advanced';
 import { rand } from './random';
 import { geometry3d } from './geometry3d';
 import { space } from './space';
@@ -72,6 +73,7 @@ export interface AnimModel {
   components?: (t: number, p: Params) => SceneItem[];
   energies?: CurveSpec[];
   forceReadoutStart?: number;
+  forceCurve?: boolean;
   relativePadding?: number;
   presets?: { label: string; t: number }[];
   checkpoint?: (p: Params) => { label: string; t: number };
@@ -156,6 +158,38 @@ const vec = (a: Pt, d: Pt, label: string, color: 1 | 2 | 3): SceneItem => ({ t: 
 
 /* ---------- modèles ---------- */
 
+function springScene(x: number): SceneItem[] {
+  const X = 4.2 + x * 0.32;
+  return [
+    ...hatch([0, 0], [7.5, 0], [0, -1]),
+    ...hatch([0, 2], [0, 0], [-1, 0]),
+    {
+      t: 'path',
+      pts: [
+        [4.2, -0.6],
+        [4.2, 1.9]
+      ],
+      style: 'dash',
+      color: 1
+    },
+    { t: 'dot', p: [4.2, -0.6], label: 'O', dir: [0, -1], color: 1 },
+    { t: 'path', pts: zigzag([0, 0.45], [X - 0.7, 0.45]), style: 'line', color: 2 },
+    {
+      t: 'path',
+      pts: [
+        [X - 0.7, 0],
+        [X + 0.7, 0],
+        [X + 0.7, 0.9],
+        [X - 0.7, 0.9]
+      ],
+      closed: true,
+      style: 'line',
+      color: 1
+    },
+    { t: 'dot', p: [X, 0.45], dir: [0, 1], color: 3 },
+    vec([4.2, -0.6], [x * 0.32 || 1e-6, 0], 'x', 3)
+  ];
+}
 const ressortX = (p: Params): Float64Array => {
   const k = p.k ?? 20;
   const m = p.m ?? 0.5;
@@ -175,36 +209,7 @@ const ressort: AnimModel = {
   tmax: (p) => clamp(4 * 2 * Math.PI * Math.sqrt((p.m ?? 0.5) / (p.k ?? 20)), 2, 20),
   scene: (t, p) => {
     const x = at(ressortX(p), t);
-    const X = 4.2 + x * 0.32;
-    return [
-      ...hatch([0, 0], [7.5, 0], [0, -1]),
-      ...hatch([0, 2], [0, 0], [-1, 0]),
-      {
-        t: 'path',
-        pts: [
-          [4.2, -0.6],
-          [4.2, 1.9]
-        ],
-        style: 'dash',
-        color: 1
-      },
-      { t: 'dot', p: [4.2, -0.6], label: 'O', dir: [0, -1], color: 1 },
-      { t: 'path', pts: zigzag([0, 0.45], [X - 0.7, 0.45]), style: 'line', color: 2 },
-      {
-        t: 'path',
-        pts: [
-          [X - 0.7, 0],
-          [X + 0.7, 0],
-          [X + 0.7, 0.9],
-          [X - 0.7, 0.9]
-        ],
-        closed: true,
-        style: 'line',
-        color: 1
-      },
-      { t: 'dot', p: [X, 0.45], dir: [0, 1], color: 3 },
-      vec([4.2, -0.6], [x * 0.32 || 1e-6, 0], 'x', 3)
-    ];
+    return springScene(x);
   },
   curve: {
     label: 'x',
@@ -573,6 +578,8 @@ export const MODELS: Readonly<Record<string, AnimModel>> = {
   ...kinematics,
   ...inclines,
   ...statics,
+  ...advanced,
+  ...oscillations(springScene),
   ressort,
   pendule,
   chute,

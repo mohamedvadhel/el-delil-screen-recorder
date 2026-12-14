@@ -178,6 +178,9 @@ k: 20 ; m: 0.5
 - rotation et homothetie de centre O, translation (dx et dy de −4 à 4). Les trois acceptent x et y de −3 à 3 pour le sommet A.
 - atome (hydrogène 1s, probabilité cumulée selon le rayon, aucune orbite), liaison (H₂, r0 100–250 pm, rapprochement imposé), cinetique (A → B, ordre 1, volume fixe, B initialement absent, c0 20–100 mmol/L, k 0,1–1 s⁻¹).
 - HCl à 25 °C, va 10–30 mL, ca 25–100 mmol/L. Choisis dilution pour ajouter de l’eau ou dosage pour ajouter NaOH (cb 25–100 mmol/L). Pour un acide faible, utilise @chimie.
+- Force de Laplace, laplace (I entre −4 et 4 A, B entre −0,5 et 0,5 T, L en cm de 10 à 30, angle balayé automatiquement) ou rails (mêmes I et B, barre de 20 cm et 200 g, courant vertical, B sortant si positif). Les deux donnent la force en mN.
+- Oscillations libres amorties avec ressort, forcées en régime permanent avec forcee (f entre 0,2 et 2 Hz, h de 1 à 4 kg/s), amplitude selon la fréquence avec resonance (h seul, même plage). Les deux derniers fixent m = 0,5 kg, k = 20 N/m et une force excitatrice d’amplitude 0,4 N.
+- rlc (circuit série, R entre 10 et 60 Ω, L entre 50 et 200 mH, C entre 50 et 200 µF, 6 V efficaces, balayage de 0 à 120 Hz), interferences (phase entre 0 et 360°, deux ondes de même sens de 1 cm et 1 Hz).
 - Électron vers la droite, v0 1–4 Mm/s pendant 6 ns. Choisis champe (E vertical de −6 à 6 kV/m, positif vers le haut) ou champb (B de −6 à 6 mT, positif vers le lecteur).
 - Deux résistances idéales en serie ou derivation, U 1–12 V, R1 et R2 50–300 Ω, fermeture 0–4 s, charge en mC sur 5 s. Autre montage, utilise @circuit.
 - troisforces (fx et fy de −8 à 8 N, p 1–12 N), masse de 1 kg au repos, F = (fx, fy), T = (−3, 4) et P = (0, −p) en N.

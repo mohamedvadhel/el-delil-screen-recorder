@@ -660,3 +660,47 @@ test('7e : déplacer le complexe et retrouver les cinq repères du cours', async
     }
   }
 });
+
+test('Laplace, résonances et superposition au tableau', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles('lessons/physique-avancee.tableau.md');
+  const a = page.locator('.card.live .anim');
+  const values = a.locator('.anim-v');
+  const click = async (name: string) => {
+    const button = a.getByRole('button', { name, exact: true });
+    await button.focus();
+    await button.click();
+  };
+  const show = async (i: number, name: string) => {
+    await openStep(page, i);
+    await page.keyboard.press('f');
+    await expect(a.locator('.anim-handle')).toHaveCount(1);
+    await click(name);
+    await expect(a.locator('.katex-error')).toHaveCount(0);
+  };
+  await show(0, 'Champ perpendiculaire');
+  await expect(values.last()).toHaveText('120');
+  await click('Masquer les forces');
+  await expect(a.locator('.anim-curve')).toBeHidden();
+  await expect(values.last()).toBeHidden();
+  await click('Afficher les forces');
+  await a.locator('input').first().fill('-2');
+  await expect(values.last()).toHaveText('−120');
+  await a.locator('input').nth(1).fill('-0.3');
+  await expect(values.last()).toHaveText('120');
+  await click('Demi-tour');
+  await expect(values.last()).toHaveText('0');
+  await show(1, 'Une seconde');
+  await expect(values.nth(1)).toHaveText('0,3');
+  await show(3, 'Une période');
+  await expect(values.nth(2)).toHaveText('6,36');
+  await show(4, 'Amplitude maximale');
+  await expect(values.nth(1)).toHaveText('6,41');
+  await show(5, 'Résonance');
+  await expect(values.nth(1)).toHaveText('300');
+  await a.locator('input').first().fill('40');
+  await expect(values.nth(1)).toHaveText('150');
+  await show(6, 'Crête à l’origine');
+  await expect(values.last()).toHaveText('2');
+  await a.locator('input').first().fill('180');
+  await expect(values.last()).toHaveText('0');
+});

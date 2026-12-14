@@ -120,12 +120,24 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     const drag = async (dx: number, dy: number) => {
       // Deux étapes successives peuvent toutes deux avoir des poignées. Attendre la position
       // de la nouvelle scène dans le repère du PC avant de poser le stylet sur la tablette.
+      await pc.mouse.move(1, 1);
+      await pc
+        .locator('.card.live .anim-scene')
+        .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
       let x = 0,
         y = 0,
         previous = '';
       await expect
         .poll(async () => {
-          const target = await pc.locator('.card.live .anim-handle').first().boundingBox();
+          const target = await pc
+            .locator('.card.live .anim-handle')
+            .first()
+            .evaluate((el) => {
+              const box = el.getBoundingClientRect();
+              // Une poignée peut encore être masquée lors du passage d’une étape à l’autre.
+              if (document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) !== el) return null;
+              return box.toJSON() as { x: number; y: number; width: number; height: number };
+            });
           const [handle] = await ring.evaluateAll((nodes) =>
             nodes.map((el) => {
               const r = el.getBoundingClientRect();
@@ -267,6 +279,16 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await drag(-22, 16);
     await expect(a.locator('input').first()).not.toHaveValue('2');
     await expect(a.locator('input').nth(1)).not.toHaveValue('1');
+    await pc.locator('header input[type=file]').setInputFiles('lessons/physique-avancee.tableau.md');
+    await pc.locator('.ps').first().click();
+    await pc.keyboard.press('f');
+    await expect(tablet.locator('header')).toContainText('Laplace');
+    await drag(-24, 0);
+    await expect(a.locator('input').first()).not.toHaveValue('2');
+    await tablet.getByRole('button', { name: 'Présentateur' }).click();
+    await tablet.getByRole('button', { name: 'Champ perpendiculaire', exact: true }).click();
+    await expect(a.locator('.anim-v').first()).toHaveText('90');
+    await tablet.getByRole('button', { name: 'Tableau', exact: true }).click();
     await pc.locator('header input[type=file]').setInputFiles('lessons/libre.tableau.md');
     await pc.locator('.ps').nth(3).click();
     await pc.keyboard.press('f');

@@ -7,6 +7,12 @@ import { chemistry } from '../core/chemistry';
 
 export const subjects = ['Physique', 'Mathématiques', 'Chimie', 'SVT'];
 const keywords: Record<string, string> = {
+  laplace: 'champ magnétique courant conducteur électromagnétisme',
+  rails: 'force barre mobile magnétique courant',
+  forcee: 'oscillations forcées ressort régime permanent',
+  resonance: 'oscillations fréquence ressort amortissement',
+  rlc: 'électricité bobine condensateur impédance fréquence',
+  interferences: 'superposition ondes déphasage constructive destructive',
   complexe: 'affixe module argument produit rotation 7e',
   asymptotes: 'hyperbole limites fonction inverse 7e',
   ellipse: 'coniques foyers cercle 7e',

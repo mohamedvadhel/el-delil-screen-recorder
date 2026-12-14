@@ -17,7 +17,7 @@ export type SceneItem =
   | { t: 'arc'; c: Pt; r: number; a0: number; a1: number; label?: string; color: Ink }
   /** Point marqué (croix si `mark`), étiquette dans la direction `dir`. */
   | { t: 'dot'; p: Pt; label?: string; dir: Pt; mark?: boolean; color: Ink }
-  | { t: 'label'; p: Pt; text: string; color: Ink }
+  | { t: 'label'; force?: boolean; p: Pt; text: string; color: Ink }
   | { t: 'pause' };
 
 export const add = (p: Pt, q: Pt): Pt => [p[0] + q[0], p[1] + q[1]];
