@@ -39,6 +39,19 @@ export function renderAnimation(b: Sci): HTMLElement {
   return new Player(a).el;
 }
 
+/** Aperçu isolé du tableau et de son présentateur. */
+export function previewAnimation(a: Animation) {
+  const player = new Player(a);
+  player.el.addEventListener('anim-state', (e) => e.stopPropagation());
+  return {
+    mount: (node: HTMLElement) => {
+      node.append(player.el);
+      return () => player.el.remove();
+    },
+    current: () => ({ ...a, params: Object.fromEntries(player.state().params.map((p) => [p.id, p.value])) })
+  };
+}
+
 class Player {
   readonly el: HTMLElement;
   private readonly a: Animation;
@@ -246,6 +259,12 @@ class Player {
         if (this.playing) this.pause();
         else this.play();
         break;
+      case 'checkpoint':
+        // Les paramètres peuvent avoir changé depuis le dernier état reçu par la tablette.
+        if (!this.a.model.checkpoint) return;
+        this.pause();
+        this.seek(this.a.model.checkpoint(this.p).t);
+        break;
       case 'seek':
         if (c.value === undefined || !Number.isFinite(c.value)) return;
         this.pause();
@@ -262,6 +281,7 @@ class Player {
       case 'slow':
         this.speed = SPEEDS[(SPEEDS.indexOf(this.speed) + 1) % SPEEDS.length] ?? 1;
         this.speedBtn.textContent = `${frNumber(this.speed)}×`;
+        this.speedBtn.setAttribute('aria-label', 'Ralenti ' + this.speedBtn.textContent);
         break;
       case 'reset':
         this.pause();
@@ -365,7 +385,7 @@ class Player {
       return b;
     };
     this.playBtn = btn('Lecture', '▶', 'toggle');
-    this.speedBtn = btn('Ralenti', '1×', 'slow');
+    this.speedBtn = btn('Ralenti 1×', '1×', 'slow');
     bar.append(
       btn('Retour au début', '⏮', 'reset'),
       btn('Pas en arrière', '◀', 'back'),
@@ -377,8 +397,10 @@ class Player {
     for (const s of this.a.model.params) {
       const lab = h('label', 'anim-p');
       const name = tex(s.label);
+
       const input = h('input') as HTMLInputElement;
       Object.assign(input, { type: 'range', min: String(s.min), max: String(s.max), step: String(s.step) });
+      input.setAttribute('aria-label', ('Paramètre ' + s.id + ' ' + s.unit).trim());
       input.value = String(this.p[s.id] ?? def[s.id]);
       const out = h('output', '', `${frNumber(this.p[s.id] ?? 0)} ${s.unit}`.trim());
       input.addEventListener('input', () => this.cmd({ action: 'param', id: s.id, value: Number(input.value) }));
@@ -395,7 +417,7 @@ class Player {
     if (checkpoint) {
       const jump = h('button', 'anim-b', checkpoint(this.p).label) as HTMLButtonElement;
       jump.type = 'button';
-      jump.addEventListener('click', () => this.cmd({ action: 'seek', value: checkpoint(this.p).t }));
+      jump.addEventListener('click', () => this.cmd({ action: 'checkpoint' }));
       this.autoBtn = btn('Pause automatique au repère', 'Pause auto', 'auto');
       this.autoBtn.setAttribute('aria-pressed', 'false');
       bar.append(jump, this.autoBtn);

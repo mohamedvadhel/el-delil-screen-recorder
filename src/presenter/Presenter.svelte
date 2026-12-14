@@ -186,7 +186,7 @@
           {#if st.anim.checkpoint}
             {@const point = st.anim.checkpoint}
             <button aria-pressed={st.anim.auto} onclick={() => animTo({ action: 'auto' })}>Pause auto</button>
-            <button onclick={() => animTo({ action: 'seek', value: point.t })}>{point.label}</button>
+            <button onclick={() => animTo({ action: 'checkpoint' })}>{point.label}</button>
           {/if}
           {#each st.anim.params as p (p.id)}
             <label>

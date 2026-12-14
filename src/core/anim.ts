@@ -597,6 +597,7 @@ export type AnimAction =
   | 'auto'
   | 'forces'
   | 'compare'
+  | 'checkpoint'
   | 'seek'
   | 'state';
 export interface AnimCmd {

@@ -80,6 +80,12 @@ docs/         plan, format des cours, prompt pour générer un cours avec une IA
 
 Le bouton **✎ Éditer** ouvre le texte du cours à côté du tableau (au-dessus sur iPad en portrait). Les erreurs sont soulignées à leur ligne dès que la frappe s'arrête, `:::` ou `@` en début de ligne proposent les blocs et les commandes (`Ctrl+Espace` pour toutes les suggestions), et le tableau affiche l'étape où se trouve le curseur. **Nouveau…** part d'un modèle, **Prompt IA** copie le prompt de [docs/PROMPT-IA.md](docs/PROMPT-IA.md), **Télécharger** enregistre le `.tableau.md`. Les modifications sont gardées dans la bibliothèque ; un cours d'exemple modifié devient ton propre cours.
 
+### Ajouter une simulation
+
+Dans **Éditer → Simulations**, choisis une matière ou saisis un mot comme « trajectoire », « génétique » ou « condensateur ». Sélectionne un modèle, essaie ses commandes et règle les curseurs. **Insérer une étape** ajoute la simulation après le bloc du curseur ou à la fin du cours. Hors d’un bloc, Studio propose uniquement la fin du cours. L’annulation de l’éditeur permet de retirer l’étape.
+
+Pour réutiliser des réglages dans un autre cours, clique sur **Exporter** dans le lecteur puis sur **Importer** dans la bibliothèque de simulations. Le modèle et ses paramètres sont repris depuis le début de l’expérience. Les notes du professeur restent dans le cours.
+
 ## Filmer
 
 - **Enregistrer** (ordinateur) : capture de l'onglet, encodage H.264 matériel (WebCodecs) et MP4 écrit au fil de l'eau dans le stockage privé du navigateur, micro en option, 360p, 480p, 720p ou 1080p (débits réglés pour un tableau : environ 7 Mo par minute au plus en 720p, images clés espacées, encodeur réglé pour le texte ; voir `src/record/quality.ts`). Repli automatique sur MediaRecorder. Chaque étape devient un chapitre ; **Mes vidéos** (icône pellicule de l'en-tête) permet de télécharger la vidéo et de copier les chapitres au format YouTube. Les vidéos restent dans l'espace privé du navigateur sur cet appareil : effacer les données du site les supprime, d'où l'intérêt de les télécharger.

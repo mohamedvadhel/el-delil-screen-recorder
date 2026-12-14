@@ -1,0 +1,78 @@
+import { MODELS, type Animation } from '../core/anim';
+import { maths } from '../core/maths';
+import { svt } from '../core/svt';
+import { chemistry } from '../core/chemistry';
+
+export const subjects = ['Physique', 'Mathématiques', 'Chimie', 'SVT'];
+const keywords: Record<string, string> = {
+  svt: 'sciences naturelles vie terre biologie',
+  mitose: 'division cellule chromosome',
+  meiose: 'division chromosome génétique',
+  croisement: 'génétique hérédité punnett',
+  axone: 'nerf neurone message nerveux',
+  coeur: 'cœur cardiaque sang',
+  tangente: 'fonction pente polynôme',
+  integrale: 'aire fonction primitive',
+  binomiale: 'probabilités',
+  parabole: 'trajectoire sommet projectile',
+  levier: 'moment force',
+  rc: 'circuit électrique',
+  serie: 'circuit électrique',
+  derivation: 'circuit électrique parallèle',
+  dosage: 'acide base ph titrage',
+  dilution: 'solution concentration',
+  cinetique: 'réaction vitesse',
+  atome: 'électron',
+  mru: 'cinématique',
+  mruv: 'cinématique accélération',
+  mcu: 'cinématique',
+  plan: 'mécanique frottement',
+  poulie: 'mécanique frottement',
+  planressort: 'mécanique frottement'
+};
+const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('œ', 'oe');
+export const catalog = Object.values(MODELS)
+  .map((model) => {
+    const id = model.id;
+    const subject = Object.hasOwn(maths, id)
+      ? 'Mathématiques'
+      : Object.hasOwn(svt, id)
+        ? 'SVT'
+        : Object.hasOwn(chemistry, id)
+          ? 'Chimie'
+          : 'Physique';
+    const words = normalize(
+      [model.title, id, subject, keywords[id], subject === 'SVT' ? keywords['svt'] : ''].join(' ')
+    );
+    return { model, subject, words };
+  })
+  .sort((a, b) => a.model.title.localeCompare(b.model.title, 'fr'));
+export function search(query: string, subject: string) {
+  const terms = normalize(query.trim()).split(/\s+/);
+  return catalog.filter((item) => (!subject || item.subject === subject) && terms.every((t) => item.words.includes(t)));
+}
+
+// Une nouvelle étape indépendante évite de couper une formule, une note ou un bloc scientifique.
+export function stepEnd(doc: string, head: number) {
+  let start: number | undefined;
+  for (const match of doc.matchAll(/^:::.*$/gm)) {
+    const end = match.index + match[0].length;
+    if (/^:::\s*$/.test(match[0])) {
+      if (start !== undefined && head >= start && head <= end) return end;
+      start = undefined;
+    } else start = match.index;
+  }
+  return doc.length;
+}
+
+export function stepSource({ model, params, courbe }: Animation) {
+  const fields = model.params.map((s) => s.id + '=' + (params[s.id] ?? s.def));
+  return [
+    '::: etape ' + model.title,
+    '@animation',
+    'modele: ' + model.id + (fields.length ? ' | ' + fields.join(' ; ') : ''),
+    ...(courbe ? [] : ['courbe: non']),
+    '@fin',
+    ':::'
+  ].join('\n');
+}

@@ -21,7 +21,19 @@ export interface PenPoint {
 }
 export type Input = PenPoint | ToBoard | { type: 'tool'; key: string };
 const commands = ['primary', 'back', 'pause', 'finish', 'rec-pause', 'rec-stop'];
-const anim = ['toggle', 'step', 'back', 'slow', 'reset', 'components', 'energy', 'auto', 'forces', 'compare'];
+const anim = [
+  'toggle',
+  'step',
+  'back',
+  'slow',
+  'reset',
+  'components',
+  'energy',
+  'auto',
+  'forces',
+  'compare',
+  'checkpoint'
+];
 export const tools = [
   ['d', 'Stylo'],
   ['h', 'Surligneur'],

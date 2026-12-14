@@ -192,7 +192,7 @@
   /** Animation de l'étape en cours, sinon la dernière affichée. */
   const liveAnim = (): HTMLElement | null =>
     document.querySelector<HTMLElement>('.card.live .anim') ??
-    [...document.querySelectorAll<HTMLElement>('.anim')].pop() ??
+    [...document.querySelectorAll<HTMLElement>('.card .anim')].pop() ??
     null;
   function animCmd(cmd: AnimCmd): boolean {
     const el = liveAnim();

@@ -52,6 +52,9 @@ test('éditeur', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Texte du cours' })).toBeVisible();
   // la zone qui défile contient le texte éditable (atteint par Tab), qu'axe ne voit pas dans le shadow DOM
   expect(await audit(page, '.ed', ['scrollable-region-focusable'])).toEqual([]);
+  await page.getByRole('button', { name: 'Simulations', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Simulations' })).toBeVisible();
+  expect(await audit(page, 'dialog[open]')).toEqual([]);
 });
 
 test('clavier : aide avec ?, focus toujours visible', async ({ page, browserName }) => {

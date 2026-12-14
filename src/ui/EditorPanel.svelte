@@ -13,7 +13,7 @@
   import type { ParseRequest, ParseResponse } from '../workers/parse.worker';
   import prompt from '../../docs/PROMPT-IA.md?raw';
   import { lessonFileName, saveBlob } from './files';
-  import { ChevronDown, Download, FilePlus, Sparkles, X } from './icons';
+  import { ChevronDown, Download, FilePlus, Sparkles, SquarePlay, X } from './icons';
 
   interface Props {
     source: string;
@@ -206,6 +206,34 @@
     void saveBlob(new Blob([src], { type: 'text/markdown' }), lessonFileName(title));
   }
 
+  let simulations = $state.raw<{ doc: string; head: number }>();
+  function openSimulations() {
+    if (view) simulations = { doc: view.state.doc.toString(), head: view.state.selection.main.head };
+  }
+  function insertStep(step: string, from: number) {
+    if (!view) return;
+    if (view.state.doc.toString() !== simulations?.doc) {
+      simulations = undefined;
+      notice = 'Le cours a changé. Rouvre les simulations pour choisir le nouvel emplacement.';
+      return;
+    }
+
+    const insert = (from ? '\n\n' : '') + step + '\n';
+    view.dispatch({
+      changes: { from, insert },
+      selection: { anchor: from + insert.length - 1 },
+      scrollIntoView: true,
+      userEvent: 'input.simulation'
+    });
+    clearTimeout(editTimer);
+    clearTimeout(cursorTimer);
+    lastSent = view.state.doc.toString();
+    onedit(lastSent);
+    oncursor(view.state.doc.lineAt(view.state.selection.main.head).number);
+    simulations = undefined;
+    queueMicrotask(() => view?.focus());
+  }
+
   function fromTemplate(id: string): void {
     const tpl = TEMPLATES.find((x) => x.id === id);
     if (tpl) onnew(tpl.source);
@@ -245,6 +273,7 @@
         {#each TEMPLATES as tpl (tpl.id)}<option value={tpl.id}>{tpl.name}</option>{/each}
       </select>
     </label>
+    <button class="btn" onclick={openSimulations}><SquarePlay size={16} />Simulations</button>
     <button class="btn" onclick={() => void copyPrompt()} title="Copier le prompt pour générer un cours avec une IA">
       <Sparkles size={16} />Prompt IA
     </button>
@@ -259,6 +288,18 @@
     de ligne pour les blocs et les commandes
   </p>
 </section>
+
+{#if simulations}
+  {#await import('./Simulations.svelte')}
+    <p class="notice" role="status">Ouverture des simulations…</p>
+  {:then module}
+    <module.default target={simulations} insert={insertStep} close={() => (simulations = undefined)} />
+  {:catch}
+    <p class="notice" role="alert">
+      Bibliothèque indisponible. <button onclick={() => (simulations = undefined)}>Fermer</button>
+    </p>
+  {/await}
+{/if}
 
 <style>
   .ed {

@@ -97,3 +97,53 @@ test('aperçu : le curseur dans une étape l’affiche au tableau', async ({ pag
   await page.keyboard.press('ControlOrMeta+End');
   await expect(page.locator('.stat')).toContainText('correction terminée');
 });
+
+test('bibliothèque de simulations, réglages, insertion et annulation', async ({ page, browserName }) => {
+  await page
+    .locator('.cm-line', { hasText: /^::: enonce/ })
+    .first()
+    .click();
+  const open = page.getByRole('button', { name: 'Simulations', exact: true });
+  await open.click();
+  const d = page.getByRole('dialog', { name: 'Simulations' });
+  await d.getByRole('button', { name: 'Chimie', exact: true }).click();
+  const q = d.getByRole('searchbox');
+  await q.fill('pendule');
+  await expect(d.getByText('Aucune simulation trouvée.', { exact: false })).toBeVisible();
+  await d.getByRole('button', { name: 'Physique', exact: true }).click();
+  await d.getByRole('button', { name: /Pendule simple/ }).click();
+  const a = d.locator('.anim');
+  await expect(a).toHaveAttribute('aria-label', /Pendule simple/);
+  await a.locator('input').first().fill('1.5');
+  await d.getByRole('button', { name: 'Insérer une étape' }).click();
+  await expect(d).toBeHidden();
+  await expect(editor(page)).toContainText('modele: pendule | L=1.5');
+  await expect(page.locator('.ps').first()).toContainText('Pendule simple');
+  await expect(status(page)).toHaveText('Aucune erreur');
+  if (browserName === 'chromium') {
+    await page.keyboard.press('Control+z');
+    await expect(page.locator('.ps').first()).not.toContainText('Pendule simple');
+  }
+});
+test('réimporte les réglages JSON et refuse un modèle inconnu', async ({ page }) => {
+  await page.getByRole('button', { name: 'Simulations', exact: true }).click();
+  const d = page.getByRole('dialog', { name: 'Simulations' });
+  const load = (model: string) =>
+    d.locator('input[type=file]').setInputFiles({
+      name: 'essai.simulation.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({ format: 'el-delil.simulation', version: 1, model, params: { p: 0.35 }, courbe: false })
+      )
+    });
+  await load('inconnu');
+  await expect(d.getByRole('alert')).toBeVisible();
+  await load('binomiale');
+  await expect(d.getByText('Réglages importés')).toBeVisible();
+  await expect(d.locator('.anim input').first()).toHaveValue('0.35');
+  await expect(d.locator('.anim-curve')).toHaveCount(0);
+  await d.getByRole('button', { name: 'Insérer une étape' }).click();
+  await expect(editor(page)).toContainText('modele: binomiale | p=0.35');
+  await expect(editor(page)).toContainText('courbe: non');
+  await expect(page.locator('.ps').last()).toContainText('Loi binomiale');
+});

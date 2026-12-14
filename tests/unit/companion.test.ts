@@ -11,6 +11,7 @@ it.each(['ink', 'drag'])('le geste %s utilise des fractions finies de la vidéo'
 it('la tablette dispose d’un vocabulaire limité de commandes', () => {
   expect(validInput({ type: 'tool', key: 'd' })).toBe(true);
   expect(validInput({ type: 'cmd', cmd: 'primary' })).toBe(true);
+  expect(validInput({ type: 'anim', cmd: { action: 'checkpoint' } })).toBe(true);
   expect(validInput({ type: 'anim', cmd: { action: 'param', id: 'angle', value: 40 } })).toBe(true);
   for (const v of [
     null,

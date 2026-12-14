@@ -304,7 +304,7 @@ Les options d’affichage et de pause restent locales à la démonstration. L’
 {"format":"el-delil.simulation","version":1,"model":"parabole","params":{"h":0,"g":10,"v0":10,"angle":30},"courbe":true}
 ```
 
-Les clés et unités des paramètres suivent le modèle ci-dessus. Chaque paramètre est obligatoire, même à sa valeur par défaut. Le lecteur de référence `decodeSimulation` dans `src/core/simulation-file.ts` vérifie version, modèle, ensemble des paramètres et bornes. Toute évolution incompatible de ces conventions demandera une nouvelle version. L’intégration mobile et l’interface d’import restent à développer.
+Les clés et unités des paramètres suivent le modèle ci-dessus. Chaque paramètre est obligatoire, même à sa valeur par défaut. Le lecteur de référence `decodeSimulation` dans `src/core/simulation-file.ts` vérifie version, modèle, ensemble des paramètres et bornes. Toute évolution incompatible de ces conventions demandera une nouvelle version. Dans **Éditer → Simulations → Importer**, choisir un fichier JSON de 64 Ko maximum. Studio valide le fichier localement puis affiche un aperçu réglable. **Insérer une étape** écrit un bloc `@animation` avec les paramètres courants et conserve `courbe: non` si la courbe était masquée à l’export. La position de lecture et les essais de comparaison restent temporaires. L’intégration mobile reste à développer.
 
 ## Chimie
 
