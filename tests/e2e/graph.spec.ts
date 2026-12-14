@@ -598,3 +598,26 @@ test('Géométrie 3D : comparer les positions exactes du cours', async ({ page, 
     }
   }
 });
+
+test('Calculs 3D : mesures et sections indépendantes de la vue', async ({ page, browserName }) => {
+  await page.locator('header input[type=file]').setInputFiles('lessons/calculs-3d.tableau.md');
+  const a = page.locator('.card.live .anim');
+  const values = a.locator('.anim-v');
+  for (const [i, result] of ['2,4', '90', '12,57', '5,2', '1,5'].entries()) {
+    await openStep(page, i);
+    await page.keyboard.press('f');
+    await expect(a.locator('.orbit')).toBeVisible();
+    await expect(a.locator('.katex-error')).toHaveCount(0);
+    if (browserName === 'webkit') continue;
+    const jump = a.getByRole('button', { name: 'Repère', exact: true });
+    await jump.focus();
+    await jump.click();
+    await expect(values.last()).toHaveText(result);
+    await a.getByRole('button', { name: 'Face', exact: true }).click();
+    await expect(values.last()).toHaveText(result);
+    if (i === 2) {
+      await a.getByRole('slider', { name: /Paramètre r/ }).fill('1');
+      await expect(values.last()).toHaveText('3,14');
+    }
+  }
+});

@@ -19,7 +19,8 @@ point: B ; 2 ; -1 ; -1
 point: C ; -2 ; 2 ; -1
 point: D ; xa ; ya ; za+1+v*t
 tetraedre: A ; B ; C ; D
-mesure: volume ; (xb-xa)*(yc-ya)*(zd-za)/6 ; cm³
+distance: h ; D ; A ; B ; C
+mesure: volume ; (xb-xa)*(yc-ya)*h/6 ; cm³
 repere: 2
 @fin
 :::

@@ -200,7 +200,9 @@ repere: 3
 - Durée de 0.1 à 120 s, t en secondes. 40 lignes maximum. Déclare les variables avant usage, noms distincts de 1 à 10 lettres minuscules. param: nom ; min ; max ; pas ; initial ; unité (6 maximum). relation: nom ; expression. Utilise + - * / ^, sin, cos, sqrt, abs, exp, ln, pi et les parenthèses. Angles en radians.
 - De 1 à 10 points de nom majuscule unique. point: P ; x ; y définit xp et yp. liaison: B ; A ; longueur ; angle crée B depuis A. segment: A ; B ou vecteur: A ; B relient deux points existants. cercle: A ; rayon. trace: A montre sa trajectoire (une par scène). Une seule mesure obligatoire. Repère facultatif à temps fixe. Conserve les formules définies sur toute la durée.
 
-- En 3D, garde « modele: libre » et ajoute « espace: 5 » (rayon du cadre centré sur l’origine, à adapter). Écris « point: A ; x ; y ; z » avec trois formules. Réutilise xa, ya, za. Garde segment, vecteur, trace et mesure. Remplace les constructions 2D liaison et cercle par les directives adaptées. Droite et pavé utilisent deux points distincts, plan trois points non alignés, tetraedre quatre points non coplanaires. Pour pave, les trois coordonnées des sommets opposés doivent différer. Pour sphere, donne le centre et le rayon strictement positif. Exprime les intersections et projections par des formules. Ne réutilise pas azimut, elevation ou zoom comme variables.
+- En 3D, garde « modele: libre » et ajoute « espace: 5 » (rayon du cadre centré sur l’origine, à adapter). Écris « point: A ; x ; y ; z » avec trois formules. Réutilise xa, ya, za. Garde segment, vecteur, trace et mesure. Remplace les constructions 2D liaison et cercle par les directives adaptées. Droite et pavé utilisent deux points distincts, plan trois points non alignés, tetraedre quatre points non coplanaires. Pour pave, les trois coordonnées des sommets opposés doivent différer. Pour sphere, donne le centre et le rayon strictement positif. Ne réutilise pas azimut, elevation ou zoom comme variables.
+
+- En 3D, réutilise les points déjà déclarés. « projection: H ; M ; A ; B » projette M sur la droite AB, ajoute « ; C » pour le plan ABC. « intersection: I ; A ; B ; C ; D » coupe AB et CD, ajoute « ; E » pour couper AB avec le plan CDE. Le point doit être unique à tout instant. « distance: d ; M ; A » calcule MA, ajoute B pour la distance à AB, puis C pour la distance au plan ABC. « angle: alpha ; A ; B ; C » donne ABC en degrés, sommet B. Pour une coupe du plan ABC, déclare d’abord le solide puis écris « section: aire ; A ; B ; C ; sphere ; O » ou remplace « sphere ; O » par « pave ; P ; Q » ou « tetraedre ; P ; Q ; R ; S » dans le même ordre. Réutilise le résultat dans mesure. « masquer: A ; B ; C » cache les points auxiliaires.
 
 @animation
 modele: libre
@@ -212,8 +214,10 @@ point: C ; -2 ; 2 ; 0
 point: M ; 0 ; 0 ; t-2
 plan: A ; B ; C
 droite: A ; C
-vecteur: B ; M
-mesure: distance ; abs(zm) ; cm
+projection: H ; M ; A ; B ; C
+segment: M ; H
+distance: d ; M ; H
+mesure: distance ; d ; cm
 repere: 2
 @fin
 

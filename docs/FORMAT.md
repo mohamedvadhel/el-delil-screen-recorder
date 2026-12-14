@@ -337,7 +337,26 @@ La directive `espace: rayon` active la 3D et fixe le cadrage autour de (0,0,0). 
 | `pave: A ; B` | Pavé droit parallèle aux axes. Les sommets opposés diffèrent sur chaque axe. |
 | `sphere: O ; rayon` | Contour et équateur de la sphère de centre O. Rayon strictement positif. |
 
-Le temps, les paramètres, les relations, la mesure et les limites du modèle 2D restent applicables. Les constructions doivent rester définies durant la lecture. Écrire explicitement les coordonnées des intersections et des projections. Les directives `liaison` et `cercle` sont réservées à la 2D. L’export JSON v2 conserve aussi la caméra courante. Un lecteur doit comprendre la directive `espace` pour rejouer ces fichiers.
+Le temps, les paramètres, les relations, la mesure et les limites du modèle 2D restent applicables. Les constructions doivent rester définies durant la lecture. Les directives `liaison` et `cercle` sont réservées à la 2D. L’export JSON v2 conserve aussi la caméra courante. Un lecteur doit comprendre la directive `espace` pour rejouer ces fichiers.
+
+### Calculs géométriques automatiques
+
+Dans une simulation libre avec `espace`, les calculs suivent les positions à chaque instant, indépendamment de la caméra. Les lettres désignent des points déclarés plus haut. [Cinq exercices](../lessons/calculs-3d.tableau.md) illustrent les commandes.
+
+| Directive | Résultat |
+|---|---|
+| `projection: H ; M ; A ; B` | Projeté orthogonal de M sur la droite AB. Ajouter `; C` pour le plan ABC. |
+| `intersection: I ; A ; B ; C ; D` | Point commun aux droites AB et CD. Ajouter `; E` pour l’intersection de AB et du plan CDE. |
+| `distance: d ; M ; A` | Longueur MA. Ajouter `; B` pour la distance à la droite AB, puis `; C` pour la distance au plan ABC. |
+| `angle: alpha ; A ; B ; C` | Angle non orienté ABC, sommet B, de 0 à 180 degrés. Pour les fonctions trigonométriques, utiliser `alpha*pi/180`. |
+| `section: aire ; A ; B ; C ; sphere ; O` | Coupe par le plan ABC de la sphère de centre O, avec calcul de l’aire du disque. |
+| `section: aire ; A ; B ; C ; pave ; P ; Q` | Coupe du pavé de sommets opposés P et Q, avec calcul de l’aire du polygone. |
+| `section: aire ; A ; B ; C ; tetraedre ; P ; Q ; R ; S` | Coupe du tétraèdre PQRS et aire du polygone. |
+| `masquer: A ; B ; C` | Masque les points et leurs noms, tout en conservant les constructions qui les utilisent. |
+
+Les points calculés donnent accès à leurs coordonnées (par exemple `xh`, `yh`, `zh`). Utiliser les résultats numériques dans une formule telle que `mesure: surface ; aire ; cm²`. Les droites et plans sont infinis pour le calcul. Les directives `droite` et `plan` servent à les afficher. Une intersection sans point unique, des directions nulles ou un plan indéterminé rendent le réglage invalide. Les mêmes limites d’échantillonnage que pour les formules s’appliquent.
+
+Pour une section, déclarer le solide au préalable avec exactement les mêmes points dans le même ordre. Une coupe vide, ponctuelle ou réduite à une arête a une aire nulle. La figure distingue les contacts par un point ou un segment. Deux sphères de même centre doivent employer des noms de points distincts.
 
 **Sciences naturelles.** Ouvrir [Du chromosome au cœur](../lessons/svt.tableau.md). Les modèles schématiques illustrent des relations de cours. Le curseur en pourcentage indique la progression de la scène.
 

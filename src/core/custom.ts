@@ -1,3 +1,4 @@
+import { angle, intersection, projectPoint, section, sub } from './spatial';
 import { camera, type XYZ } from './space';
 import { arities, construction, coords, validShape, type Shape } from './construction';
 import type { Animation, AnimModel, Params, ParamSpec } from './anim';
@@ -31,6 +32,7 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
     const names = new Set(['t']);
     const cameraName = (id: string) => spatial && camera.some((p) => p.id === id);
     const points = new Set<string>();
+    const hidden = new Set<string>();
     const params: ParamSpec[] = [];
     const rules: Rule[] = [];
     const objects: ((s: Params) => SceneItem)[] = [];
@@ -56,6 +58,10 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
       const key = id.toLowerCase();
       return (s: Params): Pt => [s['x' + key] ?? NaN, s['y' + key] ?? NaN];
     };
+    function checkPoint(a: string) {
+      if (!/^[A-Z]$/.test(a) || points.has(a) || points.size >= 10)
+        throw Error('Chaque point doit avoir une lettre majuscule distincte (10 maximum)');
+    }
     for (const r of rows) {
       at = r.line;
       if (r.text.length > 240 || /[\r\n]/.test(r.text)) throw Error('Ligne trop longue ou invalide');
@@ -71,6 +77,67 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
       if (['modele', 'titre', 'duree', 'repere', 'mesure', 'courbe', 'trace', 'espace'].includes(key)) {
         if (seen.has(key)) throw Error('Directive répétée « ' + key + ' »');
         seen.add(key);
+      }
+      if (spatial && key === 'masquer') {
+        fields.forEach(ref);
+        fields.forEach((id) => hidden.add(id));
+        continue;
+      }
+      if (spatial && ['projection', 'intersection', 'distance', 'angle', 'section'].includes(key)) {
+        const ids = fields.slice(1);
+        if (key === 'section') {
+          count(6, 9);
+          const matches = shapes.filter(
+            (q) =>
+              ['sphere', 'tetraedre', 'pave'].includes(q.kind) &&
+              q.kind === e &&
+              q.ids.join(';') === fields.slice(5).join(';')
+          );
+          if (matches.length > 1) throw Error('Plusieurs solides correspondent à cette section');
+          const solid = matches[0];
+          if (!solid) throw Error('Déclarer le solide avant la section avec les mêmes sommets');
+          const plane = [b, c, d];
+          plane.forEach(ref);
+          shapes.push({ kind: key, ids: plane, cut: solid });
+          define(
+            a,
+            (s) =>
+              section(
+                coords(b, s),
+                coords(c, s),
+                coords(d, s),
+                solid.ids.map((id) => coords(id, s)),
+                solid.radius ? s[solid.radius] : undefined,
+                false
+              ).area
+          );
+          continue;
+        }
+        ids.forEach(ref);
+        if (key === 'angle') {
+          count(4);
+          shapes.push({ kind: key, ids });
+          define(a, (s) => angle(coords(b, s), coords(c, s), coords(d, s)));
+          continue;
+        }
+        const foot = (s: Params) =>
+          projectPoint(coords(b, s), coords(c, s), coords(d, s), e ? coords(e, s) : undefined);
+        if (key === 'distance') {
+          count(3, 5);
+          define(a, (s) => Math.hypot(...sub(coords(b, s), d ? foot(s) : coords(c, s))));
+          continue;
+        }
+        if (key === 'projection') count(4, 5);
+        else count(5, 6);
+        checkPoint(a);
+        const value =
+          key === 'projection'
+            ? foot
+            : (s: Params) =>
+                intersection(coords(b, s), coords(c, s), coords(d, s), coords(e, s), f ? coords(f, s) : undefined);
+        for (const axis of [0, 1, 2] as const) define('xyz'.charAt(axis) + a.toLowerCase(), (s) => value(s)[axis]);
+        points.add(a);
+        continue;
       }
       const arity = arities.get(key);
       if (spatial && arity) {
@@ -166,8 +233,7 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
         case 'liaison': {
           const polar = key === 'liaison';
           count(spatial || polar ? 4 : 3);
-          if (!/^[A-Z]$/.test(a) || points.has(a) || points.size >= 10)
-            throw Error('Chaque point doit avoir une lettre majuscule distincte (10 maximum)');
+          checkPoint(a);
           const suffix = a.toLowerCase();
           if (spatial) {
             const values = [b, c, d].map(compile);
@@ -247,7 +313,16 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
     function run(t: number, p: Params) {
       const scope: Params = { ...def, ...p, t };
       for (const rule of rules) {
-        const v = rule.value(scope);
+        let v: number;
+        try {
+          v = rule.value(scope);
+        } catch (err) {
+          at = rule.line;
+          throw Error(
+            (err instanceof Error ? err.message : 'Construction impossible') + ' à t = ' + Number(t.toFixed(4)),
+            { cause: err }
+          );
+        }
         if (!Number.isFinite(v) || Math.abs(v) > limit || (rule.positive && v < 0)) {
           at = rule.line;
           if (rule.shape)
@@ -265,6 +340,7 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
       }
       return scope;
     }
+    const visible = new Set([...points].filter((id) => !hidden.has(id)));
     const physical = params.slice();
     if (spatial) params.push(...camera);
     const grid = samples(duration);
@@ -298,7 +374,7 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
         }
         track.push(...trail3.slice(0, Math.ceil((t * 100) / duration)), coords(traceId, scope));
       }
-      return construction(scope, size, points, shapes, track);
+      return construction(scope, size, visible, shapes, track);
     }
     function trajectory(t: number, p: Params, current: Params): SceneItem[] {
       const position = trace;

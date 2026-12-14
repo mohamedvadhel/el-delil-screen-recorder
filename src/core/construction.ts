@@ -1,3 +1,4 @@
+import { angle, sub, shift, dot, cross, unit, section } from './spatial';
 import type { Params } from './anim';
 import type { SceneItem } from './scene';
 import { view, type XYZ } from './space';
@@ -11,20 +12,11 @@ export const arities = new Map([
   ['pave', 2],
   ['sphere', 1]
 ]);
-export type Shape = { kind: string; ids: string[]; radius?: string };
+export type Shape = { kind: string; ids: string[]; radius?: string; cut?: Shape };
 export function coords(id: string, s: Params): XYZ {
   const n = id.toLowerCase();
   return [s['x' + n] ?? NaN, s['y' + n] ?? NaN, s['z' + n] ?? NaN];
 }
-const sub = ([x, y, z]: XYZ, [a, b, c]: XYZ): XYZ => [x - a, y - b, z - c];
-const shift = ([x, y, z]: XYZ, [a, b, c]: XYZ, k: number): XYZ => [x + k * a, y + k * b, z + k * c];
-const dot = ([x, y, z]: XYZ, [a, b, c]: XYZ) => x * a + y * b + z * c;
-const cross = ([x, y, z]: XYZ, [a, b, c]: XYZ): XYZ => [y * c - z * b, z * a - x * c, x * b - y * a];
-const unit = (v: XYZ): XYZ => {
-  const len = Math.hypot(...v);
-  if (len === 0) throw Error('Direction indéfinie');
-  return [v[0] / len, v[1] / len, v[2] / len];
-};
 export function validShape({ kind, ids, radius }: Shape, s: Params) {
   const [a, b, c, d] = ids.map((id) => coords(id, s));
   if (radius) return (s[radius] ?? 0) > 0;
@@ -49,6 +41,19 @@ export function construction(s: Params, size: number, points: Set<string>, shape
   for (const shape of shapes) {
     const [a, b, c, d] = shape.ids.map((id) => coords(id, s));
     if (!a) continue;
+    if (shape.cut && b && c) {
+      const solid = shape.cut;
+      const { points: cut } = section(
+        a,
+        b,
+        c,
+        solid.ids.map((id) => coords(id, s)),
+        solid.radius ? s[solid.radius] : undefined
+      );
+      if (cut.length > 1) out.push(path(cut, 3, false, cut.length > 2));
+      if (cut.length <= 6) for (const p of cut) out.push({ t: 'dot', p: project(p), dir: [0, 1], color: 3 });
+      continue;
+    }
     if (shape.radius) {
       const r = s[shape.radius] ?? 0;
       out.push({ t: 'circle', c: project(a), r: r / size, color: 2, style: 'line' });
@@ -67,6 +72,27 @@ export function construction(s: Params, size: number, points: Set<string>, shape
     }
     if (!b) continue;
     switch (shape.kind) {
+      case 'angle': {
+        if (!c) break;
+        const ba = sub(a, b),
+          bc = sub(c, b),
+          u = unit(ba),
+          n = cross(u, unit(bc));
+        if (Math.hypot(...n) < 1e-12) break;
+        const v = cross(unit(n), u);
+        const r = Math.min(size * 0.17, Math.hypot(...ba) * 0.5, Math.hypot(...bc) * 0.5);
+        const end = (angle(a, b, c) * Math.PI) / 180;
+        out.push(
+          path(
+            Array.from({ length: 33 }, (_, i) => {
+              const t = (end * i) / 32;
+              return shift(shift(b, u, r * Math.cos(t)), v, r * Math.sin(t));
+            }),
+            3
+          )
+        );
+        break;
+      }
       case 'segment':
         out.push(path([a, b]));
         break;
