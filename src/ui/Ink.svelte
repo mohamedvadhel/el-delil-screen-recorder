@@ -59,10 +59,11 @@
     /** Étape en cours (-1 avant le début) : cible de la touche B. */
     step: number;
     skin: string;
+    onfigure: (line: number) => void;
     /** Choix ou modification d'une image : la vidéo est mise en pause pendant ce temps. */
     onediting?: (on: boolean) => void;
   }
-  const { stage, col, lesson, lessonId, step, skin, onediting }: Props = $props();
+  const { onfigure, stage, col, lesson, lessonId, step, skin, onediting }: Props = $props();
 
   let dry: HTMLCanvasElement | undefined = $state();
   let wet: HTMLCanvasElement | undefined = $state();
@@ -99,6 +100,25 @@
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
   // instruments de géométrie (chargés à la première ouverture du panneau)
   let Geo = $state<typeof import('./Geometrie.svelte').default | null>(null);
+  let Atelier = $state<typeof import('./Atelier.svelte').default | null>(null);
+  let workshop = $state<import('./Atelier.svelte').default>();
+  let figureLine = $state<number | null>(null);
+  async function openFigure(line = 0) {
+    Atelier ??= (await import('./Atelier.svelte')).default;
+    geoOpen = false;
+    ink.tool = 'none';
+    figureLine = line;
+  }
+  $effect(() => {
+    const el = col;
+    const edit = (e: Event) => void openFigure((e as CustomEvent<number>).detail);
+    el?.addEventListener('edit-figure', edit);
+    return () => el?.removeEventListener('edit-figure', edit);
+  });
+  $effect(() => {
+    void lessonId;
+    figureLine = null;
+  });
   let geoOpen = $state(false);
   let guideFn: ((x: number, y: number) => Guided | null) | null = null;
   const pointer = { x: -1, y: -1 };
@@ -562,7 +582,7 @@
       // palette, panneaux et barres au-dessus du tableau : ce ne sont pas des clics sur l'image
       if (
         (e.target as Element | null)?.closest(
-          'button, input, .inkbar, .tray, .recallbar, .pagebar, .pic-toast, .instruments'
+          'button, input, .inkbar, .tray, .recallbar, .pagebar, .pic-toast, .instruments, .atelier'
         )
       )
         return;
@@ -682,6 +702,11 @@
 
   /** Raccourcis des annotations ; renvoie true si la touche a été utilisée. */
   export function key(e: KeyboardEvent): boolean {
+    if (workshop) {
+      workshop.key(e);
+      if (e.key === 'Tab') return false;
+      return true;
+    }
     const k = e.key.toLowerCase();
     if (editing) {
       if (e.ctrlKey || e.metaKey) return false;
@@ -967,6 +992,7 @@
 {#if Geo && stage && col}
   <Geo
     open={geoOpen}
+    create={() => void openFigure()}
     {stage}
     {col}
     fond={ink.fond}
@@ -977,6 +1003,16 @@
   />
 {/if}
 
+{#if Atelier && figureLine !== null}
+  <Atelier
+    bind:this={workshop}
+    line={figureLine}
+    close={(line) => {
+      figureLine = null;
+      if (line) onfigure(line);
+    }}
+  />
+{/if}
 {#if ink.saveError}<p class="ink-err" role="alert">{ink.saveError}</p>{/if}
 
 <style>

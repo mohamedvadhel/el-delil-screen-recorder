@@ -78,7 +78,7 @@
     if (phase === 'down') {
       if (
         pointer !== null ||
-        (mirror.tool === 'none' && !mirror.state.anim) ||
+        (mirror.tool === 'none' && !mirror.state.anim && !mirror.workshop) ||
         e.button !== 0 ||
         x < 0 ||
         x > 1 ||
@@ -185,7 +185,11 @@
     {/if}
     <canvas
       bind:this={canvas}
-      aria-label={mirror?.tool === 'none' && mirror.state.anim ? 'Manipuler la simulation' : 'Écrire sur le tableau'}
+      aria-label={mirror?.workshop
+        ? 'Manipuler la figure'
+        : mirror?.tool === 'none' && mirror.state.anim
+          ? 'Manipuler la simulation'
+          : 'Écrire sur le tableau'}
       onpointerdown={(e) => input(e, 'down')}
       onpointermove={moves}
       onpointerup={(e) => input(e, 'up')}
@@ -204,32 +208,37 @@
     <div class="notes"><Presenter remote={mirror.state} sendRemote={send} /></div>
   {:else if mirror}
     <nav aria-label="Outils du tableau">
-      {#each tools as t (t[0])}
-        <button aria-pressed={mirror.tool === names[t[0]]} onclick={() => tool(t[0])}>
-          {t[0] === 'v' && mirror.state.anim ? 'Manipuler' : t[1]}
-        </button>
-      {/each}
-      {#if mirror.state.anim && mirror.tool === 'none'}
-        <button onclick={() => send({ type: 'anim', cmd: { action: 'reset' } })}>
-          {mirror.state.anim.axis?.min ? 'Début' : 'Retour à zéro'}
-        </button>
-        <button onclick={() => send({ type: 'anim', cmd: { action: 'toggle' } })}>
-          {mirror.state.anim.playing ? 'Pause' : 'Lire'}
-        </button>
+      {#if mirror.workshop}
+        <span>Atelier 3D · Choisis les outils sur le tableau</span>
+        <button aria-pressed={finger} onclick={() => (finger = !finger)}>Doigt</button>
+      {:else}
+        {#each tools as t (t[0])}
+          <button aria-pressed={mirror.tool === names[t[0]]} onclick={() => tool(t[0])}>
+            {t[0] === 'v' && mirror.state.anim ? 'Manipuler' : t[1]}
+          </button>
+        {/each}
+        {#if mirror.state.anim && mirror.tool === 'none'}
+          <button onclick={() => send({ type: 'anim', cmd: { action: 'reset' } })}>
+            {mirror.state.anim.axis?.min ? 'Début' : 'Retour à zéro'}
+          </button>
+          <button onclick={() => send({ type: 'anim', cmd: { action: 'toggle' } })}>
+            {mirror.state.anim.playing ? 'Pause' : 'Lire'}
+          </button>
+        {/if}
+        {#each mirror.palette as color, i (i)}
+          <button
+            aria-label={'Couleur ' + (i + 1)}
+            aria-pressed={mirror.color === 'c' + (i + 1)}
+            onclick={() => tool(String(i + 1))}
+          >
+            <i style:background={color}></i>
+          </button>
+        {/each}
+        <button onclick={() => tool('g')}>Trait {mirror.width}</button>
+        <button onclick={() => tool('undo')}>Annuler</button>
+        <button onclick={() => tool('redo')}>Rétablir</button>
+        <button aria-pressed={finger} onclick={() => (finger = !finger)}>Doigt</button>
       {/if}
-      {#each mirror.palette as color, i (i)}
-        <button
-          aria-label={'Couleur ' + (i + 1)}
-          aria-pressed={mirror.color === 'c' + (i + 1)}
-          onclick={() => tool(String(i + 1))}
-        >
-          <i style:background={color}></i>
-        </button>
-      {/each}
-      <button onclick={() => tool('g')}>Trait {mirror.width}</button>
-      <button onclick={() => tool('undo')}>Annuler</button>
-      <button onclick={() => tool('redo')}>Rétablir</button>
-      <button aria-pressed={finger} onclick={() => (finger = !finger)}>Doigt</button>
     </nav>
   {/if}
 </main>

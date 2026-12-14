@@ -4,6 +4,7 @@
  * au clavier (touches routées par l'application vers l'animation de l'étape affichée), à la souris sur la
  * barre qui n'apparaît qu'au survol, ou depuis la fenêtre présentateur (rien de visible dans la vidéo).
  */
+import { restore } from '../core/workshop';
 import { registerGesture } from './gesture';
 import { saveBlob } from '../ui/files';
 import { encodeSimulation } from '../core/simulation-file';
@@ -38,7 +39,15 @@ export function renderAnimation(b: Sci): HTMLElement {
   const diag: Diagnostic[] = [];
   const a = parseAnimation(b.body, b.line, diag);
   if (!a) return h('div', 'err bk', `Animation : ${diag[0]?.message ?? 'erreur'}`);
-  return new Player(a).el;
+  const visual = !!a.model.definition && !!restore(a.model.definition);
+  const el = new Player(a, visual).el;
+  if (visual) {
+    const button = h('button', 'anim-b', 'Modifier la figure') as HTMLButtonElement;
+    button.type = 'button';
+    button.onclick = () => el.dispatchEvent(new CustomEvent('edit-figure', { bubbles: true, detail: b.line }));
+    el.querySelector('.anim-ui')?.prepend(button);
+  }
+  return el;
 }
 
 /** Aperçu isolé du tableau et de son présentateur. */
@@ -111,7 +120,9 @@ class Player {
   private speedBtn!: HTMLButtonElement;
   private sliders = new Map<string, { input: HTMLInputElement; out: HTMLElement }>();
 
-  constructor(a: Animation) {
+  private readonly visual: boolean;
+  constructor(a: Animation, visual = false) {
+    this.visual = visual;
     this.a = a;
     this.t = this.min;
     this.p = { ...a.params };
@@ -165,7 +176,8 @@ class Player {
       });
     }
     this.readout = h('div', 'anim-read');
-    unit.append(panes, this.readout, this.comparison);
+    unit.append(panes);
+    if (!this.visual) unit.append(this.readout, this.comparison);
     this.ui = this.controls();
     if (a.model.validate) {
       this.warning.setAttribute('role', 'alert');
@@ -450,13 +462,14 @@ class Player {
     };
     this.playBtn = btn('Lecture', '▶', 'toggle');
     this.speedBtn = btn('Ralenti 1×', '1×', 'slow');
-    bar.append(
-      btn('Retour au début', '⏮', 'reset'),
-      btn('Pas en arrière', '◀', 'back'),
-      this.playBtn,
-      btn('Pas en avant', '▶▏', 'step'),
-      this.speedBtn
-    );
+    if (!this.visual)
+      bar.append(
+        btn('Retour au début', '⏮', 'reset'),
+        btn('Pas en arrière', '◀', 'back'),
+        this.playBtn,
+        btn('Pas en avant', '▶▏', 'step'),
+        this.speedBtn
+      );
     if (this.a.model.space) {
       for (const [name, az, el] of [
         ['Face', 0, 0],
@@ -488,7 +501,7 @@ class Player {
     Object.assign(this.timeline, { type: 'range', min: String(this.min), step: this.discrete ? '1' : 'any' });
     this.timeline.addEventListener('input', () => this.cmd({ action: 'seek', value: this.timeline.valueAsNumber }));
     time.append(this.timeline);
-    bar.append(time);
+    if (!this.visual) bar.append(time);
     for (const { label, t } of this.a.model.presets ?? []) {
       const preset = h('button', 'anim-b', label) as HTMLButtonElement;
       preset.type = 'button';

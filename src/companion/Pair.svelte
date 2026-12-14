@@ -45,8 +45,10 @@
     if (drawing) control({ type: 'ink', phase: 'cancel', x: 0, y: 0, pressure: 0, view });
     drawing = false;
   }
+  const atelier = () => stage?.parentElement?.querySelector('.atelier');
   function viewport() {
     return JSON.stringify([
+      !!atelier(),
       lessonId,
       board.step,
       ink.tool,
@@ -64,11 +66,12 @@
     view = next;
     const css = getComputedStyle(document.documentElement);
     // Attendre deux mesures identiques après le chargement ou un défilement.
-    const scene = ink.tool === 'none' && stage?.querySelector('.card.live .anim-scene');
+    const scene = !atelier() && ink.tool === 'none' && stage?.querySelector('.card.live .anim-scene');
     const geometry = scene ? JSON.stringify([view, scene.getBoundingClientRect()]) : '';
     const stable = geometry !== '' && geometry === layout;
     layout = geometry;
     const snapshot: Mirror = {
+      workshop: !!atelier(),
       bounds: '0 0 ' + innerWidth + ' ' + innerHeight,
       handles:
         (stable || gesture) && stage
@@ -103,6 +106,14 @@
       if (m.phase === 'down') {
         cancel();
         const target = document.elementFromPoint(x, y);
+        const panel = atelier();
+        if (panel) {
+          if (!target || !panel.contains(target)) return;
+          const button = target.closest<HTMLButtonElement>('button[data-atelier]');
+          if (button) button.click();
+          else gesture = beginGesture(target, x, y);
+          return;
+        }
         if (target?.closest('.card.live .anim') && stage.contains(target)) gesture = beginGesture(target, x, y);
       } else {
         gesture?.move(x, y);
@@ -110,6 +121,7 @@
       }
       return;
     }
+    if (atelier() && m.type !== 'hello') return;
     if (m.type === 'ink') {
       if (m.phase === 'cancel' || m.view !== viewport() || !stage) {
         cancel();

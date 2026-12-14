@@ -485,6 +485,7 @@
         return;
       }
     }
+    if (t?.closest('.atelier button') && ['Enter', ' '].includes(e.key)) return;
     if (inkLayer?.key(e)) {
       e.preventDefault();
       return;
@@ -699,6 +700,12 @@
         step={ws.step}
         skin={prefs.skin}
         onediting={pictureEditing}
+        onfigure={async (line) => {
+          await tick();
+          await ensureRenderers(lesson);
+          await preview(line);
+          requestAnimationFrame(() => writer?.centerFigure());
+        }}
       />
     </div>
   </div>

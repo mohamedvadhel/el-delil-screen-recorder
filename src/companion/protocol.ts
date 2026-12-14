@@ -2,6 +2,7 @@ import type { PresenterState, ToBoard } from '../presenter/channel';
 import type { Tool, InkColor, WidthId } from '../ink/model';
 
 export interface Mirror {
+  workshop?: boolean;
   state: PresenterState;
   tool: Tool;
   color: InkColor;

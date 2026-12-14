@@ -304,6 +304,20 @@ Déclarer les noms avant usage. Utiliser 1 à 10 lettres minuscules, sans réuti
 
 Maximum de 40 lignes utiles de 240 caractères chacune. Les valeurs calculées doivent rester finies et de valeur absolue au plus un million. Studio vérifie 101 instants et le repère à chaque réglage. Cet échantillonnage ne garantit pas la validité entre deux instants. Une valeur indéfinie à la lecture est signalée au tableau.
 
+### Atelier visuel 3D
+
+Ouvrir [Trois figures à manipuler](../lessons/atelier-3d.tableau.md) ou partir du tableau avec **Géométrie → Atelier 3D**. Pour construire un tétraèdre sans formule, procéder ainsi.
+
+1. En vue **Dessus**, placer trois points A, B et C non alignés puis un quatrième point D. Régler la coordonnée z de D avec le curseur ou les boutons − et +.
+2. Choisir **Tétraèdre** puis toucher A, B, C et D sur la grille ou dans la liste. Les boutons des points permettent de sélectionner deux sommets superposés à l’écran.
+3. Choisir **Oblique** ou **Tourner**. Revenir à **Point** pour tirer un sommet ou une arête. Un déplacement de l’objet entraîne les points partagés avec les autres objets. **Face** agit sur x et z. Les autres vues agissent sur x et y à hauteur constante.
+4. **Annuler** et **Rétablir** parcourent les modifications de la séance. Retirer un point supprime les objets qui en dépendent. **Vue seule** masque la grille et les outils pour filmer. Utiliser **Modifier** pour les retrouver.
+5. **Ajouter au cours** crée une étape en fin du cours ouvert. Au survol de la figure sauvegardée, **Modifier la figure** permet de la rouvrir et **Enregistrer** remplace le bloc en place. Sauvegarder avant de changer de cours.
+
+Une figure accepte dix points et vingt-quatre objets. Les coordonnées vont de −5 à 5 par quarts d’unité. Les objets disponibles sont le segment, la droite, le vecteur, le plan, le tétraèdre, le pavé droit (deux sommets opposés) et la sphère (centre puis point de surface).
+
+L’atelier produit un bloc de simulation libre 3D avec coordonnées fixes et sans courbe. L’export JSON v2 reste disponible. Le bouton de modification visuelle est réservé aux blocs dont l’atelier peut reconstituer exactement la description. Pour les constructions par formules, utiliser l’éditeur de cours.
+
 ### Simulation libre en 3D
 
 Dans **Créer par formules**, ouvre **Brouillon 3D**. Les deux brouillons conservent leur texte tant que la fenêtre reste ouverte. Le collage d’un bloc complet fonctionne dans les deux brouillons. [Quatre constructions commentées](../lessons/constructions-3d.tableau.md) montrent le volume d’un tétraèdre, la traversée d’un plan, une sphère circonscrite et une hélice.

@@ -298,6 +298,54 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await tablet.getByRole('button', { name: 'Grand cercle', exact: true }).click();
     await expect(a.locator('.anim-v').last()).toHaveText('5');
     await tablet.getByRole('button', { name: 'Tableau', exact: true }).click();
+    await pc.getByRole('button', { name: 'Géométrie', exact: true }).click();
+    await pc.getByRole('button', { name: 'Atelier 3D' }).click();
+    const panel = pc.locator('.atelier');
+    const surface3d = tablet.getByLabel('Manipuler la figure');
+    await expect(surface3d).toBeVisible();
+    const rect = await surface3d.boundingBox();
+    const grid = await panel.locator('svg').boundingBox();
+    if (!rect || !grid) throw Error('Atelier absent');
+    const factor = Math.min(rect.width / size.width, rect.height / size.height);
+    const px = rect.x + rect.width / 2 + (grid.x + grid.width / 2 - size.width / 2) * factor;
+    const py = rect.y + rect.height / 2 + (grid.y + grid.height / 2 - size.height / 2) * factor;
+    const press = () =>
+      pen.send('Input.dispatchMouseEvent', {
+        type: 'mousePressed',
+        pointerType: 'pen',
+        x: px,
+        y: py,
+        button: 'left',
+        buttons: 1,
+        clickCount: 1,
+        force: 0.5
+      });
+    const release = (x: number) =>
+      pen.send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        pointerType: 'pen',
+        x,
+        y: py,
+        button: 'left',
+        buttons: 0
+      });
+    await press();
+    await release(px);
+    await expect(panel.getByLabel('Coordonnée x')).toHaveValue('0');
+    await press();
+    await pen.send('Input.dispatchMouseEvent', {
+      type: 'mouseMoved',
+      pointerType: 'pen',
+      x: px + 28,
+      y: py,
+      buttons: 1,
+      force: 0.5
+    });
+    await release(px + 28);
+    await expect(panel.getByLabel('Coordonnée x')).not.toHaveValue('0');
+    await expect(panel.locator('[data-vertex]')).toHaveCount(1);
+    await panel.getByRole('button', { name: 'Ajouter au cours' }).click();
+    await expect(panel).toHaveCount(0);
     await tablet.getByText('Quitter', { exact: true }).click();
     await expect(pc.locator('.paired')).toHaveCount(0);
     await expect(tablet.getByText('Session terminée.')).toBeVisible();

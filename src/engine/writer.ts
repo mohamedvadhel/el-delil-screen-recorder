@@ -366,6 +366,11 @@ export class Writer {
 
   /* ---------- caméra ---------- */
 
+  centerFigure(): void {
+    this.camTarget = null;
+    this.run?.card.querySelector('.anim')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+
   private camTo(card: HTMLElement): void {
     if (this.o.follow && !this.o.follow()) return;
     const st = this.o.stage;
