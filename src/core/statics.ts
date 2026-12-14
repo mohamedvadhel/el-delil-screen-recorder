@@ -1,17 +1,7 @@
-import type { AnimModel, Params, ParamSpec } from './anim';
+import { param } from './param';
+import type { AnimModel, Params } from './anim';
 import { add, type Pt, type Ink, type SceneItem } from './scene';
 
-function param(
-  id: string,
-  label: string,
-  unit: string,
-  min: number,
-  max: number,
-  step: number,
-  def: number
-): ParamSpec {
-  return { id, label, unit, min, max, step, def };
-}
 const line = (pts: Pt[], color: Ink = 1): SceneItem => ({ t: 'path', pts, color, style: 'line' });
 const vector = (a: Pt, d: Pt, label: string, color: Ink): SceneItem => ({
   t: 'vec',

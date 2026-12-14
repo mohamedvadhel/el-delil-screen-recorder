@@ -135,7 +135,11 @@
       <section class="anim" aria-label="Animation">
         <h2>
           {st.anim.title}
-          <small>t = {fr(st.anim.t)} {st.anim.timeUnit ?? 's'} / {fr(st.anim.tmax)} {st.anim.timeUnit ?? 's'}</small>
+          <small>
+            {st.anim.axis?.symbol ?? 't'} = {fr(st.anim.t)}
+            {st.anim.axis?.unit ?? st.anim.timeUnit ?? 's'} / {fr(st.anim.tmax)}
+            {st.anim.axis?.unit ?? st.anim.timeUnit ?? 's'}
+          </small>
         </h2>
         <div class="abtns">
           <button onclick={() => animTo({ action: 'reset' })} title="0">Début</button>
@@ -148,7 +152,7 @@
         </div>
         <div class="aparams">
           <label>
-            Temps<input
+            {st.anim.axis?.label ?? 'Temps'}<input
               type="range"
               min="0"
               max={st.anim.tmax}

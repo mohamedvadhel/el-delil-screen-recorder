@@ -413,3 +413,30 @@ test('électricité : inversion du champ, vecteurs et fermeture des deux circuit
     await expect(a.locator('.sc-vec')).toHaveCount(3);
   }
 });
+
+test('chimie : parcourir les cinq expériences et atteindre les repères', async ({ page, browserName }) => {
+  const a = page.locator('.card.live .anim');
+  await page.locator('header input[type=file]').setInputFiles('lessons/chimie.tableau.md');
+  const cases = [
+    ['Rayon de Bohr', 1, '32,33', 'pm'],
+    ['Équilibre', 1, '74,14', 'pm'],
+    ['Demi-réaction', 2, '40', 'mmol/L'],
+    ['Volume doublé', 3, '25', 'mL'],
+    ['Équivalence', 2, '7', 'mL']
+  ] as const;
+  for (const [i, [name, n, value, unit]] of cases.entries()) {
+    await openStep(page, i);
+    await page.keyboard.press('f');
+    await expect(a.locator('.anim-read')).toContainText(unit);
+    await expect(a.locator('.katex-error')).toHaveCount(0);
+    if (browserName === 'webkit') continue;
+    await a.hover();
+    await a.getByRole('button', { name, exact: true }).click();
+    await expect(a.locator('.anim-v').nth(n)).toHaveText(value);
+  }
+  if (browserName === 'webkit') return;
+  await a.locator('input').nth(2).fill('100');
+  await a.getByRole('button', { name: 'Équivalence', exact: true }).click();
+  await expect(a.locator('.anim-v').first()).toHaveText('10');
+  await expect(a.locator('.anim-v').nth(2)).toHaveText('7');
+});

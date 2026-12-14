@@ -31,7 +31,12 @@ export class Link {
   private id: string;
   private host: boolean;
   private candidates: RTCIceCandidateInit[] = [];
-  private offline = () => this.socket?.close();
+  private offline = () => {
+    // La fermeture WebSocket peut attendre le réseau. Suspendre tout geste dès la coupure.
+    this.socket?.close();
+    this.reset();
+    this.events.status('Réseau interrompu · reconnexion…');
+  };
   private relay = false;
   private frameTimer = 0;
   private source?: HTMLVideoElement;
@@ -61,7 +66,8 @@ export class Link {
     socket.onmessage = (e) => {
       pending = pending
         .then(async () => {
-          if (!this.stopped && this.socket === socket) await this.receiveSignal(JSON.parse(e.data));
+          if (!this.stopped && this.socket === socket && socket.readyState === WebSocket.OPEN)
+            await this.receiveSignal(JSON.parse(e.data));
         })
         .catch(() => this.recover());
     };

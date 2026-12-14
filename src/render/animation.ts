@@ -274,7 +274,10 @@ class Player {
       const tmax = this.a.model.tmax(this.p);
       const stop = this.auto ? this.a.model.checkpoint?.(this.p).t : undefined;
       const limit = stop !== undefined && stop > this.t ? Math.min(tmax, stop) : tmax;
-      this.t = Math.min(limit, this.t + Math.max(0, (now - this.last) / 1000) * this.speed);
+      this.t = Math.min(
+        limit,
+        this.t + Math.max(0, (now - this.last) / 1000) * this.speed * (this.a.model.axis ? tmax / 10 : 1)
+      );
       this.last = now;
       this.frame();
       if (this.t >= limit) {
@@ -309,6 +312,7 @@ class Player {
     const m = this.a.model;
     return {
       title: m.title,
+      ...(m.axis ? { axis: m.axis } : {}),
       ...(m.timeUnit ? { timeUnit: m.timeUnit } : {}),
       ...(this.componentsBtn ? { components: this.components } : {}),
       ...(this.autoBtn ? { auto: this.auto } : {}),
@@ -356,7 +360,7 @@ class Player {
       this.sliders.set(s.id, { input, out });
       bar.append(lab);
     }
-    const time = h('label', 'anim-p', 'Temps');
+    const time = h('label', 'anim-p', this.a.model.axis?.label ?? 'Temps');
     Object.assign(this.timeline, { type: 'range', min: '0', step: 'any' });
     this.timeline.addEventListener('input', () => this.cmd({ action: 'seek', value: this.timeline.valueAsNumber }));
     time.append(this.timeline);
@@ -656,7 +660,7 @@ class Player {
         g.append(svg('path', { d: `M${f(x)} ${B}V${f(y)}`, fill: 'none' }, 'anim-dash anim-mark'));
         if (mk.y !== undefined)
           g.append(svg('path', { d: `M${L} ${f(y)}H${f(x)}`, fill: 'none' }, 'anim-dash anim-mark'));
-        put(mk.label, x + 12, T + 6);
+        put(mk.label, x + 12, T + 20);
       } else if (mk.y !== undefined) {
         const y = ty(mk.y);
         g.append(svg('path', { d: `M${L} ${f(y)}H${R}`, fill: 'none' }, 'anim-dash anim-mark'));
@@ -664,7 +668,11 @@ class Player {
       }
     }
     put(`${c.label}${c.unit ? `\\,(\\text{${c.unit}})` : ''}`, L + 34, T - 6);
-    put(`t\\,(\\text{${this.a.model.timeUnit ?? 's'}})`, R - 12, y0 - 12);
+    put(
+      `${this.a.model.axis?.symbol ?? 't'}\\,(\\text{${this.a.model.axis?.unit ?? this.a.model.timeUnit ?? 's'}})`,
+      R - 24,
+      y0 - 12
+    );
     this.traced = svg('path', { fill: 'none' }, 'anim-trace');
     this.dot = svg('circle', { r: 4.5, fill: 'currentColor' }, 'anim-dot');
     g.append(this.traced, this.dot);

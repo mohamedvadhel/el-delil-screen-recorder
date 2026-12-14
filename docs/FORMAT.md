@@ -199,10 +199,15 @@ k: 20 ; m: 0.5
 @fin
 ```
 
-Une animation montre un phénomène qui évolue dans le temps, avec à côté la courbe de la grandeur suivie (le point courant avance sur la courbe) et la lecture des valeurs. Rien ne démarre seul : le professeur pilote au clavier (`J` lecture ou pause, `.` et `,` pas à pas, `U` ralenti, `0` retour au début), avec les boutons et curseurs qui apparaissent au survol de l'animation, ou depuis la fenêtre présentateur (rien de visible dans la vidéo). Les curseurs changent les paramètres en direct.
+Une animation associe une scène à une courbe et aux mesures correspondantes. Le point courant suit le temps, le rayon étudié ou le volume versé selon le modèle. Rien ne démarre seul : le professeur pilote au clavier (`J` lecture ou pause, `.` et `,` pas à pas, `U` ralenti, `0` retour au début), avec les boutons et curseurs qui apparaissent au survol de l'animation, ou depuis la fenêtre présentateur (rien de visible dans la vidéo). Les curseurs changent les paramètres en direct.
 
 | Modèle | Phénomène | Paramètres (défaut) | Courbe |
 | --- | --- | --- | --- |
+| `atome` | hydrogène dans l’état 1s | aucun | probabilité cumulée en fonction du rayon en pm |
+| `liaison` | rapprochement imposé de deux atomes H | `r0` 200 pm | énergie potentielle en kJ/mol |
+| `cinetique` | réaction A → B du premier ordre | `c0` 80 mmol/L, `k` 0,3 s⁻¹ | concentration de A |
+| `dilution` | ajout d’eau à une solution de HCl | `va` 20 mL, `ca` 50 mmol/L | concentration en fonction du volume ajouté |
+| `dosage` | dosage de HCl par NaOH | mêmes paramètres et `cb` 50 mmol/L | pH en fonction du volume de base versé |
 | `champe` | électron dans un champ électrique uniforme vertical | `E` 3 kV/m, `v0` 2 Mm/s | y en mm selon t en ns |
 | `champb` | électron dans un champ magnétique uniforme perpendiculaire à la page | `B` 6 mT, `v0` 2 Mm/s | y en mm selon t en ns |
 | `serie` | deux résistances en série | `U` 6 V, `R1` 100 Ω, `R2` 200 Ω, `fermeture` 1 s | charge totale en mC |
@@ -227,6 +232,14 @@ Une animation montre un phénomène qui évolue dans le temps, avec à côté la
 
 - Paramètres : `nom: valeur` ou `nom = valeur`, séparés par `;` ou sur plusieurs lignes, ou sur la ligne du modèle : `modele: rc | R = 2 ; C = 470`. Chaque paramètre a un intervalle permis (l'éditeur le rappelle en cas d'erreur).
 - `courbe: non` : la scène seule, sans la courbe.
+
+**Chimie interactive.** Ouvrir [De l’atome au dosage](../lessons/chimie.tableau.md). Sur les représentations en fonction du rayon ou du volume, la lecture normale parcourt l’axe en dix secondes. La vitesse de lecture est un réglage de présentation. Chaque repère peut être atteint directement ou par pause automatique.
+
+- `atome` parcourt les rayons de 0 à 300 pm. Les anneaux schématisent en coupe les frontières de couches sphériques équiprobables. Le point mobile sert à mesurer le rayon. Au rayon de Bohr (52,92 pm), la probabilité cumulée vaut environ 32,33 %. Cette expérience constitue un approfondissement quantique.
+- `liaison` impose une distance décroissante de `r0` (100 à 250 pm) à 45 pm pendant huit secondes de démonstration. Tirer le noyau droit pour changer le départ. Le potentiel de Morse approché a son minimum à 74,14 pm et vaut alors −458 kJ/mol relativement à deux atomes séparés. Les points figurent les deux électrons du doublet de manière schématique. Le parcours ne simule pas la cinétique de formation de H₂.
+- `cinetique` suppose un volume constant et une réaction irréversible A → B avec B initialement absent. Les deux barres mesurent les concentrations. Tirer le sommet de A pour régler `c0` entre 20 et 100 mmol/L. La vitesse vaut k[A] avec `k` entre 0,1 et 1 s⁻¹. La demi-réaction est atteinte à ln(2)/k.
+- `dilution` et `dosage` supposent des solutions idéales à 25 °C, des volumes additifs et une dissociation complète. Le calcul du pH inclut l’autoprotolyse de l’eau. Régler le volume initial de 10 à 30 mL en tirant le bord droit du liquide. Les concentrations initiales vont de 25 à 100 mmol/L. Les couleurs indiquent les régimes chimiques. La verrerie et les gouttes sont schématiques.
+- Pour la dilution, le nombre de points reste fixe pendant l’ajout d’eau. La quantité de soluté est conservée. Pour le dosage, le volume maximal est deux fois le volume équivalent. Le bouton **Équivalence** place la mesure à V = ca × va / cb. Le pH de 7 à ce repère est propre au cas acide fort et base forte à 25 °C.
 
 **Champs et circuits.** Ouvrir [le cours d’exemple](../lessons/electricite.tableau.md) dans Studio. À t = 0, les poignées fonctionnent à la souris et au stylet en mode Manipuler.
 

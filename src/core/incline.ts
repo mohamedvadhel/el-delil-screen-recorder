@@ -1,16 +1,8 @@
-import type { AnimModel, Params, ParamSpec, CurveSpec } from './anim';
+import { param as spec } from './param';
+import type { AnimModel, Params, CurveSpec } from './anim';
 import { add, dir, mul, perp, type Pt, type SceneItem } from './scene';
 
 type Kind = 'plan' | 'poulie' | 'planressort';
-const spec = (
-  id: string,
-  label: string,
-  unit: string,
-  min: number,
-  max: number,
-  step: number,
-  def: number
-): ParamSpec => ({ id, label, unit, min, max, step, def });
 
 /** Axe s ascendant. Le déplacement de la masse suspendue est positif vers le bas. */
 export function inclineState(kind: Kind, t: number, p: Params) {

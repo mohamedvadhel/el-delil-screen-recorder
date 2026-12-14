@@ -1,3 +1,5 @@
+import { param as P } from './param';
+import { chemistry } from './chemistry';
 import { electricity } from './electricity';
 import { statics } from './statics';
 import { inclines } from './incline';
@@ -41,6 +43,7 @@ export interface AnimModel {
   fieldGrid?: boolean;
   componentLabel?: string;
   timeUnit?: 'ns';
+  axis?: { symbol: string; unit: string; label: string };
   handles?: {
     second?: { id: string; value: (point: Pt) => number };
     id: string;
@@ -63,23 +66,6 @@ export interface AnimModel {
 }
 
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
-const P = (
-  id: string,
-  label: string,
-  unit: string,
-  min: number,
-  max: number,
-  step: number,
-  def: number
-): ParamSpec => ({
-  id,
-  label,
-  unit,
-  min,
-  max,
-  step,
-  def
-});
 
 /* ---------- intégration numérique (oscillateurs) ---------- */
 
@@ -570,6 +556,7 @@ const onde: AnimModel = {
 };
 
 export const MODELS: Readonly<Record<string, AnimModel>> = {
+  ...chemistry,
   ...electricity,
   ...kinematics,
   ...inclines,
@@ -605,6 +592,7 @@ export interface AnimCmd {
 }
 export interface AnimState {
   timeUnit?: 'ns';
+  axis?: { symbol: string; unit: string; label: string };
   components?: boolean;
   energy?: string;
   auto?: boolean;

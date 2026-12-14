@@ -1,15 +1,7 @@
-import type { AnimModel, Params, ParamSpec } from './anim';
+import { param } from './param';
+import type { AnimModel, Params } from './anim';
 import { add, mul, type Ink, type Pt, type SceneItem } from './scene';
 
-const param = (
-  id: string,
-  label: string,
-  unit: string,
-  min: number,
-  max: number,
-  step: number,
-  def: number
-): ParamSpec => ({ id, label, unit, min, max, step, def });
 const line = (pts: Pt[], color: Ink = 1): SceneItem => ({ t: 'path', pts, color, style: 'line' });
 const dot = (c: Pt, r: number, color: Ink): SceneItem => ({ t: 'circle', c, r, style: 'fill', color });
 const label = (p: Pt, text: string): SceneItem => ({ t: 'label', p, text, color: 1 });

@@ -168,14 +168,16 @@ k: 20 ; m: 0.5
 @fin
 
 - Modèles et paramètres : ressort (k, m, x0, h) — pendule (L, th0, h) — chute (m, k) — rc (E, R en kΩ, C en µF) — radioactivite (t12) — onde (lambda, v, A, d).
-- Pour un électron lancé horizontalement vers la droite, emploie champe (E vertical de −6 à 6 kV/m, positif vers le haut) ou champb (B de −6 à 6 mT, positif vers le lecteur). Donne v0 en Mm/s de 1 à 4. La durée est de 6 ns. Ne combine pas les deux champs. Ces modèles supposent une charge négative et la masse de l’électron.
-- Pour deux résistances idéales, emploie serie ou derivation avec U en volts de 1 à 12, R1 et R2 en ohms de 50 à 300 et fermeture en secondes de 0 à 4. La courbe représente la charge totale en mC sur 5 s. Exemple valide dans un bloc @animation — `modele: derivation | U=6 ; R1=100 ; R2=200 ; fermeture=1`. Pour une topologie différente, utilise le schéma @circuit et explique les limites du modèle.
-- Pour trois forces concourantes, utilise troisforces (fx et fy entre −8 et 8 N, p entre 1 et 12 N). Départ au repos, masse 1 kg, forces F = (fx, fy), T = (−3, 4) et P = (0, −p) en N.
-- Pour étudier les moments, levier (d de 0,2 à 1 m, f1 de 1 à 10 N, f2 de 5 à 15 N) garde la barre horizontale et déplace le point d’application droit à 0,5 m/s.
-- Pour l’immersion imposée d’un cube, archimede (rho de 500 à 1500 kg/m³, volume de 0,5 à 3 L, m de 0,2 à 3 kg, g de 1 à 10 m/s²). Ne pas l’utiliser pour une chute libre en fluide. Les projections, énergies des plans et pauses automatiques se pilotent dans l’interface.
-- Dynamique depuis le repos, axe du plan vers le haut, s0 en mètres depuis le pied. Utilise plan (angle, m, mu, s0, g), poulie (mêmes paramètres avec m2 suspendue), planressort (angle, m, k, s0, g). Angle en degrés de 5 à 70, m de 0,5 à 2 kg, g de 1 à 10 m/s². Pour plan et poulie, s0 de 1 à 5, mu de 0 à 1, m2 de 0,2 à 2 kg. Pour planressort, s0 de 2 à 4,5, k de 30 à 80 N/m, sans frottement, longueur naturelle 2,5 m et attache à 6 m. Si l’exercice sort de ces hypothèses, indique la limite et garde les données de l’énoncé.
-- Cinématique en unités SI, angle en degrés au-dessus de l’horizontale. Utilise mru (x0, v0, duree), mruv (x0, v0, a, duree), mcu (r, periode), chutelibre (h, g, départ au repos) ou parabole (h, g, v0, angle). Distingue chute avec frottement de chutelibre sans frottement. Pour parabole et chutelibre, y est orienté vers le haut et g est positif.
-- Choisis des valeurs réalistes tirées de l'énoncé ; « courbe: non » pour la scène seule.
+- atome (hydrogène 1s, probabilité cumulée selon le rayon, aucune orbite), liaison (H₂, r0 100–250 pm, rapprochement imposé), cinetique (A → B, ordre 1, volume fixe, B initialement absent, c0 20–100 mmol/L, k 0,1–1 s⁻¹).
+- HCl à 25 °C, va 10–30 mL, ca 25–100 mmol/L. Choisis dilution pour ajouter de l’eau ou dosage pour ajouter NaOH (cb 25–100 mmol/L). Pour un acide faible, utilise @chimie.
+- Électron vers la droite, v0 1–4 Mm/s pendant 6 ns. Choisis champe (E vertical de −6 à 6 kV/m, positif vers le haut) ou champb (B de −6 à 6 mT, positif vers le lecteur).
+- Deux résistances idéales en serie ou derivation, U 1–12 V, R1 et R2 50–300 Ω, fermeture 0–4 s, charge en mC sur 5 s. Autre montage, utilise @circuit.
+- troisforces (fx et fy de −8 à 8 N, p 1–12 N), masse de 1 kg au repos, F = (fx, fy), T = (−3, 4) et P = (0, −p) en N.
+- levier (d 0,2–1 m, f1 1–10 N, f2 5–15 N), barre horizontale, charge droite mobile à 0,5 m/s.
+- archimede (rho 500–1500 kg/m³, volume 0,5–3 L, m 0,2–3 kg, g 1–10 m/s²), immersion imposée d’un cube, hors chute libre.
+- Départ au repos, axe montant, s0 depuis le pied. plan (angle 5–70°, m 0,5–2 kg, mu 0–1, s0 1–5 m, g 1–10 m/s²), poulie (idem avec m2 suspendue 0,2–2 kg), planressort (mêmes angle, m et g, s0 2–4,5 m, k 30–80 N/m, sans frottement, longueur naturelle 2,5 m, attache à 6 m).
+- En unités SI, mru (x0, v0, duree), mruv (ajoute a), mcu (r, periode), chutelibre (h, g, départ au repos), parabole (h, g, v0, angle en degrés au-dessus de l’horizontale). Pour ces deux derniers, verticale ascendante, g positif, sans frottement. chute inclut les frottements.
+- Garde les données de l’énoncé. Si elles sortent du modèle, explique la limite. Utilise « courbe: non » pour la scène seule.
 
 ## 11. Chimie
 
@@ -198,7 +200,7 @@ initial: 0.02 ; 0 ; 0
 - Une idée par étape, 3 à 8 lignes. Numérote les étapes 1.1, 1.2… et donne-leur un titre court.
 - Justifie chaque passage (théorème utilisé, propriété, hypothèse de récurrence…).
 - Détaille les calculs ligne par ligne avec des calculs alignés.
-- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie un schéma (@circuit) pour tout exercice d'électricité et un schéma (@mecanique) pour tout exercice de mécanique.
+- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie, un schéma @circuit pour chaque exercice d’électricité et @mecanique pour chaque exercice de mécanique.
 - Ajoute 1 ou 2 notes « > prof: » par question : piège fréquent, question à poser, point à souligner.
 - Vérifie soigneusement chaque calcul et chaque résultat avant de répondre.
 

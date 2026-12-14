@@ -208,6 +208,17 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
       params: { U: 6, R1, R2: 200, fermeture: 1 },
       courbe: true
     });
+    await pc.locator('header input[type=file]').setInputFiles('lessons/chimie.tableau.md');
+    await pc.locator('.ps').nth(4).click();
+    await pc.keyboard.press('f');
+    await expect(tablet.locator('header')).toContainText('De l’atome au dosage');
+    await expect(tablet.locator('.surface > svg circle')).toHaveCount(1);
+    await drag(0, -14);
+    await expect(a.locator('input').first()).not.toHaveValue('20');
+    await tablet.getByRole('button', { name: 'Présentateur' }).click();
+    await expect(tablet.locator('.anim h2')).toContainText('mL');
+    await tablet.getByRole('button', { name: 'Équivalence', exact: true }).click();
+    await expect(a.locator('.anim-v').nth(2)).toHaveText('7');
     await tablet.getByText('Quitter', { exact: true }).click();
     await expect(pc.locator('.paired')).toHaveCount(0);
     await expect(tablet.getByText('Session terminée.')).toBeVisible();
