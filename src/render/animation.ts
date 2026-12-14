@@ -99,6 +99,7 @@ class Player {
     const sp = h('div', 'anim-scene');
     this.scene = svg('svg', { viewBox: `0 0 ${SW} ${SH}`, preserveAspectRatio: 'xMidYMid meet' });
     this.labels = h('div', 'anim-labels');
+    if (a.model.fieldGrid) sp.classList.add('anim-field');
     sp.append(this.scene, this.labels);
     panes.append(sp);
     if (a.model.handles) this.installHandles();
@@ -142,7 +143,8 @@ class Player {
       const matrix = scene.getScreenCTM()?.inverse();
       if (!handle || !spec || !matrix) return;
       const start = new DOMPoint(x, y).matrixTransform(matrix);
-      const origin = handle.point(this.p);
+      const initial = { ...this.p };
+      const origin = handle.point(initial);
       const k = this.view.k;
 
       this.dragging = true;
@@ -163,7 +165,7 @@ class Player {
               if (value !== this.p[second.id]) this.cmd({ action: 'param', id: second.id, value });
             }
           }
-          const v = handle.value(point, this.p);
+          const v = handle.value(point, initial);
           const value = Number((spec.min + Math.round((v - spec.min) / spec.step) * spec.step).toFixed(8));
           if (value !== this.p[spec.id]) this.cmd({ action: 'param', id: spec.id, value });
         },
@@ -307,6 +309,7 @@ class Player {
     const m = this.a.model;
     return {
       title: m.title,
+      ...(m.timeUnit ? { timeUnit: m.timeUnit } : {}),
       ...(this.componentsBtn ? { components: this.components } : {}),
       ...(this.autoBtn ? { auto: this.auto } : {}),
       ...(this.energyBtn ? { energy: this.graphLabel } : {}),
@@ -376,7 +379,7 @@ class Player {
       bar.append(this.forcesBtn);
     }
     if (this.a.model.components) {
-      this.componentsBtn = btn('Décomposer la force', 'Projections', 'components');
+      this.componentsBtn = btn(this.a.model.componentLabel ?? 'Décomposer la force', 'Projections', 'components');
       this.componentsBtn.setAttribute('aria-pressed', 'false');
       bar.append(this.componentsBtn);
     }
@@ -506,7 +509,7 @@ class Player {
           break;
         }
         case 'vec': {
-          if (!this.forces) break;
+          if (!this.forces && it.force !== false) break;
           const [ax, ay] = this.P(it.a);
           const [bx, by] = this.P(it.b);
           const L = Math.hypot(bx - ax, by - ay);
@@ -572,7 +575,11 @@ class Player {
         g.append(ring);
       }
     this.scene.replaceChildren(g);
-    for (const [key, el] of this.cache) if (key.startsWith('s:') && !used.has(key)) el.remove();
+    for (const [key, el] of this.cache)
+      if (key.startsWith('s:') && !used.has(key)) {
+        el.remove();
+        this.cache.delete(key);
+      }
     // courbe : partie déjà parcourue et point courant
     if (this.traced && this.dot) {
       const n = 120;
@@ -657,7 +664,7 @@ class Player {
       }
     }
     put(`${c.label}${c.unit ? `\\,(\\text{${c.unit}})` : ''}`, L + 34, T - 6);
-    put('t\\,(\\text{s})', R - 12, y0 - 12);
+    put(`t\\,(\\text{${this.a.model.timeUnit ?? 's'}})`, R - 12, y0 - 12);
     this.traced = svg('path', { fill: 'none' }, 'anim-trace');
     this.dot = svg('circle', { r: 4.5, fill: 'currentColor' }, 'anim-dot');
     g.append(this.traced, this.dot);

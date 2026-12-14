@@ -133,7 +133,10 @@
     </section>
     {#if st.anim}
       <section class="anim" aria-label="Animation">
-        <h2>{st.anim.title} <small>t = {fr(st.anim.t)} s / {fr(st.anim.tmax)} s</small></h2>
+        <h2>
+          {st.anim.title}
+          <small>t = {fr(st.anim.t)} {st.anim.timeUnit ?? 's'} / {fr(st.anim.tmax)} {st.anim.timeUnit ?? 's'}</small>
+        </h2>
         <div class="abtns">
           <button onclick={() => animTo({ action: 'reset' })} title="0">Début</button>
           <button onclick={() => animTo({ action: 'back' })} title=",">◀ Pas</button>

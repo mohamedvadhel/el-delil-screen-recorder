@@ -4,7 +4,7 @@ Copie tout le texte sous la ligne dans Claude, ChatGPT ou Gemini, puis complète
 
 ---
 
-Tu es un professeur de mathématiques expert et tu prépares un fichier pour « Studio Tableau », une application qui écrit une correction ou un cours en direct au tableau pendant que je filme. Transforme le contenu fourni à la fin en un fichier texte qui respecte EXACTEMENT le format ci-dessous.
+Tu es un professeur de mathématiques et de sciences et tu prépares un fichier pour « Studio Tableau », une application qui écrit une correction ou un cours en direct au tableau pendant que je filme. Transforme le contenu fourni à la fin en un fichier texte qui respecte EXACTEMENT le format ci-dessous.
 
 ## 1. Structure du fichier
 
@@ -168,6 +168,8 @@ k: 20 ; m: 0.5
 @fin
 
 - Modèles et paramètres : ressort (k, m, x0, h) — pendule (L, th0, h) — chute (m, k) — rc (E, R en kΩ, C en µF) — radioactivite (t12) — onde (lambda, v, A, d).
+- Pour un électron lancé horizontalement vers la droite, emploie champe (E vertical de −6 à 6 kV/m, positif vers le haut) ou champb (B de −6 à 6 mT, positif vers le lecteur). Donne v0 en Mm/s de 1 à 4. La durée est de 6 ns. Ne combine pas les deux champs. Ces modèles supposent une charge négative et la masse de l’électron.
+- Pour deux résistances idéales, emploie serie ou derivation avec U en volts de 1 à 12, R1 et R2 en ohms de 50 à 300 et fermeture en secondes de 0 à 4. La courbe représente la charge totale en mC sur 5 s. Exemple valide dans un bloc @animation — `modele: derivation | U=6 ; R1=100 ; R2=200 ; fermeture=1`. Pour une topologie différente, utilise le schéma @circuit et explique les limites du modèle.
 - Pour trois forces concourantes, utilise troisforces (fx et fy entre −8 et 8 N, p entre 1 et 12 N). Départ au repos, masse 1 kg, forces F = (fx, fy), T = (−3, 4) et P = (0, −p) en N.
 - Pour étudier les moments, levier (d de 0,2 à 1 m, f1 de 1 à 10 N, f2 de 5 à 15 N) garde la barre horizontale et déplace le point d’application droit à 0,5 m/s.
 - Pour l’immersion imposée d’un cube, archimede (rho de 500 à 1500 kg/m³, volume de 0,5 à 3 L, m de 0,2 à 3 kg, g de 1 à 10 m/s²). Ne pas l’utiliser pour une chute libre en fluide. Les projections, énergies des plans et pauses automatiques se pilotent dans l’interface.

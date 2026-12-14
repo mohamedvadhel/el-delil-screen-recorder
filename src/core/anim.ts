@@ -1,3 +1,4 @@
+import { electricity } from './electricity';
 import { statics } from './statics';
 import { inclines } from './incline';
 import { kinematics } from './kinematics';
@@ -37,6 +38,9 @@ export interface CurveSpec {
 }
 
 export interface AnimModel {
+  fieldGrid?: boolean;
+  componentLabel?: string;
+  timeUnit?: 'ns';
   handles?: {
     second?: { id: string; value: (point: Pt) => number };
     id: string;
@@ -566,6 +570,7 @@ const onde: AnimModel = {
 };
 
 export const MODELS: Readonly<Record<string, AnimModel>> = {
+  ...electricity,
   ...kinematics,
   ...inclines,
   ...statics,
@@ -599,6 +604,7 @@ export interface AnimCmd {
   value?: number;
 }
 export interface AnimState {
+  timeUnit?: 'ns';
   components?: boolean;
   energy?: string;
   auto?: boolean;

@@ -373,3 +373,43 @@ test('Archimède : la partie immergée est visible et la poussée atteint un pla
     await expect(a.locator('.anim-v').last()).toHaveText('−2');
   }
 });
+
+test('électricité : inversion du champ, vecteurs et fermeture des deux circuits', async ({ page, browserName }) => {
+  await page.locator('header input[type=file]').setInputFiles('lessons/electricite.tableau.md');
+  const a = page.locator('.card.live .anim');
+  const values = a.locator('.anim-v');
+  await openStep(page, 0);
+  await page.keyboard.press('f');
+  await expect(a.locator('.anim-read')).toContainText('ns');
+  await expect(a.locator('.anim-curve')).toContainText('ns');
+  if (browserName === 'webkit') return;
+  const field = a.locator('[data-handle="E"]');
+  await field.hover();
+  const box = await field.boundingBox();
+  if (!box) throw Error('Champ absent');
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 72, { steps: 6 });
+  await page.mouse.up();
+  await expect(values.nth(4)).toHaveText(/^−/);
+  await a.hover();
+  await a.getByRole('button', { name: 'Masquer les forces' }).click();
+  await expect(a.locator('.sc-vec')).toHaveCount(13);
+  await a.getByRole('button', { name: 'Afficher les forces' }).click();
+  await expect(a.locator('.sc-vec')).toHaveCount(14);
+  await openStep(page, 1);
+  await page.keyboard.press('f');
+  await a.locator('.anim-curve svg').click();
+  await expect(values.nth(3)).toHaveText('2');
+  await expect(a.locator('.sc-vec')).toHaveCount(2);
+  for (const i of [2, 3]) {
+    await openStep(page, i);
+    await page.keyboard.press('f');
+    await expect(values.nth(1)).toHaveText('0');
+    await expect(a.locator('.anim-handle')).toHaveCount(2);
+    await a.hover();
+    await a.getByRole('button', { name: 'Fermeture', exact: true }).click();
+    await expect(values.nth(1)).toHaveText(i === 2 ? '20' : '90');
+    await expect(values.last()).toHaveText('0');
+    await expect(a.locator('.sc-vec')).toHaveCount(3);
+  }
+});

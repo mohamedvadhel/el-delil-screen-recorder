@@ -756,6 +756,9 @@ body.cam .pause-badge {
   stroke: var(--pen3);
   color: var(--pen3);
 }
+.anim .anim-field .fc1 {
+  opacity: 0.45;
+}
 .anim .sc-fill {
   stroke: none;
 }

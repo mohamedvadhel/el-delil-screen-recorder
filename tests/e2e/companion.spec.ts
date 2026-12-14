@@ -177,6 +177,37 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await expect(ring).toHaveCount(0);
     await tablet.getByRole('button', { name: 'Manipuler' }).click();
     await expect(ring).toBeVisible();
+    await pc.locator('header input[type=file]').setInputFiles('lessons/electricite.tableau.md');
+    await pc.locator('.ps').first().click();
+    await pc.keyboard.press('f');
+    await expect(a.locator('[data-handle="E"]')).toBeVisible();
+    await expect(tablet.locator('header')).toContainText('Champs et circuits');
+    await expect(ring).toBeVisible();
+    await drag(0, 48);
+    await expect(a.locator('.anim-v').nth(4)).toHaveText(/^−/);
+    await tablet.getByRole('button', { name: 'Présentateur' }).click();
+    await expect(tablet.locator('.anim h2')).toContainText('ns');
+    await tablet.getByRole('button', { name: 'Tableau', exact: true }).click();
+    await pc.locator('.ps').nth(3).click();
+    await pc.keyboard.press('f');
+    await expect(a.locator('[data-handle="R1"]')).toBeVisible();
+    await expect(ring).toBeVisible();
+    await drag(18, 0);
+    await expect(a.locator('input').nth(1)).not.toHaveValue('100');
+    const R1 = Number(await a.locator('input').nth(1).inputValue());
+    await a.hover();
+    const file = pc.waitForEvent('download');
+    await a.getByRole('button', { name: 'Exporter' }).click();
+    const stream = await (await file).createReadStream();
+    let json = '';
+    for await (const chunk of stream) json += String(chunk);
+    expect(JSON.parse(json)).toEqual({
+      format: 'el-delil.simulation',
+      version: 1,
+      model: 'derivation',
+      params: { U: 6, R1, R2: 200, fermeture: 1 },
+      courbe: true
+    });
     await tablet.getByText('Quitter', { exact: true }).click();
     await expect(pc.locator('.paired')).toHaveCount(0);
     await expect(tablet.getByText('Session terminée.')).toBeVisible();

@@ -203,6 +203,10 @@ Une animation montre un phénomène qui évolue dans le temps, avec à côté la
 
 | Modèle | Phénomène | Paramètres (défaut) | Courbe |
 | --- | --- | --- | --- |
+| `champe` | électron dans un champ électrique uniforme vertical | `E` 3 kV/m, `v0` 2 Mm/s | y en mm selon t en ns |
+| `champb` | électron dans un champ magnétique uniforme perpendiculaire à la page | `B` 6 mT, `v0` 2 Mm/s | y en mm selon t en ns |
+| `serie` | deux résistances en série | `U` 6 V, `R1` 100 Ω, `R2` 200 Ω, `fermeture` 1 s | charge totale en mC |
+| `derivation` | deux résistances en parallèle | mêmes paramètres que `serie` | charge totale en mC |
 | `troisforces` | point de 1 kg soumis à trois forces constantes | `fx` 3 N, `fy` 4 N, `p` 8 N | norme de v(t) |
 | `levier` | moments de deux charges verticales | `d` 0,8 m, `f1` 10 N, `f2` 8 N | somme des moments en N·m |
 | `archimede` | immersion imposée d’un cube | `rho` 1000 kg/m³, `volume` 1 L, `m` 0,8 kg, `g` 10 m/s² | poussée en N |
@@ -223,6 +227,13 @@ Une animation montre un phénomène qui évolue dans le temps, avec à côté la
 
 - Paramètres : `nom: valeur` ou `nom = valeur`, séparés par `;` ou sur plusieurs lignes, ou sur la ligne du modèle : `modele: rc | R = 2 ; C = 470`. Chaque paramètre a un intervalle permis (l'éditeur le rappelle en cas d'erreur).
 - `courbe: non` : la scène seule, sans la courbe.
+
+**Champs et circuits.** Ouvrir [le cours d’exemple](../lessons/electricite.tableau.md) dans Studio. À t = 0, les poignées fonctionnent à la souris et au stylet en mode Manipuler.
+
+- L’électron part vers la droite dans un champ unique, sans gravité ni collisions. Une seconde de lecture à vitesse normale représente 1 ns. Une vitesse de 1 Mm/s représente 1 million de m/s. Faire glisser la pointe de la vitesse horizontalement pour régler `v0` de 1 à 4 Mm/s. Faire glisser l’électron verticalement pour faire varier le champ de −6 à +6. Les flèches ont des échelles distinctes pour la vitesse, le champ et la force.
+- Avec `champe`, le champ positif pointe vers le haut. La force électrique sur l’électron est opposée au champ. Les projections montrent la vitesse horizontale constante et la vitesse verticale variable.
+- Avec `champb`, les points indiquent un champ sortant et les croix un champ entrant. La force est perpendiculaire à la vitesse. Les projections montrent les composantes de la force. À champ nul, l’électron suit une droite dans les deux modèles.
+- Les circuits supposent une source idéale de 1 à 12 V. Faire glisser les contacts colorés horizontalement pour régler les résistances entre 50 et 300 Ω. Choisir la fermeture entre 0 et 4 s. Les flèches indiquent le sens conventionnel du courant. Chaque passage du point mobile sur le fil à droite d’une résistance représente 40 mC transférés dans cette branche. La courbe donne la charge débitée par la source. Sa pente est l’intensité totale. Changer un réglage recalcule toute l’expérience depuis t = 0.
 
 Le curseur Temps et le glissement horizontal sur la courbe mettent en pause à l’instant choisi. Pour la parabole, « Sommet » place la balle au maximum de y. Le présentateur dispose aussi du curseur et du bouton. Les points successifs sont espacés à temps égal. Les flèches indiquent les directions avec des échelles graphiques propres à chaque expérience. La verticale est orientée vers le haut pour les deux nouveaux modèles sans frottement. Voir [la démonstration](../lessons/cinematique.tableau.md).
 
