@@ -473,9 +473,45 @@ test('mathématiques interactives au tableau', async ({ page, browserName }) => 
     [6, 'Image finale', '3']
   ] as const) {
     await show(i);
-    await a.hover();
-    await a.getByRole('button', { name, exact: true }).click();
+    // Le retour à une étape précédente fait défiler le tableau sous la souris.
+    // Le focus maintient les commandes visibles pendant ce déplacement.
+    const jump = a.getByRole('button', { name, exact: true });
+    await jump.focus();
+    await jump.click();
     await expect(values.nth(2)).toHaveText(result);
     if (i === 3) await expect(values.nth(3)).toHaveText('62,3');
+  }
+});
+
+test('SVT : suivre les divisions, révéler les génotypes et sonder les cycles', async ({ page, browserName }) => {
+  await page.locator('header input[type=file]').setInputFiles('lessons/svt.tableau.md');
+  const a = page.locator('.card.live .anim');
+  for (const [i, [name, index, result]] of (
+    [
+      ['Métaphase', 2, '4'],
+      ['Fin de méiose I', 1, '2'],
+      ['Échiquier complet', 2, '50'],
+      ['Pic à la sonde', 3, '30'],
+      ['Fin de l’éjection', 1, '50']
+    ] as const
+  ).entries()) {
+    await openStep(page, i);
+    await page.keyboard.press('f');
+    const values = a.locator('.anim-v');
+    await expect(values.first()).toBeVisible();
+    await expect(a.locator('.katex-error')).toHaveCount(0);
+    if (browserName === 'webkit') continue;
+    await a.hover();
+    await a.getByRole('button', { name, exact: true }).click();
+    await expect(values.nth(index)).toHaveText(result);
+    if (i === 1) {
+      await expect(a.locator('.anim-ghost')).toHaveAttribute('d', /H.*V.*H.*V/);
+      await a.locator('input').last().fill('100');
+      await expect(values.nth(1)).toHaveText('4');
+    }
+    if (i === 2) {
+      await a.locator('input').nth(1).fill('0');
+      await expect(values.last()).toHaveText('50');
+    }
   }
 });

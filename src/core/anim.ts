@@ -1,3 +1,4 @@
+import { svt } from './svt';
 import { maths } from './maths';
 import { param as P } from './param';
 import { chemistry } from './chemistry';
@@ -18,6 +19,7 @@ import type { Diagnostic } from './types';
 export const G = 9.8;
 
 export interface ParamSpec {
+  integer?: boolean;
   id: string;
   /** Nom en LaTeX. */
   label: string;
@@ -31,6 +33,7 @@ export interface ParamSpec {
 export type Params = Record<string, number>;
 
 export interface CurveSpec {
+  jumps?: number[];
   /** Nom de la grandeur et de son unité (LaTeX). */
   label: string;
   unit: string;
@@ -565,6 +568,7 @@ const onde: AnimModel = {
 };
 
 export const MODELS: Readonly<Record<string, AnimModel>> = {
+  ...svt,
   ...maths,
   ...chemistry,
   ...electricity,
@@ -676,6 +680,8 @@ export function parseAnimation(
         severity: 'error',
         message: `Paramètre inconnu « ${g.id} » pour « ${model.id} » : ${model.params.map((s) => s.id).join(', ')}.`
       });
+    else if (spec.integer && !Number.isInteger(v))
+      diag.push({ line: g.line, severity: 'error', message: 'Nombre entier requis pour ' + spec.id });
     else if (!g.v || !Number.isFinite(v) || v < spec.min || v > spec.max)
       diag.push({
         line: g.line,

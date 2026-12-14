@@ -1,0 +1,294 @@
+import type { AnimModel, Params } from './anim';
+import { param } from './param';
+import type { Ink, Pt, SceneItem } from './scene';
+
+const path = (pts: Pt[], color: Ink = 1, fill = false): SceneItem => ({
+  t: 'path',
+  pts,
+  color,
+  style: color === 1 ? 'thin' : 'line',
+  closed: fill,
+  tint: fill
+});
+const text = (x: number, y: number, s: string): SceneItem => ({
+  t: 'label',
+  p: [x, y],
+  text: '\\text{' + s + '}',
+  color: 1
+});
+const dot = (x: number, y: number, color: Ink = 3): SceneItem => ({ t: 'dot', p: [x, y], dir: [0, 1], color });
+const ellipse = (x: number, y: number, w: number, h: number, color: Ink = 1): SceneItem =>
+  path(
+    Array.from({ length: 65 }, (_, i) => {
+      const a = (i * Math.PI) / 32;
+      return [x + w * Math.cos(a), y + h * Math.sin(a)];
+    }),
+    color,
+    true
+  );
+const ramp = (x: number) => Math.max(0, Math.min(1, x));
+const cycle = { symbol: 's', unit: '%', label: 'Progression' };
+const hundred = () => 100;
+const marks = () => [];
+
+// Une seule paire d’homologues déjà répliqués. Chaque trait représente une chromatide.
+function division(meiosis: boolean): AnimModel {
+  const cells = (s: number) => (meiosis ? (s >= 90 ? 4 : s >= 45 ? 2 : 1) : s >= 90 ? 2 : 1);
+  const dna = (s: number) => 4 / cells(s);
+  return {
+    id: meiosis ? 'meiose' : 'mitose',
+    title: meiosis ? 'Méiose · deux divisions' : 'Mitose · une division',
+    axis: cycle,
+    params: [],
+    tmax: hundred,
+    checkpoint: () => (meiosis ? { label: 'Fin de méiose I', t: 45 } : { label: 'Métaphase', t: 30 }),
+    curve: { label: 'ADN/C', unit: '', range: () => [0, 5], marks, y: dna, jumps: meiosis ? [45, 90] : [90] },
+    readout: (s) => [
+      ['s', s, '%'],
+      ['N_{\\text{cellules}}', cells(s), ''],
+      ['ADN/\\text{cellule}', dna(s), 'C']
+    ],
+    scene(s) {
+      const out: SceneItem[] = [];
+      const second = meiosis && s >= 45;
+      const u = meiosis ? s * 2 - (second ? 90 : 0) : s;
+      const align = ramp(u / 28),
+        split = ramp((u - 36) / 42);
+      const stage = u < 28 ? 'Prophase' : u < 36 ? 'Métaphase' : u < 78 ? 'Anaphase' : u < 90 ? 'Télophase' : 'Fin';
+      out.push(
+        text(0, 3.45, meiosis && s === 45 ? 'Fin de méiose I' : stage + (meiosis ? (second ? ' II' : ' I') : ''))
+      );
+      if (cells(s) === 1) out.push(ellipse(0, 0, 4.5, 2.85));
+      else
+        for (const side of [-1, 1]) {
+          if (cells(s) === 2) out.push(ellipse(side * 2.25, 0, 2.1, 2.85));
+          else for (const row of [-1, 1]) out.push(ellipse(side * 2.25, row * 1.45, 1.9, 1.32));
+        }
+      for (const side of [-1, 1]) {
+        const color = side < 0 ? 2 : 3;
+        for (const sister of [-1, 1]) {
+          const x = second
+            ? side * 2.25
+            : meiosis
+              ? side * (0.65 + 1.1 * (1 - align) + 1.6 * split)
+              : side * 1.4 * (1 - align) + sister * 2.25 * split;
+          const y = second ? sister * 1.45 * split : meiosis ? side * 0.6 * (1 - align) : side * 1.05;
+          const open = meiosis && !second ? 1 : 1 - split;
+          const w = sister * 0.37 * open;
+          const ends: Pt[] = second
+            ? [
+                [x - 0.8, y - w],
+                [x, y],
+                [x + 0.8, y + w]
+              ]
+            : [
+                [x - w, y - 0.78],
+                [x, y],
+                [x + w, y + 0.78]
+              ];
+          if (u >= 20 && u < 78) {
+            const pole: Pt = second ? [x, sister * 2.45] : [3.65 * (meiosis ? side : sister), 0];
+            out.push(path([pole, [x, y]]));
+          }
+          out.push(path(ends, color), dot(x, y, color));
+        }
+      }
+      return out;
+    }
+  };
+}
+
+const copies = (id: string, label: string) => ({ ...param(id, label, '', 0, 2, 1, 1), integer: true });
+const allele = (i: number, n: number) => (i < n ? 'A' : 'a');
+function outcomes({ p1 = 1, p2 = 1 }: Params) {
+  return Array.from({ length: 4 }, (_, i) => [allele(i % 2, p1), allele(Math.floor(i / 2), p2)].sort().join(''));
+}
+const cross: AnimModel = {
+  id: 'croisement',
+  title: 'Croisement à un locus',
+  params: [copies('p1', 'A_1'), copies('p2', 'A_2')],
+  axis: { symbol: 'k', unit: '', label: 'Cases révélées', discrete: true },
+  tmax: () => 4,
+  checkpoint: () => ({ label: 'Échiquier complet', t: 4 }),
+  curve: {
+    label: 'P_k(aa)',
+    unit: '\\%',
+    range: () => [0, 100],
+    marks,
+    y: (k, p) =>
+      25 *
+      outcomes(p)
+        .slice(0, k)
+        .filter((g) => g === 'aa').length
+  },
+  scene(k, p) {
+    const out: SceneItem[] = [];
+    for (const i of [0, 1, 2]) {
+      out.push(
+        path([
+          [i * 2, 0],
+          [i * 2, -4]
+        ]),
+        path([
+          [0, -i * 2],
+          [4, -i * 2]
+        ])
+      );
+      if (i < 2) out.push(text(1 + i * 2, 1, allele(i, p.p1 ?? 1)), text(-1, -1 - i * 2, allele(i, p.p2 ?? 1)));
+    }
+    outcomes(p).forEach((g, i) => {
+      if (i >= k) return;
+      const x = 2 * (i % 2),
+        y = -2 * Math.floor(i / 2);
+      out.push(
+        path(
+          [
+            [x, y],
+            [x + 2, y],
+            [x + 2, y - 2],
+            [x, y - 2]
+          ],
+          g === 'aa' ? 3 : 2,
+          true
+        ),
+        text(x + 1, y - 1, g)
+      );
+    });
+    return out;
+  },
+  readout(k, p) {
+    const seen = outcomes(p).slice(0, k);
+    return [
+      ['k', k, ''],
+      ...['AA', 'Aa', 'aa'].map((g): [string, number, string] => [
+        'P_k(' + g + ')',
+        25 * seen.filter((v) => v === g).length,
+        '%'
+      ])
+    ];
+  }
+};
+
+// Profil illustratif en millisecondes, décalé selon la distance au point d’observation.
+export function voltage(t: number) {
+  return -70 + 100 * ramp(t / 0.8) - 110 * ramp((t - 0.8) / 1.2) + 10 * ramp((t - 2) / 1.5);
+}
+const potential = (t: number, { x = 40, v = 20 }: Params) => voltage(t - x / v);
+const nerve: AnimModel = {
+  id: 'axone',
+  title: 'Propagation du potentiel d’action',
+  axis: { symbol: 't', unit: 'ms', label: 'Temps' },
+  tmax: () => 12,
+  params: [param('x', 'x', 'mm', 10, 80, 1, 40), param('v', 'v', 'm/s', 10, 40, 1, 20)],
+  handles: [{ id: 'x', point: ({ x = 40 }) => [x, 16], value: ([x]) => x }],
+  checkpoint: ({ x = 40, v = 20 }) => ({ label: 'Pic à la sonde', t: x / v + 0.8 }),
+  curve: { label: 'V_m', unit: 'mV', range: () => [-90, 45], marks, y: potential },
+  scene(t, { x = 40, v = 20 }) {
+    const out: SceneItem[] = [
+      path([
+        [0, 6],
+        [90, 6]
+      ]),
+      path([
+        [0, -6],
+        [90, -6]
+      ]),
+      { t: 'vec', a: [15, -17], b: [75, -17], color: 1 },
+      path(
+        [
+          [x, 16],
+          [x, 0]
+        ],
+        2
+      ),
+      dot(x, 16, 2),
+      text(x, 23, 'Sonde')
+    ];
+    for (let i = 0; i <= 90; i += 3) {
+      const value = voltage(t - i / v);
+      if (Math.abs(value + 70) > 0.01)
+        out.push(
+          path(
+            [
+              [i, -5],
+              [i, 5]
+            ],
+            value > -70 ? 3 : 2
+          )
+        );
+    }
+    return out;
+  },
+  readout: (t, p) => [
+    ['t', t, 'ms'],
+    ['x', p.x ?? 40, 'mm'],
+    ['v', p.v ?? 20, 'm/s'],
+    ['V_m', potential(t, p), 'mV']
+  ]
+};
+
+const volume = (s: number, { vtd = 120, vts = 50 }: Params) =>
+  vtd - (vtd - vts) * (ramp((s - 8) / 32) - ramp((s - 50) / 50));
+const heart: AnimModel = {
+  id: 'coeur',
+  title: 'Cycle du ventricule gauche',
+  axis: cycle,
+  tmax: hundred,
+  params: [
+    param('fc', 'f', 'bpm', 50, 120, 1, 75),
+    param('vtd', 'V_{TD}', 'mL', 100, 150, 5, 120),
+    param('vts', 'V_{TS}', 'mL', 30, 80, 5, 50)
+  ],
+  checkpoint: () => ({ label: 'Fin de l’éjection', t: 40 }),
+  curve: { label: 'V', unit: 'mL', range: () => [0, 160], marks, y: volume },
+  scene(s, p) {
+    const r = Math.sqrt(volume(s, p) / 120);
+    const out: SceneItem[] = [
+      ellipse(0, -0.75, 2.3 * r, 2.15 * r, 3),
+      text(0, -0.75, 'VG'),
+      text(-2.4, 3, 'Oreillette'),
+      text(2.4, 3, 'Aorte'),
+      text(0, -3.8, s < 8 ? 'Contraction' : s < 40 ? 'Éjection' : s < 50 ? 'Relaxation' : 'Remplissage')
+    ];
+    for (const side of [-1, 1]) {
+      const x = side * 1.25;
+      const open = side === 1 ? s >= 8 && s < 40 : s >= 50 && s < 100;
+      out.push(
+        path([
+          [side * 2.4, 2.55],
+          [x, 1.9],
+          [x * 0.65, 0.85 * r]
+        ])
+      );
+      if (open)
+        out.push({
+          t: 'vec',
+          a: side === 1 ? [x * 0.65, 0.85 * r] : [side * 2.4, 2.55],
+          b: side === 1 ? [side * 2.4, 2.55] : [x * 0.65, 0.85 * r],
+          color: 2
+        });
+      else
+        out.push(
+          path(
+            [
+              [x - 0.5, 1.9],
+              [x + 0.5, 1.9]
+            ],
+            3
+          )
+        );
+    }
+    return out;
+  },
+  readout(s, p) {
+    const ves = (p.vtd ?? 120) - (p.vts ?? 50),
+      f = p.fc ?? 75;
+    return [
+      ['t', (0.6 * s) / f, 's'],
+      ['V', volume(s, p), 'mL'],
+      ['VES', ves, 'mL'],
+      ['Q', (ves * f) / 1000, 'L/min']
+    ];
+  }
+};
+export const svt = { mitose: division(false), meiose: division(true), croisement: cross, axone: nerve, coeur: heart };

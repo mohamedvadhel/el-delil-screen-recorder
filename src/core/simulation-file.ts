@@ -39,7 +39,7 @@ export function decodeSimulation(source: string): Animation {
   const params: Record<string, number> = {};
   for (const s of model.params) {
     const v = x.params[s.id];
-    if (typeof v !== 'number' || !Number.isFinite(v) || v < s.min || v > s.max)
+    if (typeof v !== 'number' || !Number.isFinite(v) || (s.integer && !Number.isInteger(v)) || v < s.min || v > s.max)
       throw new Error('Paramètre invalide : ' + s.id);
     params[s.id] = v;
   }

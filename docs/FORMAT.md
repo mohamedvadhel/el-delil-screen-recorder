@@ -203,6 +203,11 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 
 | Modèle | Phénomène | Paramètres (défaut) | Courbe |
 | --- | --- | --- | --- |
+| `mitose` | séparation des chromatides sœurs | aucun | ADN par cellule en unités C |
+| `meiose` | séparation des homologues puis des chromatides | aucun | ADN par cellule en unités C |
+| `croisement` | échiquier à un locus | `p1` 1, `p2` 1 | part des cases aa révélées sur quatre |
+| `axone` | propagation du potentiel d’action | `x` 40 mm, `v` 20 m/s | potentiel à la sonde en mV |
+| `coeur` | cycle du ventricule gauche | `fc` 75 bpm, `vtd` 120 mL, `vts` 50 mL | volume en mL |
 | `tangente` | polynôme et tangente | `a` 0, `b` 1, `c` 0, `d` −1 | dérivée |
 | `integrale` | aire algébrique | mêmes coefficients, `base` 0 | intégrale de base à x |
 | `suite` | récurrence affine | `a` 0,5, `b` 1, `u0` 0 | termes de rang 0 à 10 |
@@ -239,6 +244,13 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 
 - Paramètres : `nom: valeur` ou `nom = valeur`, séparés par `;` ou sur plusieurs lignes, ou sur la ligne du modèle : `modele: rc | R = 2 ; C = 470`. Chaque paramètre a un intervalle permis (l'éditeur le rappelle en cas d'erreur).
 - `courbe: non` : la scène seule, sans la courbe.
+
+**Sciences naturelles.** Ouvrir [Du chromosome au cœur](../lessons/svt.tableau.md). Les modèles schématiques illustrent des relations de cours. Le curseur en pourcentage indique la progression de la scène.
+
+- Les divisions partent d’une cellule diploïde à une paire d’homologues, après réplication, sans enjambement représenté. Une couleur par homologue, un trait par chromatide, un point au centromère. C désigne la quantité d’ADN d’un lot haploïde non répliqué. Le palier change quand les cellules sont séparées. En méiose, comparer 45 % et 90 %. Ces positions sont des repères pédagogiques sans durée biologique associée.
+- Dans l’échiquier, `p1` et `p2` indiquent chacun un nombre entier de copies de A, de 0 (aa) à 2 (AA). Les gamètes du premier parent sont en colonnes. Chaque case vaut un quart, sous les hypothèses de ségrégation mendélienne et de fécondation aléatoire. Pₖ est la contribution des k premières cases, lues ligne par ligne. Seul le tableau complet donne la distribution finale.
+- Tirer la sonde au départ pour modifier `x` de 10 à 80 mm. La vitesse `v` varie de 10 à 40 m/s. Après un délai x/v en ms, le profil simplifié passe de −70 à +30 mV en 0,8 ms puis à −80 mV en 1,2 ms avant de revenir au repos en 1,5 ms. Les segments montrent les zones au-dessus et en dessous du repos. Le modèle suppose une conduction uniforme.
+- Le ventricule gauche se contracte à volume constant jusqu’à 8 %, éjecte jusqu’à 40 %, se relâche à volume constant jusqu’à 50 % puis se remplit. Les phases ont des proportions fixes et les variations de volume sont linéaires. Les flèches indiquent les flux et les barres les valves fermées. Régler `fc` de 50 à 120 battements/min, `vtd` de 100 à 150 mL et `vts` de 30 à 80 mL. Le débit en L/min vaut fc × (vtd − vts) / 1000. La durée affichée correspond à un cycle de 60/fc secondes.
 
 **Mathématiques interactives.** Ouvrir [Sept expériences de mathématiques](../lessons/mathematiques.tableau.md). La touche `0` revient à la première valeur de l’axe, parfois négative.
 

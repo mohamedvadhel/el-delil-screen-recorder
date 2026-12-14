@@ -270,7 +270,7 @@ class Player {
       case 'param': {
         const spec = this.a.model.params.find((s) => s.id === c.id);
         if (!spec || c.value === undefined || !Number.isFinite(c.value)) return;
-        this.p[spec.id] = Math.min(spec.max, Math.max(spec.min, c.value));
+        this.p[spec.id] = Math.min(spec.max, Math.max(spec.min, spec.integer ? Math.round(c.value) : c.value));
         const s = this.sliders.get(spec.id);
         if (s) {
           s.input.value = String(this.p[spec.id]);
@@ -625,6 +625,12 @@ class Player {
   // Ne jamais interpoler entre deux rangs entiers d’une suite ou d’une loi discrète.
   private curvePath(end: number, p: Params, samples = 200) {
     const { tx, ty } = this.curveMap;
+    if (this.curve.jumps) {
+      const steps = this.curve.jumps
+        .filter((t) => t <= end)
+        .map((t) => 'H' + f(tx(t)) + 'V' + f(ty(this.curve.y(t, p))));
+      return 'M' + f(tx(this.min)) + ' ' + f(ty(this.curve.y(this.min, p))) + steps.join('') + 'H' + f(tx(end));
+    }
     const d: string[] = [];
     const n = this.discrete ? end : samples;
     for (let i = 0; i <= n; i++) {
@@ -692,7 +698,7 @@ class Player {
     put(
       this.a.model.axis?.unit === ''
         ? this.a.model.axis.symbol
-        : `${this.a.model.axis?.symbol ?? 't'}\\,(\\text{${this.a.model.axis?.unit ?? this.a.model.timeUnit ?? 's'}})`,
+        : `${this.a.model.axis?.symbol ?? 't'}\\,(\\text{${(this.a.model.axis?.unit ?? this.a.model.timeUnit ?? 's').replace('%', '\\%')}})`,
       R - 24,
       y0 - 12
     );

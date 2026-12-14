@@ -168,6 +168,8 @@ k: 20 ; m: 0.5
 @fin
 
 - Modèles et paramètres : ressort (k, m, x0, h) — pendule (L, th0, h) — chute (m, k) — rc (E, R en kΩ, C en µF) — radioactivite (t12) — onde (lambda, v, A, d).
+- mitose ou meiose (2n=2 après réplication, sans enjambement, aucun paramètre). croisement (un locus, p1 et p2 nombres entiers de copies de A, 0 pour aa, 1 pour Aa, 2 pour AA).
+- axone (sonde x de 10 à 80 mm, vitesse v de 10 à 40 m/s), coeur (ventricule gauche, fc de 50 à 120 bpm, vtd de 100 à 150 mL, vts de 30 à 80 mL). Modèles schématiques.
 - tangente, integrale (f(x)=ax³+bx²+cx+d, a et b de −2 à 2, c de −3 à 3, d de −4 à 4, x de −2 à 2, base de −2 à 2 pour integrale). Donner les quatre coefficients, même nuls.
 - suite (u suivant = a u + b, |a| ≤ 0,9, |b| ≤ 2, |u0| ≤ 5, dix pas), binomiale (10 essais, p de 0 à 1).
 - rotation et homothetie de centre O, translation (dx et dy de −4 à 4). Les trois acceptent x et y de −3 à 3 pour le sommet A.
