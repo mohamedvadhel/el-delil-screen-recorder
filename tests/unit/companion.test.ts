@@ -1,8 +1,8 @@
 import { it, expect } from 'vitest';
 import { validInput } from '../../src/companion/protocol';
 
-it('le stylet utilise des fractions finies de la vidéo', () => {
-  const p = { type: 'ink', phase: 'down', view: '1', x: 0, y: 1, pressure: 0.4 };
+it.each(['ink', 'drag'])('le geste %s utilise des fractions finies de la vidéo', (type) => {
+  const p = { type, phase: 'down', view: '1', x: 0, y: 1, pressure: 0.4 };
   expect(validInput(p)).toBe(true);
   for (const patch of [{ x: -1 }, { y: 2 }, { pressure: NaN }, { x: Infinity }, { phase: 'other' }, { view: null }]) {
     expect(validInput({ ...p, ...patch })).toBe(false);

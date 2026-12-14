@@ -110,6 +110,73 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await tablet.getByRole('button', { name: 'Présentateur' }).click();
     await tablet.getByRole('button', { name: 'Pas ▶' }).click();
     await expect(pc.locator('.card.live .anim-v').first()).not.toHaveText('0');
+    await tablet.getByRole('button', { name: 'Tableau', exact: true }).click();
+    await pc.keyboard.press('v');
+    await expect(tablet.getByRole('button', { name: 'Manipuler' })).toHaveAttribute('aria-pressed', 'true');
+    await tablet.getByText('Retour à zéro', { exact: true }).click();
+    const ring = tablet.locator('.surface > svg circle').first();
+    await expect(ring).toBeVisible();
+    const count = await strokes.getAttribute('data-strokes');
+    const drag = async (dx: number, dy: number) => {
+      const b = await ring.boundingBox();
+      if (!b) throw Error('Poignée absente');
+      const x = b.x + b.width / 2,
+        y = b.y + b.height / 2;
+      await pen.send('Input.dispatchMouseEvent', {
+        type: 'mousePressed',
+        pointerType: 'pen',
+        x,
+        y,
+        button: 'left',
+        buttons: 1,
+        clickCount: 1,
+        force: 0.5
+      });
+      await pen.send('Input.dispatchMouseEvent', {
+        type: 'mouseMoved',
+        pointerType: 'pen',
+        x: x + dx,
+        y: y + dy,
+        buttons: 1,
+        force: 0.5
+      });
+      await pen.send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        pointerType: 'pen',
+        x: x + dx,
+        y: y + dy,
+        button: 'left',
+        buttons: 0,
+        clickCount: 1
+      });
+    };
+    const a = pc.locator('.card.live .anim');
+    await drag(45, 0);
+    await expect(a.locator('.anim-v').nth(1)).not.toHaveText('1');
+    expect(await strokes.getAttribute('data-strokes')).toBe(count);
+    const plot = await a.locator('.anim-curve svg').boundingBox();
+    const surface = await tablet.locator('canvas').boundingBox();
+    const size = pc.viewportSize();
+    if (!plot || !surface || !size) throw Error('Graphe absent');
+    const scale = Math.min(surface.width / size.width, surface.height / size.height);
+    await tablet.mouse.click(
+      surface.x + surface.width / 2 + (plot.x + plot.width / 2 - size.width / 2) * scale,
+      surface.y + surface.height / 2 + (plot.y + plot.height / 2 - size.height / 2) * scale
+    );
+    await expect(a.locator('.anim-v').first()).not.toHaveText('0');
+    await expect(ring).toHaveCount(0);
+    await tablet.setViewportSize({ width: 768, height: 1024 });
+    await pc.locator('header input[type=file]').setInputFiles('lessons/plans-inclines.tableau.md');
+    await pc.locator('.ps').first().click();
+    await pc.keyboard.press('f');
+    await expect(tablet.locator('.surface > svg circle')).toHaveCount(2);
+    await expect(a.locator('input').first()).toHaveValue('30');
+    await drag(0, 32);
+    await expect(a.locator('input').first()).not.toHaveValue('30');
+    await tablet.getByRole('button', { name: 'Stylo', exact: true }).click();
+    await expect(ring).toHaveCount(0);
+    await tablet.getByRole('button', { name: 'Manipuler' }).click();
+    await expect(ring).toBeVisible();
     await tablet.getByText('Quitter', { exact: true }).click();
     await expect(pc.locator('.paired')).toHaveCount(0);
     await expect(tablet.getByText('Session terminée.')).toBeVisible();

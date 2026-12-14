@@ -224,6 +224,7 @@
     showPair = true;
   }
   function control(m: Input) {
+    if (m.type === 'drag') return;
     if (m.type === 'ink') {
       inkLayer?.remote(m.phase, m.x * innerWidth, m.y * innerHeight, m.pressure);
       return;

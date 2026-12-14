@@ -22,7 +22,17 @@ Le professeur enregistre dans Studio Web sur ordinateur et utilise la tablette c
 | J, virgule, point, U, 0 | Lecture, pas à pas, ralenti, retour au début de l’animation |
 | Espace, F | Progresser ou terminer l’étape |
 
-La tablette affiche l’onglet entier, avec des bandes éventuelles pour respecter ses proportions. Les gestes sont convertis en fractions de l’image. Les boutons et les menus du PC ne sont pas cliquables à travers la vidéo. Pour déplacer directement un objet scientifique, utiliser le PC. Les curseurs et boutons du présentateur sont accessibles sur la tablette. Les images de rappel y sont numérotées. Pour écrire sans décalage, laisser le tableau se stabiliser après un changement de page ou un défilement.
+La tablette affiche l’onglet entier, avec des bandes éventuelles pour respecter ses proportions. Les gestes sont convertis en fractions de l’image. Les boutons et les menus du PC ne sont pas cliquables à travers la vidéo. Les curseurs et boutons du présentateur sont accessibles sur la tablette. Les images de rappel y sont numérotées. Pour écrire sans décalage, laisser le tableau se stabiliser après un changement de page ou un défilement.
+
+### Manipuler une simulation avec le stylet
+
+Ouvrir une étape avec une animation, par exemple le premier exercice de `lessons/plans-inclines.tableau.md`. Choisir **Manipuler** sur la tablette ou appuyer sur **V** sur le PC. Utiliser **Retour à zéro** pour retrouver les poignées. Les anneaux bleus de la tablette indiquent les points que le stylet peut déplacer à l’arrêt à t = 0. Ils restent hors de l’enregistrement.
+
+- Sur le plan incliné, déplacer le solide le long du plan ou abaisser son sommet pour changer la pente. Appuyer sur **Lire** pour observer le résultat. Pour comparer deux configurations, conserver le premier essai dans le présentateur avant de modifier la pente.
+- En MRU et MRUV, déplacer le mobile sur l’axe pour changer sa position initiale. En MCU, déplacer le mobile horizontalement pour changer le rayon.
+- En chute libre et en mouvement parabolique, faire glisser la balle verticalement pour modifier la hauteur initiale. Le pendule et le ressort permettent aussi de régler leur écart initial.
+- Sur une courbe temporelle, toucher ou faire glisser horizontalement le stylet pour arrêter la lecture et examiner un instant précis, même si la scène n’a pas de poignée.
+- Choisir **Stylo** pour annoter à nouveau. Le mode Manipuler est limité aux surfaces scientifiques de l’étape active. Un changement d’outil ou d’étape interrompt le geste.
 
 ## Installer le serveur web
 

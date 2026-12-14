@@ -2,6 +2,7 @@
   import { onDestroy, untrack } from 'svelte';
   import type { PresenterState } from '../presenter/channel';
   import { ink } from '../ui/ink-store.svelte';
+  import { beginGesture, type Gesture } from '../render/gesture';
   import { Link } from './link';
   import { validInput, type Input, type Mirror } from './protocol';
 
@@ -36,12 +37,25 @@
   let last = '',
     view = '',
     drawing = false;
+  let gesture: Gesture | undefined;
+  let layout = '';
   function cancel() {
+    gesture?.end?.();
+    gesture = undefined;
     if (drawing) control({ type: 'ink', phase: 'cancel', x: 0, y: 0, pressure: 0, view });
     drawing = false;
   }
   function viewport() {
-    return JSON.stringify([lessonId, board.step, ink.page, ink.zoom, stage?.scrollTop, innerWidth, innerHeight]);
+    return JSON.stringify([
+      lessonId,
+      board.step,
+      ink.tool,
+      ink.page,
+      ink.zoom,
+      stage?.scrollTop,
+      innerWidth,
+      innerHeight
+    ]);
   }
   function publish() {
     if (!active) return;
@@ -49,7 +63,20 @@
     if (view !== next || document.querySelector('dialog[open]')) cancel();
     view = next;
     const css = getComputedStyle(document.documentElement);
+    // Attendre deux mesures identiques après le chargement ou un défilement.
+    const scene = ink.tool === 'none' && stage?.querySelector('.card.live .anim-scene');
+    const geometry = scene ? JSON.stringify([view, scene.getBoundingClientRect()]) : '';
+    const stable = geometry !== '' && geometry === layout;
+    layout = geometry;
     const snapshot: Mirror = {
+      bounds: '0 0 ' + innerWidth + ' ' + innerHeight,
+      handles:
+        (stable || gesture) && stage
+          ? Array.from(stage.querySelectorAll('.card.live .anim-handle'), (el) => {
+              const b = el.getBoundingClientRect();
+              return [b.x + b.width / 2, b.y + b.height / 2, b.width / 2] as [number, number, number];
+            })
+          : [],
       view,
       state: { ...board, recalls: board.recalls.map((r) => ({ ...r, thumb: '' })) },
       tool: ink.tool,
@@ -69,6 +96,20 @@
       cancel();
       return;
     }
+    if (m.type === 'drag') {
+      if (m.phase === 'cancel' || !stage || ink.tool !== 'none' || m.view !== viewport()) return cancel();
+      const x = m.x * innerWidth,
+        y = m.y * innerHeight;
+      if (m.phase === 'down') {
+        cancel();
+        const target = document.elementFromPoint(x, y);
+        if (target?.closest('.card.live .anim') && stage.contains(target)) gesture = beginGesture(target, x, y);
+      } else {
+        gesture?.move(x, y);
+        if (m.phase === 'up') cancel();
+      }
+      return;
+    }
     if (m.type === 'ink') {
       if (m.phase === 'cancel' || m.view !== viewport() || !stage) {
         cancel();
@@ -84,7 +125,7 @@
       }
       if (!drawing) return;
       if (m.phase === 'up') drawing = false;
-    } else if (m.type !== 'anim') cancel();
+    } else cancel();
     control(m);
     if (m.type === 'ink') return;
     publish();
@@ -126,6 +167,7 @@
       },
       receive,
       ended: () => {
+        cancel();
         clearInterval(timer);
         link = null;
         onpaired(false);

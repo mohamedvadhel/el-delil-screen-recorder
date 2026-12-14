@@ -53,3 +53,17 @@ it('le cours de démonstration contient cinq étapes valides', () => {
   expect(lesson.steps).toHaveLength(5);
   expect([...lesson.diagnostics, ...sciDiagnostics(lesson)]).toEqual([]);
 });
+
+it.each([
+  [k.mru, 'x0', -4, 0],
+  [k.mruv, 'x0', 3, 0],
+  [k.mcu, 'r', 2.5, 0],
+  [k.chutelibre, 'h', 0, 12],
+  [k.parabole, 'h', 0, 4.5]
+] as const)('la poignée de $0.id suit la position initiale', (model, id, x, y) => {
+  const h = model.handles?.[0];
+  const p = { ...defaults(model), [id]: x || y };
+  expect(h?.id).toBe(id);
+  expect(h?.point(p)).toEqual([x, y]);
+  expect(h?.value([x, y], p)).toBe(p[id]);
+});

@@ -10,9 +10,9 @@
   let notes = $state(false),
     finger = $state(false),
     ready = $state(false);
-  let frame = $state(''),
-    photo = $state<HTMLImageElement>();
+  let frame = $state('');
   let video: HTMLVideoElement, canvas: HTMLCanvasElement;
+  let mode: PenPoint['type'] = 'ink';
   let pointer: number | null = null,
     view = '',
     clearTimer = 0;
@@ -64,8 +64,8 @@
   function input(e: PointerEvent, phase: PenPoint['phase']) {
     if (!mirror || !ready || notes) return;
     const rect = canvas.getBoundingClientRect();
-    const width = frame ? (photo?.naturalWidth ?? 0) : video.videoWidth,
-      height = frame ? (photo?.naturalHeight ?? 0) : video.videoHeight;
+    // Même repère que les anneaux, y compris pendant le décodage des images du relais.
+    const [, , width = 0, height = 0] = mirror.bounds.split(' ').map(Number);
     const k = Math.min(rect.width / width, rect.height / height);
     const w = k * width,
       h = k * height;
@@ -78,7 +78,7 @@
     if (phase === 'down') {
       if (
         pointer !== null ||
-        mirror.tool === 'none' ||
+        (mirror.tool === 'none' && !mirror.state.anim) ||
         e.button !== 0 ||
         x < 0 ||
         x > 1 ||
@@ -87,6 +87,7 @@
         (e.pointerType === 'touch' && !finger)
       )
         return;
+      mode = mirror.tool === 'none' ? 'drag' : 'ink';
       pointer = e.pointerId;
       view = mirror.view;
       canvas.setPointerCapture(pointer);
@@ -112,7 +113,7 @@
       ctx.moveTo(px, py);
     }
     send({
-      type: 'ink',
+      type: mode,
       phase,
       view,
       x: Math.min(1, Math.max(0, x)),
@@ -126,6 +127,7 @@
   }
   function moves(e: PointerEvent) {
     if (pointer !== e.pointerId) return;
+    if (mode === 'drag') return input(e, 'move');
     const samples = e.getCoalescedEvents?.();
     if (samples?.length) for (const p of samples) input(p, 'move');
     else input(e, 'move');
@@ -138,7 +140,19 @@
     {#if mirror}
       <span>{mirror.state.lesson}</span>
       <button class:chosen={!notes} onclick={() => (notes = false)}>Tableau</button>
-      <button class:chosen={notes} onclick={() => (notes = true)}>Présentateur</button>
+      <button
+        class:chosen={notes}
+        onclick={() => {
+          if (pointer !== null) {
+            send({ type: mode, phase: 'cancel', x: 0, y: 0, pressure: 0, view });
+            pointer = null;
+            canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+          }
+          notes = true;
+        }}
+      >
+        Présentateur
+      </button>
       <button
         onclick={() => {
           link?.close();
@@ -161,10 +175,17 @@
   </header>
   <div class="surface" hidden={notes}>
     <video muted autoplay playsinline bind:this={video} onplaying={() => (ready = true)}></video>
-    {#if frame}<img bind:this={photo} src={frame} alt="Tableau partagé" onload={() => (ready = true)} />{/if}
+    {#if frame}<img src={frame} alt="Tableau partagé" onload={() => (ready = true)} />{/if}
+    {#if mirror?.handles.length}
+      <svg aria-hidden="true" viewBox={mirror.bounds}>
+        {#each mirror.handles as [cx, cy, r], i (i)}
+          <circle {cx} {cy} {r} fill="#33c7ed44" stroke="#0bbbea" stroke-width="2" stroke-dasharray="4 3" />
+        {/each}
+      </svg>
+    {/if}
     <canvas
       bind:this={canvas}
-      aria-label="Écrire sur le tableau"
+      aria-label={mirror?.tool === 'none' && mirror.state.anim ? 'Manipuler la simulation' : 'Écrire sur le tableau'}
       onpointerdown={(e) => input(e, 'down')}
       onpointermove={moves}
       onpointerup={(e) => input(e, 'up')}
@@ -184,8 +205,16 @@
   {:else if mirror}
     <nav aria-label="Outils du tableau">
       {#each tools as t (t[0])}
-        <button aria-pressed={mirror.tool === names[t[0]]} onclick={() => tool(t[0])}>{t[1]}</button>
+        <button aria-pressed={mirror.tool === names[t[0]]} onclick={() => tool(t[0])}>
+          {t[0] === 'v' && mirror.state.anim ? 'Manipuler' : t[1]}
+        </button>
       {/each}
+      {#if mirror.state.anim && mirror.tool === 'none'}
+        <button onclick={() => send({ type: 'anim', cmd: { action: 'reset' } })}>Retour à zéro</button>
+        <button onclick={() => send({ type: 'anim', cmd: { action: 'toggle' } })}>
+          {mirror.state.anim.playing ? 'Pause' : 'Lire'}
+        </button>
+      {/if}
       {#each mirror.palette as color, i (i)}
         <button
           aria-label={'Couleur ' + (i + 1)}
@@ -259,6 +288,7 @@
   .notes {
     overflow: auto;
   }
+  svg,
   img,
   video,
   canvas,

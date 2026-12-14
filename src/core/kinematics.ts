@@ -36,6 +36,7 @@ function straight(accelerated: boolean): AnimModel {
   return {
     relativePadding: 0.115,
     id: accelerated ? 'mruv' : 'mru',
+    handles: [{ id: 'x0', point: (p) => [x(0, p), 0], value: ([u]) => u }],
     title: accelerated ? 'Mouvement rectiligne uniformément varié' : 'Mouvement rectiligne uniforme',
     params: [
       param('x0', 'x_0', 'm', -20, 20, 1, 0),
@@ -78,6 +79,7 @@ function vertical(fall: boolean): AnimModel {
   return {
     relativePadding: 0.115,
     id: fall ? 'chutelibre' : 'parabole',
+    handles: [{ id: 'h', point: (p) => [0, data(p).y(0)], value: ([, y]) => y }],
     title: fall ? 'Chute libre sans vitesse initiale' : 'Mouvement parabolique',
     params: [
       param('h', 'h_0', 'm', fall ? 1 : 0, 50, 0.5, fall ? 10 : 0),
@@ -117,6 +119,7 @@ const omega = ({ periode = 4 }: Params) => (2 * Math.PI) / periode;
 const mcu: AnimModel = {
   relativePadding: 0.115,
   id: 'mcu',
+  handles: [{ id: 'r', point: ({ r = 2 }) => [r, 0], value: ([x]) => x }],
   title: 'Mouvement circulaire uniforme',
   params: [param('r', 'R', 'm', 0.1, 10, 0.1, 2), param('periode', 'T', 's', 0.5, 10, 0.1, 4)],
   tmax: (p) => 2 * (p.periode ?? 4),

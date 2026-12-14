@@ -4,6 +4,7 @@
  * au clavier (touches routées par l'application vers l'animation de l'étape affichée), à la souris sur la
  * barre qui n'apparaît qu'au survol, ou depuis la fenêtre présentateur (rien de visible dans la vidéo).
  */
+import { registerGesture } from './gesture';
 import { saveBlob } from '../ui/files';
 import { encodeSimulation } from '../core/simulation-file';
 import type { Block, Diagnostic } from '../core';
@@ -107,22 +108,17 @@ class Player {
     cp.append(this.plot, this.plotLabels);
     if (a.courbe) {
       panes.append(cp);
-      // La capture conserve le geste même quand le pointeur sort du graphe.
-      const scrub = (e: PointerEvent): void => {
-        const rect = this.plot.getBoundingClientRect();
-        if (!rect.width) return;
-        const x = (CW * (e.clientX - rect.left)) / rect.width;
-        const end = this.a.model.tmax(this.p);
-        const left = this.curveMap.tx(0);
-        this.cmd({ action: 'seek', value: (end * (x - left)) / (this.curveMap.tx(end) - left) });
-      };
-      this.plot.addEventListener('pointerdown', (e) => {
-        if (!e.isPrimary || e.button !== 0) return;
-        this.plot.setPointerCapture(e.pointerId);
-        scrub(e);
-      });
-      this.plot.addEventListener('pointermove', (e) => {
-        if (this.plot.hasPointerCapture(e.pointerId)) scrub(e);
+      registerGesture(this.plot, (_, x) => {
+        const matrix = this.plot.getScreenCTM()?.inverse();
+        if (!matrix) return;
+        const move = (clientX: number) => {
+          const u = new DOMPoint(clientX, 0).matrixTransform(matrix).x;
+          const end = this.a.model.tmax(this.p);
+          const left = this.curveMap.tx(0);
+          this.cmd({ action: 'seek', value: (end * (u - left)) / (this.curveMap.tx(end) - left) });
+        };
+        move(x);
+        return { move };
       });
     }
     this.readout = h('div', 'anim-read');
@@ -138,47 +134,44 @@ class Player {
   /** Le repère reste fixe pendant le geste. On pose les conditions initiales à t = 0. */
   private installHandles(): void {
     const scene = this.scene;
-    let move: ((e: PointerEvent) => void) | null = null;
-    scene.addEventListener('pointerdown', (e) => {
-      if (!e.isPrimary || e.button !== 0 || this.t !== 0 || this.playing || move) return;
-      const target = e.target;
+    registerGesture(scene, (target, x, y) => {
+      if (this.t !== 0 || this.playing || this.dragging) return;
       if (!(target instanceof SVGElement)) return;
       const handle = this.a.model.handles?.find((h) => h.id === target.dataset.handle);
       const spec = this.a.model.params.find((s) => s.id === handle?.id);
       const matrix = scene.getScreenCTM()?.inverse();
       if (!handle || !spec || !matrix) return;
-      const start = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix);
+      const start = new DOMPoint(x, y).matrixTransform(matrix);
       const origin = handle.point(this.p);
       const k = this.view.k;
-      scene.setPointerCapture(e.pointerId);
+
       this.dragging = true;
-      move = (event) => {
-        const here = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix);
-        const point: Pt = [origin[0] + (here.x - start.x) / k, origin[1] - (here.y - start.y) / k];
-        if (handle.second) {
-          const second = this.a.model.params.find((s) => s.id === handle.second?.id);
-          if (second) {
-            const value = Number(
-              (second.min + Math.round((handle.second.value(point) - second.min) / second.step) * second.step).toFixed(
-                8
-              )
-            );
-            if (value !== this.p[second.id]) this.cmd({ action: 'param', id: second.id, value });
+      return {
+        move: (clientX, clientY) => {
+          if (this.t !== 0 || this.playing) return;
+          const here = new DOMPoint(clientX, clientY).matrixTransform(matrix);
+          const point: Pt = [origin[0] + (here.x - start.x) / k, origin[1] - (here.y - start.y) / k];
+          if (handle.second) {
+            const second = this.a.model.params.find((s) => s.id === handle.second?.id);
+            if (second) {
+              const value = Number(
+                (
+                  second.min +
+                  Math.round((handle.second.value(point) - second.min) / second.step) * second.step
+                ).toFixed(8)
+              );
+              if (value !== this.p[second.id]) this.cmd({ action: 'param', id: second.id, value });
+            }
           }
+          const v = handle.value(point, this.p);
+          const value = Number((spec.min + Math.round((v - spec.min) / spec.step) * spec.step).toFixed(8));
+          if (value !== this.p[spec.id]) this.cmd({ action: 'param', id: spec.id, value });
+        },
+        end: () => {
+          this.dragging = false;
+          this.rebuild();
         }
-        const v = handle.value(point, this.p);
-        const value = Number((spec.min + Math.round((v - spec.min) / spec.step) * spec.step).toFixed(8));
-        if (value !== this.p[spec.id]) this.cmd({ action: 'param', id: spec.id, value });
       };
-    });
-    scene.addEventListener('pointermove', (e) => {
-      if (scene.hasPointerCapture(e.pointerId)) move?.(e);
-    });
-    scene.addEventListener('lostpointercapture', () => {
-      if (!move) return;
-      move = null;
-      this.dragging = false;
-      this.rebuild();
     });
   }
 

@@ -7,10 +7,12 @@ export interface Mirror {
   color: InkColor;
   width: WidthId;
   palette: string[];
+  bounds: string;
+  handles: [number, number, number][];
   view: string;
 }
 export interface PenPoint {
-  type: 'ink';
+  type: 'ink' | 'drag';
   phase: 'down' | 'move' | 'up' | 'cancel';
   x: number;
   y: number;
@@ -32,6 +34,7 @@ export function validInput(value: unknown): value is Input {
   if (!value || typeof value !== 'object') return false;
   const m = value as Input;
   switch (m.type) {
+    case 'drag':
     case 'ink':
       return (
         ['down', 'move', 'up', 'cancel'].includes(m.phase) &&
