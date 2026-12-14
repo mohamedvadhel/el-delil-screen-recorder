@@ -142,6 +142,16 @@
               oninput={(e) => animTo({ action: 'seek', value: e.currentTarget.valueAsNumber })}
             />
           </label>
+          {#if st.anim.forces !== undefined}
+            <button onclick={() => animTo({ action: 'forces' })}>
+              {st.anim.forces ? 'Masquer les forces' : 'Afficher les forces'}
+            </button>
+          {/if}
+          {#if st.anim.comparing !== undefined}
+            <button onclick={() => animTo({ action: 'compare' })}>
+              {st.anim.comparing ? 'Effacer la référence' : 'Conserver cet essai'}
+            </button>
+          {/if}
           {#if st.anim.checkpoint}
             {@const point = st.anim.checkpoint}
             <button onclick={() => animTo({ action: 'seek', value: point.t })}>{point.label}</button>

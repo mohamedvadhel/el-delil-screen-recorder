@@ -60,6 +60,12 @@ class Player {
   private dot: SVGCircleElement | null = null;
   private curveMap = { tx: (t: number) => t, ty: (y: number) => y };
   private values: HTMLElement[] = [];
+  private reference: Params | null = null;
+  private comparison = h('div', 'anim-comparison');
+  private forces = true;
+  private forcesBtn?: HTMLButtonElement;
+  private compareBtn?: HTMLButtonElement;
+  private dragging = false;
   private timeline = h('input') as HTMLInputElement;
   private playBtn!: HTMLButtonElement;
   private speedBtn!: HTMLButtonElement;
@@ -78,6 +84,7 @@ class Player {
     this.labels = h('div', 'anim-labels');
     sp.append(this.scene, this.labels);
     panes.append(sp);
+    if (a.model.handles) this.installHandles();
     const cp = h('div', 'anim-curve');
     this.plot = svg('svg', { viewBox: `0 0 ${CW} ${CH}`, preserveAspectRatio: 'xMidYMid meet' });
     this.plotLabels = h('div', 'anim-labels');
@@ -103,7 +110,7 @@ class Player {
       });
     }
     this.readout = h('div', 'anim-read');
-    unit.append(panes, this.readout);
+    unit.append(panes, this.readout, this.comparison);
     this.ui = this.controls();
     this.el.append(unit, this.ui);
     this.el.addEventListener('anim-cmd', (e) => this.cmd((e as CustomEvent<AnimCmd>).detail));
@@ -112,10 +119,64 @@ class Player {
 
   /* ---------- commandes ---------- */
 
+  /** Le repère reste fixe pendant le geste. On pose les conditions initiales à t = 0. */
+  private installHandles(): void {
+    const scene = this.scene;
+    let move: ((e: PointerEvent) => void) | null = null;
+    scene.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button !== 0 || this.t !== 0 || this.playing || move) return;
+      const target = e.target;
+      if (!(target instanceof SVGElement)) return;
+      const handle = this.a.model.handles?.find((h) => h.id === target.dataset.handle);
+      const spec = this.a.model.params.find((s) => s.id === handle?.id);
+      const matrix = scene.getScreenCTM()?.inverse();
+      if (!handle || !spec || !matrix) return;
+      const start = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix);
+      const origin = handle.point(this.p);
+      const k = this.view.k;
+      scene.setPointerCapture(e.pointerId);
+      this.dragging = true;
+      move = (event) => {
+        const here = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix);
+        const v = handle.value([origin[0] + (here.x - start.x) / k, origin[1] - (here.y - start.y) / k], this.p);
+        const value = Number((spec.min + Math.round((v - spec.min) / spec.step) * spec.step).toFixed(8));
+        if (value !== this.p[spec.id]) this.cmd({ action: 'param', id: spec.id, value });
+      };
+    });
+    scene.addEventListener('pointermove', (e) => {
+      if (scene.hasPointerCapture(e.pointerId)) move?.(e);
+    });
+    scene.addEventListener('lostpointercapture', () => {
+      if (!move) return;
+      move = null;
+      this.dragging = false;
+      this.rebuild();
+    });
+  }
+
   cmd(c: AnimCmd): void {
     const tmax = this.a.model.tmax(this.p);
     const dt = tmax / 100;
     switch (c.action) {
+      case 'forces': {
+        if (!this.forcesBtn) return;
+        this.forces = !this.forces;
+        const label = this.forces ? 'Masquer les forces' : 'Afficher les forces';
+        this.forcesBtn.title = label;
+        this.forcesBtn.textContent = label;
+        this.forcesBtn.setAttribute('aria-label', label);
+        this.el.classList.toggle('anim-hide-forces', !this.forces);
+        this.frame();
+        break;
+      }
+      case 'compare':
+        if (!this.a.courbe || !this.compareBtn) return;
+        this.reference = this.reference ? null : { ...this.p };
+        this.compareBtn.textContent = this.reference ? 'Effacer la référence' : 'Conserver cet essai';
+        this.compareBtn.setAttribute('aria-label', this.compareBtn.textContent);
+        this.compareBtn.title = this.compareBtn.textContent;
+        this.rebuild();
+        break;
       case 'toggle':
         if (this.playing) this.pause();
         else this.play();
@@ -205,6 +266,8 @@ class Player {
     const m = this.a.model;
     return {
       title: m.title,
+      ...(m.forceReadoutStart !== undefined ? { forces: this.forces } : {}),
+      ...(this.a.courbe ? { comparing: !!this.reference } : {}),
       ...(m.checkpoint ? { checkpoint: m.checkpoint(this.p) } : {}),
       playing: this.playing,
       speed: this.speed,
@@ -258,6 +321,14 @@ class Player {
       jump.addEventListener('click', () => this.cmd({ action: 'seek', value: checkpoint(this.p).t }));
       bar.append(jump);
     }
+    if (this.a.courbe) {
+      this.compareBtn = btn('Conserver cet essai', 'Conserver cet essai', 'compare');
+      bar.append(this.compareBtn);
+    }
+    if (this.a.model.forceReadoutStart !== undefined) {
+      this.forcesBtn = btn('Masquer les forces', 'Masquer les forces', 'forces');
+      bar.append(this.forcesBtn);
+    }
     const download = h('button', 'anim-b', 'Exporter') as HTMLButtonElement;
     download.type = 'button';
     download.title = 'Enregistrer la simulation avec les réglages actuels';
@@ -282,20 +353,32 @@ class Player {
     const tmax = m.tmax(this.p);
     this.timeline.max = String(tmax);
     this.t = Math.min(this.t, tmax);
-    const all: SceneItem[] = [];
-    for (let i = 0; i <= 24; i++) all.push(...m.scene((tmax * i) / 24, this.p));
-    const [x0, x1, y0, y1] = bounds(all);
-    const pad = m.relativePadding ? Math.max(x1 - x0, y1 - y0) * m.relativePadding : 0.8;
-    const k = Math.min(SW / (x1 - x0 + 2 * pad), SH / (y1 - y0 + 2 * pad));
-    const cx = (x0 + x1) / 2;
-    const cy = (y0 + y1) / 2;
-    this.view = { x0: cx - SW / k / 2, x1: cx + SW / k / 2, y0: cy - SH / k / 2, y1: cy + SH / k / 2, k };
+    if (!this.dragging) {
+      const all: SceneItem[] = [];
+      for (let i = 0; i <= 24; i++) all.push(...m.scene((tmax * i) / 24, this.p));
+      const [x0, x1, y0, y1] = bounds(all);
+      const pad = m.relativePadding ? Math.max(x1 - x0, y1 - y0) * m.relativePadding : 0.8;
+      const k = Math.min(SW / (x1 - x0 + 2 * pad), SH / (y1 - y0 + 2 * pad));
+      const cx = (x0 + x1) / 2;
+      const cy = (y0 + y1) / 2;
+      this.view = { x0: cx - SW / k / 2, x1: cx + SW / k / 2, y0: cy - SH / k / 2, y1: cy + SH / k / 2, k };
+    }
+    this.comparison.textContent = '';
+    const ref = this.reference;
+    if (ref) {
+      const changed = m.params
+        .filter((s) => ref[s.id] !== this.p[s.id])
+        .map((s) => s.id + ' = ' + frNumber(ref[s.id] ?? s.def) + ' ' + s.unit);
+      this.comparison.textContent = 'Référence en pointillés · ' + (changed.join(' · ') || 'mêmes réglages');
+    }
     if (this.a.courbe) this.drawCurve(tmax);
     this.readout.replaceChildren();
     this.values = [];
     for (const [name, , unit] of m.readout(0, this.p)) {
       const v = h('span', 'anim-v');
       const item = h('span', 'anim-r');
+      if (m.forceReadoutStart !== undefined && this.values.length >= m.forceReadoutStart)
+        item.classList.add('anim-force');
       item.append(tex(name), document.createTextNode(' = '), v, document.createTextNode(unit ? ` ${unit}` : ''));
       this.readout.append(item);
       this.values.push(v);
@@ -360,6 +443,7 @@ class Player {
           break;
         }
         case 'vec': {
+          if (!this.forces) break;
           const [ax, ay] = this.P(it.a);
           const [bx, by] = this.P(it.b);
           const L = Math.hypot(bx - ax, by - ay);
@@ -415,6 +499,15 @@ class Player {
           break;
       }
     }
+    if (!this.playing && this.t === 0)
+      for (const handle of m.handles ?? []) {
+        const [cx, cy] = this.P(handle.point(this.p));
+        const ring = svg('circle', { cx, cy, r: 15, 'data-handle': handle.id }, 'anim-handle');
+        const title = svg('title');
+        title.textContent = 'Faire glisser pour régler ' + handle.id;
+        ring.append(title);
+        g.append(ring);
+      }
     this.scene.replaceChildren(g);
     for (const [key, el] of this.cache) if (key.startsWith('s:') && !used.has(key)) el.remove();
     // courbe : partie déjà parcourue et point courant
@@ -437,12 +530,17 @@ class Player {
 
   private drawCurve(tmax: number): void {
     const c = this.a.model.curve;
-    const [lo, hi] = c.range(this.p);
+    const ref = this.reference;
+    const range = c.range(this.p);
+    const other = ref ? c.range(ref) : range;
+    const lo = Math.min(range[0], other[0]),
+      hi = Math.max(range[1], other[1]);
+    const total = ref ? Math.max(tmax, this.a.model.tmax(ref)) : tmax;
     const L = 38;
     const R = CW - 12;
     const T = 16;
     const B = CH - 26;
-    const tx = (t: number): number => L + (t / tmax) * (R - L);
+    const tx = (t: number): number => L + (t / total) * (R - L);
     const ty = (y: number): number => B - ((y - lo) / (hi - lo)) * (B - T);
     this.curveMap = { tx, ty };
     const g = svg('g');
@@ -453,11 +551,20 @@ class Player {
       tk.textContent = frNumber(v);
       g.append(tk);
     }
-    for (const v of niceTicks(0, tmax, 4)) {
+    for (const v of niceTicks(0, total, 4)) {
       if (!v) continue;
       const tk = svg('text', { x: f(tx(v)), y: B + 16, 'text-anchor': 'middle' }, 'cv-tick');
       tk.textContent = frNumber(v);
       g.append(tk);
+    }
+    if (ref) {
+      const d: string[] = [];
+      const end = this.a.model.tmax(ref);
+      for (let i = 0; i <= 200; i++) {
+        const t = (end * i) / 200;
+        d.push((i ? 'L' : 'M') + f(tx(t)) + ' ' + f(ty(c.y(t, ref))));
+      }
+      g.append(svg('path', { d: d.join(''), fill: 'none' }, 'anim-reference'));
     }
     const full: string[] = [];
     for (let i = 0; i <= 200; i++) {

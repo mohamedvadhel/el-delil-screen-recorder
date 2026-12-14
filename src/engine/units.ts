@@ -86,6 +86,8 @@ export function prepare(root: HTMLElement, r: Rhythm): Prepared {
     }
     if (!(n instanceof Element)) return;
     const cl = n.classList;
+    // Les commandes du professeur ne font pas partie du texte à écrire.
+    if (cl.contains('anim-ui')) return;
     if (cl.contains('pz')) return gate(null, '', 'stop');
     // unité graphique (case de tableau, flèche, trait de courbe) : apparaît d'un coup
     if (cl.contains('gu')) return add(n, (cl.contains('draw') ? 14 : 3) / r.gfxK);

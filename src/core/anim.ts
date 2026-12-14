@@ -1,3 +1,4 @@
+import { inclines } from './incline';
 import { kinematics } from './kinematics';
 /**
  * Animations pilotées (bloc @animation) : modèles physiques calculés à chaque instant t.
@@ -35,6 +36,8 @@ export interface CurveSpec {
 }
 
 export interface AnimModel {
+  handles?: { id: string; point: (p: Params) => Pt; value: (point: Pt, p: Params) => number }[];
+  forceReadoutStart?: number;
   relativePadding?: number;
   checkpoint?: (p: Params) => { label: string; t: number };
   id: string;
@@ -155,6 +158,7 @@ const ressortX = (p: Params): Float64Array => {
 };
 const ressort: AnimModel = {
   id: 'ressort',
+  handles: [{ id: 'x0', point: (p) => [4.2 + (p.x0 ?? 5) * 0.32, 0.45], value: ([x]) => (x - 4.2) / 0.32 }],
   title: 'Pendule élastique horizontal',
   params: [
     P('k', 'k', 'N/m', 5, 100, 1, 20),
@@ -217,6 +221,16 @@ const penduleTh = (p: Params): Float64Array => {
 };
 const pendule: AnimModel = {
   id: 'pendule',
+  handles: [
+    {
+      id: 'th0',
+      point: (p) => {
+        const th = ((p.th0 ?? 30) * Math.PI) / 180;
+        return [4 * Math.sin(th), -4 * Math.cos(th)];
+      },
+      value: ([x, y]) => (Math.atan2(x, -y) * 180) / Math.PI
+    }
+  ],
   title: 'Pendule simple',
   params: [
     P('L', 'L', 'm', 0.2, 2, 0.05, 1),
@@ -545,6 +559,7 @@ const onde: AnimModel = {
 
 export const MODELS: Readonly<Record<string, AnimModel>> = {
   ...kinematics,
+  ...inclines,
   ressort,
   pendule,
   chute,
@@ -555,13 +570,16 @@ export const MODELS: Readonly<Record<string, AnimModel>> = {
 
 /** Commandes reçues par l'élément (événement « anim-cmd » sur l'élément) et état publié (événement « anim-state »). */
 /** `state` : ne change rien, republie l'état (étape qui s'affiche, présentateur qui se connecte). */
-export type AnimAction = 'toggle' | 'step' | 'back' | 'slow' | 'reset' | 'param' | 'seek' | 'state';
+export type AnimAction =
+  'toggle' | 'step' | 'back' | 'slow' | 'reset' | 'param' | 'forces' | 'compare' | 'seek' | 'state';
 export interface AnimCmd {
   action: AnimAction;
   id?: string;
   value?: number;
 }
 export interface AnimState {
+  forces?: boolean;
+  comparing?: boolean;
   checkpoint?: { label: string; t: number };
   title: string;
   playing: boolean;

@@ -319,7 +319,7 @@ export class Writer {
     if (!el) return;
     const rect = el.getBoundingClientRect();
     this.placePen(rect);
-    this.follow(rect, force);
+    this.follow(rect, force, el.classList.contains('anim-u'));
   }
 
   private complete(): void {
@@ -373,13 +373,15 @@ export class Writer {
     if (y > st.clientHeight * 0.55 || y < 0) this.aim(st.scrollTop + y - st.clientHeight * 0.18);
   }
 
-  private follow(rect: DOMRect, force: boolean): void {
+  private follow(rect: DOMRect, force: boolean, animation: boolean): void {
     if (this.o.follow && !this.o.follow()) return;
     if (!force && performance.now() - this.userScrollAt < 2500) return;
     const st = this.o.stage;
     const y = rect.bottom - st.getBoundingClientRect().top;
     const h = st.clientHeight;
-    if (y > h * 0.62 || y < h * 0.05) this.aim(st.scrollTop + y - h * 0.45);
+    // Garder le haut des grandes figures visible quand la caméra suit leur bas.
+    const target = animation ? rect.height + h * 0.18 : h * 0.45;
+    if (y > h * 0.62 || y < h * 0.05 || (animation && y < rect.height + h * 0.05)) this.aim(st.scrollTop + y - target);
   }
 
   private aim(t: number): void {
@@ -397,7 +399,8 @@ export class Writer {
         return;
       }
       const d = this.camTarget - st.scrollTop;
-      if (Math.abs(d) < 0.8) {
+      // Un déplacement de moins de 0,5 px peut être arrondi à zéro par le navigateur.
+      if (Math.abs(d * 0.12) < 0.5) {
         st.scrollTop = this.camTarget;
         this.camTarget = null;
         this.camRaf = 0;

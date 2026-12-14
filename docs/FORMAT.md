@@ -203,6 +203,9 @@ Une animation montre un phénomène qui évolue dans le temps, avec à côté la
 
 | Modèle | Phénomène | Paramètres (défaut) | Courbe |
 | --- | --- | --- | --- |
+| `plan` | solide sur plan incliné | `angle` 30°, `m` 1 kg, `mu` 0, `s0` 3 m, `g` 9,8 m/s² | s(t) |
+| `poulie` | plan et contrepoids | comme `plan`, avec `m2` 1 kg | s(t) |
+| `planressort` | ressort idéal sur plan sans frottement | `angle` 30°, `m` 1 kg, `k` 40 N/m, `s0` 4 m, `g` 9,8 m/s² | s(t) |
 | `mru` | mouvement rectiligne uniforme | `x0` 0 m, `v0` 2 m/s, `duree` 6 s | x(t) |
 | `mruv` | accélération constante | comme `mru`, avec `a` 1 m/s² | x(t) |
 | `mcu` | deux tours à vitesse angulaire constante | `r` 2 m, `periode` 4 s | y(t) |
@@ -219,6 +222,15 @@ Une animation montre un phénomène qui évolue dans le temps, avec à côté la
 - `courbe: non` : la scène seule, sans la courbe.
 
 Le curseur Temps et le glissement horizontal sur la courbe mettent en pause à l’instant choisi. Pour la parabole, « Sommet » place la balle au maximum de y. Le présentateur dispose aussi du curseur et du bouton. Les points successifs sont espacés à temps égal. Les flèches indiquent les directions avec des échelles graphiques propres à chaque expérience. La verticale est orientée vers le haut pour les deux nouveaux modèles sans frottement. Voir [la démonstration](../lessons/cinematique.tableau.md).
+
+### Manipulation et comparaison
+
+Avec le pointeur, revenir à zéro (touche 0) puis faire glisser le centre du solide ou le sommet du plan. On peut aussi tirer le ressort horizontal et écarter le pendule simple vers la droite. Les curseurs permettent les mêmes réglages. « Masquer les forces » cache les vecteurs et leurs mesures pour les trois plans. « Conserver cet essai » superpose la courbe de référence en pointillés, avec les anciennes valeurs des paramètres modifiés. Les deux courbes partagent les mêmes axes. La lecture du nouvel essai s’arrête à sa propre durée. Le présentateur peut commander ces deux options. La comparaison est temporaire et l’export garde uniquement l’essai courant.
+
+[Exemples de plans inclinés](../lessons/plans-inclines.tableau.md). Départ au repos. La position s croît le long du plan vers le haut, depuis le pied. Les flèches représentent les forces sur le solide du plan avec une échelle commune par essai. N est la réaction normale. Les composantes f_s et F_s sont signées selon cet axe.
+
+- Plan et poulie utilisent le même coefficient μ en adhérence et en glissement. Le frottement compense l’effort tangent au repos jusqu’à μN. La poulie et le fil inextensible sont idéaux. Quand s augmente, la masse suspendue descend. L’observation se termine entre les repères 0,5 et 5,5 m au premier atteint ou après 20 s, et dure 4 s à l’équilibre. Aucun choc simulé.
+- Le ressort est fixé en s = 6 m, de longueur naturelle 2,5 m. Deux périodes sans amortissement. L’équilibre est en s = 3,5 − mg sin(α)/k.
 
 ### Export pour un futur lecteur mobile
 

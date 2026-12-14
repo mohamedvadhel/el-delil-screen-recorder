@@ -988,3 +988,28 @@ body.cam .pause-badge {
     opacity: 1;
   }
 }
+
+.anim-reference {
+  stroke: var(--pen3);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.anim-comparison:not(:empty) {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 0.8em;
+  color: var(--pen3);
+}
+.anim-handle {
+  fill: transparent;
+  stroke: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.anim-scene:hover .anim-handle {
+  stroke: var(--pen2);
+  stroke-dasharray: 3 3;
+}
+.anim-hide-forces .anim-force {
+  visibility: hidden;
+}
