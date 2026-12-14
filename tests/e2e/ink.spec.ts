@@ -262,6 +262,18 @@ test('forme nette : un cercle tenu immobile à la fin devient un vrai cercle, un
   page
 }) => {
   await page.keyboard.press('d');
+  // L’écriture est terminée avant la fin du déplacement de la caméra.
+  // Un tracé à coordonnées écran fixes exige un tableau immobile.
+  const stage = page.locator('.stage');
+  let previous = -1;
+  await expect
+    .poll(async () => {
+      const top = await stage.evaluate((el) => el.scrollTop);
+      const stable = top === previous;
+      previous = top;
+      return stable;
+    })
+    .toBe(true);
   const box = await page.locator('.stage').boundingBox();
   if (!box) throw new Error('tableau introuvable');
   const cx = box.x + box.width * 0.5;
