@@ -168,6 +168,7 @@ k: 20 ; m: 0.5
 @fin
 
 - Modèles et paramètres : ressort (k, m, x0, h) — pendule (L, th0, h) — chute (m, k) — rc (E, R en kΩ, C en µF) — radioactivite (t12) — onde (lambda, v, A, d).
+- Cinématique en unités SI, angle en degrés au-dessus de l’horizontale. Utilise mru (x0, v0, duree), mruv (x0, v0, a, duree), mcu (r, periode), chutelibre (h, g, départ au repos) ou parabole (h, g, v0, angle). Distingue chute avec frottement de chutelibre sans frottement. Pour parabole et chutelibre, y est orienté vers le haut et g est positif.
 - Choisis des valeurs réalistes tirées de l'énoncé ; « courbe: non » pour la scène seule.
 
 ## 11. Chimie

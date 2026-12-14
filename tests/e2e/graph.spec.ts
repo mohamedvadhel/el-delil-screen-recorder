@@ -237,3 +237,43 @@ test('chimie : tableau d’avancement calculé, écrit ligne par ligne', async (
   await expect(card.locator('.chm-f .fg-l')).toHaveCount(4);
   await expect(card.locator('.h')).toHaveCount(0);
 });
+
+test('cinématique : sommet, déplacement sur le graphe et export des réglages', async ({ page, browserName }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: 'balle.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      [
+        '---',
+        'titre: Balle',
+        '---',
+        '::: etape 1 Balle',
+        '@animation',
+        'modele: parabole | g=10 ; angle=30',
+        '@fin',
+        ':::'
+      ].join('\n')
+    )
+  });
+  await openStep(page, 0);
+  await page.keyboard.press('f');
+  const a = page.locator('.card.live .anim');
+  const plot = a.locator('.anim-curve svg');
+  await plot.click();
+  const values = a.locator('.anim-v');
+  await expect(values.first()).toHaveText('0,45');
+  if (browserName === 'webkit') return;
+  await a.hover();
+  await a.getByRole('button', { name: 'Sommet' }).click();
+  await expect(values.nth(2)).toHaveText('0');
+  await expect(values.first()).toHaveText('0,5');
+  await a.locator('input').first().fill('5');
+  const download = page.waitForEvent('download');
+  await a.getByRole('button', { name: 'Exporter' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('parabole.simulation.json');
+  const stream = await file.createReadStream();
+  let json = '';
+  for await (const chunk of stream) json += String(chunk);
+  expect(JSON.parse(json)).toMatchObject({ version: 1, model: 'parabole', params: { h: 5, g: 10 } });
+});

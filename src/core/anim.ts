@@ -1,3 +1,4 @@
+import { kinematics } from './kinematics';
 /**
  * Animations pilotées (bloc @animation) : modèles physiques calculés à chaque instant t.
  * Chaque modèle donne la scène à l'instant t (src/core/scene.ts), la grandeur suivie sur sa courbe
@@ -34,6 +35,8 @@ export interface CurveSpec {
 }
 
 export interface AnimModel {
+  relativePadding?: number;
+  checkpoint?: (p: Params) => { label: string; t: number };
   id: string;
   title: string;
   params: ParamSpec[];
@@ -541,6 +544,7 @@ const onde: AnimModel = {
 };
 
 export const MODELS: Readonly<Record<string, AnimModel>> = {
+  ...kinematics,
   ressort,
   pendule,
   chute,
@@ -551,13 +555,14 @@ export const MODELS: Readonly<Record<string, AnimModel>> = {
 
 /** Commandes reçues par l'élément (événement « anim-cmd » sur l'élément) et état publié (événement « anim-state »). */
 /** `state` : ne change rien, republie l'état (étape qui s'affiche, présentateur qui se connecte). */
-export type AnimAction = 'toggle' | 'step' | 'back' | 'slow' | 'reset' | 'param' | 'state';
+export type AnimAction = 'toggle' | 'step' | 'back' | 'slow' | 'reset' | 'param' | 'seek' | 'state';
 export interface AnimCmd {
   action: AnimAction;
   id?: string;
   value?: number;
 }
 export interface AnimState {
+  checkpoint?: { label: string; t: number };
   title: string;
   playing: boolean;
   speed: number;
@@ -596,7 +601,7 @@ export function parseAnimation(
       if (m[1]?.toLowerCase() === 'courbe') courbe = !/^(non|0)$/i.test(v);
       else {
         const id = (v.split('|')[0] ?? '').trim().toLowerCase();
-        model = MODELS[id] ?? null;
+        model = Object.hasOwn(MODELS, id) ? (MODELS[id] ?? null) : null;
         if (!model)
           diag.push({
             line: ln,

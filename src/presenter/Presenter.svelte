@@ -132,6 +132,20 @@
           <button onclick={() => animTo({ action: 'slow' })} title="U">Vitesse {fr(st.anim.speed)}×</button>
         </div>
         <div class="aparams">
+          <label>
+            Temps<input
+              type="range"
+              min="0"
+              max={st.anim.tmax}
+              step="any"
+              value={st.anim.t}
+              oninput={(e) => animTo({ action: 'seek', value: e.currentTarget.valueAsNumber })}
+            />
+          </label>
+          {#if st.anim.checkpoint}
+            {@const point = st.anim.checkpoint}
+            <button onclick={() => animTo({ action: 'seek', value: point.t })}>{point.label}</button>
+          {/if}
           {#each st.anim.params as p (p.id)}
             <label>
               <span>{p.id}</span>

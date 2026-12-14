@@ -788,8 +788,13 @@ body.cam .pause-badge {
   transform: translate(-50%, -50%);
   white-space: nowrap;
 }
+.anim-curve svg {
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
 .anim-read {
   display: flex;
+  flex-wrap: wrap;
   gap: 22px;
   justify-content: center;
   margin-top: 4px;
@@ -801,9 +806,11 @@ body.cam .pause-badge {
   text-align: right;
 }
 .anim-ui {
+  width: min(100%, 760px);
+  box-sizing: border-box;
   position: absolute;
   left: 50%;
-  bottom: -6px;
+  bottom: 0;
   transform: translate(-50%, 100%);
   display: flex;
   flex-wrap: wrap;

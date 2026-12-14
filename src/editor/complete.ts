@@ -55,7 +55,8 @@ const commands: Completion[] = [
   ),
   snippetCompletion('@animation\nmodele: ${ressort}\n@fin', {
     label: '@animation',
-    detail: 'animation pilotée : ressort, pendule, chute, rc, radioactivite, onde',
+    detail:
+      'animation pilotée : mru, mruv, mcu, chutelibre, parabole, ressort, pendule, chute, rc, radioactivite, onde',
     type: 'keyword'
   }),
   snippetCompletion('@chimie\navancement: ${2 H2O2 -> 2 H2O + O2}\ninitial: ${0.02} ; 0 ; 0\n@fin', {

@@ -203,6 +203,11 @@ Une animation montre un phénomène qui évolue dans le temps, avec à côté la
 
 | Modèle | Phénomène | Paramètres (défaut) | Courbe |
 | --- | --- | --- | --- |
+| `mru` | mouvement rectiligne uniforme | `x0` 0 m, `v0` 2 m/s, `duree` 6 s | x(t) |
+| `mruv` | accélération constante | comme `mru`, avec `a` 1 m/s² | x(t) |
+| `mcu` | deux tours à vitesse angulaire constante | `r` 2 m, `periode` 4 s | y(t) |
+| `chutelibre` | lâcher sans frottement | `h` 10 m, `g` 9,8 m/s² | y(t) |
+| `parabole` | balle sans frottement | `h` 0 m, `g` 9,8 m/s², `v0` 10 m/s, `angle` 45° | y(t), sommet |
 | `ressort` | pendule élastique horizontal, amorti si `h` > 0 | `k` 20 N/m, `m` 0,5 kg, `x0` 5 cm, `h` 0 kg/s | x(t), période propre T₀ |
 | `pendule` | pendule simple (grands angles compris) | `L` 1 m, `th0` 30°, `h` 0 s⁻¹ | θ(t), T₀ |
 | `chute` | chute verticale avec frottement f = k·v, chronophotographie | `m` 0,1 kg, `k` 0,2 kg/s | v(t), vitesse limite, τ |
@@ -212,6 +217,18 @@ Une animation montre un phénomène qui évolue dans le temps, avec à côté la
 
 - Paramètres : `nom: valeur` ou `nom = valeur`, séparés par `;` ou sur plusieurs lignes, ou sur la ligne du modèle : `modele: rc | R = 2 ; C = 470`. Chaque paramètre a un intervalle permis (l'éditeur le rappelle en cas d'erreur).
 - `courbe: non` : la scène seule, sans la courbe.
+
+Le curseur Temps et le glissement horizontal sur la courbe mettent en pause à l’instant choisi. Pour la parabole, « Sommet » place la balle au maximum de y. Le présentateur dispose aussi du curseur et du bouton. Les points successifs sont espacés à temps égal. Les flèches indiquent les directions avec des échelles graphiques propres à chaque expérience. La verticale est orientée vers le haut pour les deux nouveaux modèles sans frottement. Voir [la démonstration](../lessons/cinematique.tableau.md).
+
+### Export pour un futur lecteur mobile
+
+« Exporter » enregistre les paramètres courants d’une seule animation dans un fichier `.simulation.json`. Le lecteur doit disposer du modèle correspondant. Il reprend à t = 0, en pause. Le fichier exclut les notes, les annotations, la vidéo et le code exécutable. Aucune transmission réseau.
+
+```json
+{"format":"el-delil.simulation","version":1,"model":"parabole","params":{"h":0,"g":10,"v0":10,"angle":30},"courbe":true}
+```
+
+Les clés et unités des paramètres suivent le modèle ci-dessus. Chaque paramètre est obligatoire, même à sa valeur par défaut. Le lecteur de référence `decodeSimulation` dans `src/core/simulation-file.ts` vérifie version, modèle, ensemble des paramètres et bornes. Toute évolution incompatible de ces conventions demandera une nouvelle version. L’intégration mobile et l’interface d’import restent à développer.
 
 ## Chimie
 

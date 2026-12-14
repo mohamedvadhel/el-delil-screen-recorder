@@ -4,6 +4,8 @@
  * au clavier (touches routées par l'application vers l'animation de l'étape affichée), à la souris sur la
  * barre qui n'apparaît qu'au survol, ou depuis la fenêtre présentateur (rien de visible dans la vidéo).
  */
+import { saveBlob } from '../ui/files';
+import { encodeSimulation } from '../core/simulation-file';
 import type { Block, Diagnostic } from '../core';
 import {
   defaults,
@@ -58,6 +60,7 @@ class Player {
   private dot: SVGCircleElement | null = null;
   private curveMap = { tx: (t: number) => t, ty: (y: number) => y };
   private values: HTMLElement[] = [];
+  private timeline = h('input') as HTMLInputElement;
   private playBtn!: HTMLButtonElement;
   private speedBtn!: HTMLButtonElement;
   private sliders = new Map<string, { input: HTMLInputElement; out: HTMLElement }>();
@@ -79,7 +82,26 @@ class Player {
     this.plot = svg('svg', { viewBox: `0 0 ${CW} ${CH}`, preserveAspectRatio: 'xMidYMid meet' });
     this.plotLabels = h('div', 'anim-labels');
     cp.append(this.plot, this.plotLabels);
-    if (a.courbe) panes.append(cp);
+    if (a.courbe) {
+      panes.append(cp);
+      // La capture conserve le geste même quand le pointeur sort du graphe.
+      const scrub = (e: PointerEvent): void => {
+        const rect = this.plot.getBoundingClientRect();
+        if (!rect.width) return;
+        const x = (CW * (e.clientX - rect.left)) / rect.width;
+        const end = this.a.model.tmax(this.p);
+        const left = this.curveMap.tx(0);
+        this.cmd({ action: 'seek', value: (end * (x - left)) / (this.curveMap.tx(end) - left) });
+      };
+      this.plot.addEventListener('pointerdown', (e) => {
+        if (!e.isPrimary || e.button !== 0) return;
+        this.plot.setPointerCapture(e.pointerId);
+        scrub(e);
+      });
+      this.plot.addEventListener('pointermove', (e) => {
+        if (this.plot.hasPointerCapture(e.pointerId)) scrub(e);
+      });
+    }
     this.readout = h('div', 'anim-read');
     unit.append(panes, this.readout);
     this.ui = this.controls();
@@ -97,6 +119,11 @@ class Player {
       case 'toggle':
         if (this.playing) this.pause();
         else this.play();
+        break;
+      case 'seek':
+        if (c.value === undefined || !Number.isFinite(c.value)) return;
+        this.pause();
+        this.seek(c.value);
         break;
       case 'step':
         this.pause();
@@ -121,7 +148,7 @@ class Player {
         const s = this.sliders.get(spec.id);
         if (s) {
           s.input.value = String(this.p[spec.id]);
-          s.out.textContent = `${frNumber(this.p[spec.id] ?? 0)} ${spec}`.trim();
+          s.out.textContent = `${frNumber(this.p[spec.id] ?? 0)} ${spec.unit}`.trim();
         }
         this.rebuild();
         break;
@@ -178,6 +205,7 @@ class Player {
     const m = this.a.model;
     return {
       title: m.title,
+      ...(m.checkpoint ? { checkpoint: m.checkpoint(this.p) } : {}),
       playing: this.playing,
       speed: this.speed,
       t: this.t,
@@ -212,12 +240,37 @@ class Player {
       const input = h('input') as HTMLInputElement;
       Object.assign(input, { type: 'range', min: String(s.min), max: String(s.max), step: String(s.step) });
       input.value = String(this.p[s.id] ?? def[s.id]);
-      const out = h('output', '', `${frNumber(this.p[s.id] ?? 0)} ${s}`.trim());
+      const out = h('output', '', `${frNumber(this.p[s.id] ?? 0)} ${s.unit}`.trim());
       input.addEventListener('input', () => this.cmd({ action: 'param', id: s.id, value: Number(input.value) }));
       lab.append(name, input, out);
       this.sliders.set(s.id, { input, out });
       bar.append(lab);
     }
+    const time = h('label', 'anim-p', 'Temps');
+    Object.assign(this.timeline, { type: 'range', min: '0', step: 'any' });
+    this.timeline.addEventListener('input', () => this.cmd({ action: 'seek', value: this.timeline.valueAsNumber }));
+    time.append(this.timeline);
+    bar.append(time);
+    const checkpoint = this.a.model.checkpoint;
+    if (checkpoint) {
+      const jump = h('button', 'anim-b', checkpoint(this.p).label) as HTMLButtonElement;
+      jump.type = 'button';
+      jump.addEventListener('click', () => this.cmd({ action: 'seek', value: checkpoint(this.p).t }));
+      bar.append(jump);
+    }
+    const download = h('button', 'anim-b', 'Exporter') as HTMLButtonElement;
+    download.type = 'button';
+    download.title = 'Enregistrer la simulation avec les réglages actuels';
+    download.addEventListener('click', async () => {
+      const data = encodeSimulation({ ...this.a, params: this.p });
+      try {
+        await saveBlob(new Blob([data], { type: 'application/json' }), this.a.model.id + '.simulation.json');
+        download.textContent = 'Exporter';
+      } catch {
+        download.textContent = 'Échec · réessayer';
+      }
+    });
+    bar.append(download);
     return bar;
   }
 
@@ -227,11 +280,12 @@ class Player {
   private rebuild(): void {
     const m = this.a.model;
     const tmax = m.tmax(this.p);
+    this.timeline.max = String(tmax);
     this.t = Math.min(this.t, tmax);
     const all: SceneItem[] = [];
     for (let i = 0; i <= 24; i++) all.push(...m.scene((tmax * i) / 24, this.p));
     const [x0, x1, y0, y1] = bounds(all);
-    const pad = 0.8;
+    const pad = m.relativePadding ? Math.max(x1 - x0, y1 - y0) * m.relativePadding : 0.8;
     const k = Math.min(SW / (x1 - x0 + 2 * pad), SH / (y1 - y0 + 2 * pad));
     const cx = (x0 + x1) / 2;
     const cy = (y0 + y1) / 2;
@@ -268,6 +322,7 @@ class Player {
   }
 
   private frame(): void {
+    this.timeline.value = String(this.t);
     const m = this.a.model;
     const items = m.scene(this.t, this.p);
     const g = svg('g');
