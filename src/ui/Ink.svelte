@@ -666,6 +666,18 @@
     };
   });
 
+  export function remote(phase: 'down' | 'move' | 'up' | 'cancel', x: number, y: number, pressure: number): void {
+    layer?.remote(phase, x, y, pressure);
+  }
+  export function remoteTool(k: string): void {
+    if (editing) return;
+    const tool = TOOLS.find((t) => t.key.toLowerCase() === k);
+    if (tool) ink.tool = tool.id;
+    else if (k === 'undo') undo();
+    else if (k === 'redo') redo();
+    else if (k === 'g') cycleWidth();
+    else if (['1', '2', '3'].includes(k)) setColor(k === '1' ? 'c1' : k === '2' ? 'c2' : 'c3');
+  }
   /* ---------- raccourcis ---------- */
 
   /** Raccourcis des annotations ; renvoie true si la touche a été utilisée. */

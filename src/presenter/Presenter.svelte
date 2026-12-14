@@ -14,15 +14,27 @@
   } from './channel';
 
   let st = $state<PresenterState | null>(null);
-  let ch: BroadcastChannel | null = null;
+  const { remote, sendRemote }: { remote?: PresenterState; sendRemote?: (m: ToBoard) => void } = $props();
+  let local: BroadcastChannel | null = null;
+  const ch = { postMessage: (m: ToBoard) => (sendRemote ? sendRemote(m) : local?.postMessage(m)) };
+  $effect(() => {
+    if (remote) {
+      st = remote;
+      since = performance.now();
+    }
+  });
   let since = $state(0);
   let now = $state(performance.now());
 
   onMount(() => {
     document.title = 'Présentateur · Studio Tableau';
     document.documentElement.dataset['skin'] = prefs.skin;
-    ch = new BroadcastChannel(CHANNEL);
-    ch.onmessage = (e: MessageEvent<ToPresenter>): void => {
+    if (sendRemote) {
+      const timer = setInterval(() => (now = performance.now()), 500);
+      return () => clearInterval(timer);
+    }
+    local = new BroadcastChannel(CHANNEL);
+    local.onmessage = (e: MessageEvent<ToPresenter>): void => {
       if (e.data?.type !== 'state') return;
       st = e.data.state;
       since = performance.now();
@@ -51,21 +63,21 @@
       const m = map[e.key];
       if (m) {
         e.preventDefault();
-        ch?.postMessage(m);
+        ch.postMessage(m);
       }
     };
     addEventListener('keydown', key);
     return () => {
       clearInterval(id);
       removeEventListener('keydown', key);
-      ch?.close();
+      local?.close();
     };
   });
 
-  const send = (cmd: BoardCmd): void => ch?.postMessage({ type: 'cmd', cmd });
-  const recallTo = (anchor: string | null): void => ch?.postMessage({ type: 'recall', anchor } satisfies ToBoard);
-  const placeTo = (where: RecallPlace): void => ch?.postMessage({ type: 'recall-place', where } satisfies ToBoard);
-  const animTo = (cmd: AnimCmd): void => ch?.postMessage({ type: 'anim', cmd } satisfies ToBoard);
+  const send = (cmd: BoardCmd): void => ch.postMessage({ type: 'cmd', cmd });
+  const recallTo = (anchor: string | null): void => ch.postMessage({ type: 'recall', anchor } satisfies ToBoard);
+  const placeTo = (where: RecallPlace): void => ch.postMessage({ type: 'recall-place', where } satisfies ToBoard);
+  const animTo = (cmd: AnimCmd): void => ch.postMessage({ type: 'anim', cmd } satisfies ToBoard);
   const fr = (v: number): string => String(+v.toFixed(2)).replace('.', ',');
   const pct = $derived(st && st.total ? Math.round(((st.step + 1) / st.total) * 100) : 0);
   const rec = $derived(st && st.recording !== null ? formatTime(st.recording + (st.recPaused ? 0 : now - since)) : '');

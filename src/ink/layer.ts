@@ -461,8 +461,21 @@ export class InkLayer {
 
   /* ---------- saisie ---------- */
 
-  private down(e: PointerEvent): void {
-    if (e.pointerType === 'pen') this.penSeen = true;
+  /** Le stylet distant est déjà capturé sur la tablette. Aucun événement sur les boutons du PC. */
+  remote(phase: 'down' | 'move' | 'up' | 'cancel', x: number, y: number, pressure: number): void {
+    const pointerId = -2;
+    if (this.g && this.g.id !== pointerId) return;
+    const e = new PointerEvent('pointer' + phase, { pointerId, pointerType: 'pen', clientX: x, clientY: y, pressure });
+    if (phase === 'down') {
+      if (!this.g) this.down(e, true);
+    } else if (this.g) {
+      if (phase === 'move') this.move(e);
+      else this.up(e, phase === 'cancel');
+    }
+  }
+
+  private down(e: PointerEvent, remote = false): void {
+    if (!remote && e.pointerType === 'pen') this.penSeen = true;
     if (this.g) {
       // un deuxième doigt pendant un trait au doigt : c'est un geste de défilement
       if (e.pointerType === 'touch' && this.g.k === 'stroke' && !this.penSeen) {
@@ -474,7 +487,7 @@ export class InkLayer {
     }
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
-    this.o.wet.setPointerCapture(e.pointerId);
+    if (!remote) this.o.wet.setPointerCapture(e.pointerId);
     if (e.pointerType === 'touch' && this.penSeen) {
       this.g = { k: 'pan', id: e.pointerId, x: e.clientX, y: e.clientY };
       return;
@@ -628,7 +641,7 @@ export class InkLayer {
     if (!g || g.id !== e.pointerId) return;
     this.g = null;
     clearTimeout(this.holdTimer);
-    if (this.o.wet.hasPointerCapture(e.pointerId)) this.o.wet.releasePointerCapture(e.pointerId);
+    if (e.pointerId !== -2 && this.o.wet.hasPointerCapture(e.pointerId)) this.o.wet.releasePointerCapture(e.pointerId);
     if (g.k === 'guided') {
       this.g = g;
       this.guideEnd(cancel, g.id);

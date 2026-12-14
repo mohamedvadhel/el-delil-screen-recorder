@@ -13,6 +13,8 @@
 //   copiée dans le worker d'analyse, grandit avec chaque nouveau bloc ; 320 Ko pour les blocs de sciences :
 //   circuit, mécanique, puis chimie, génétique, ondes et schémas, 3 à 6 Ko chacun, chargés seulement par un
 //   cours qui les contient, plus leur moteur de scène commun) ;
+// - Compagnon : 9 Ko distincts pour le client tablette, l’appairage et WebRTC,
+//   chargés uniquement à l’ouverture de cette fonction. Les budgets de Studio restent inchangés.
 // - CSS : 30 Ko.
 // « Au démarrage » = les fichiers cités par dist/index.html (script et modulepreload).
 // Le code de l'application de bureau (Tauri) ne doit pas se retrouver dans le paquet web.
@@ -21,12 +23,13 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const KO = 1024;
-const BUDGETS = { app: 125 * KO, katex: 80 * KO, lazy: 320 * KO, css: 30 * KO };
+const BUDGETS = { app: 125 * KO, katex: 80 * KO, lazy: 320 * KO, companion: 9 * KO, css: 30 * KO };
 const LAZY_FILE = 130 * KO;
 const NAMES = {
   app: 'JS au démarrage (hors KaTeX)',
   katex: 'JS KaTeX',
   lazy: 'JS chargé à la demande',
+  companion: 'JS Compagnon à la demande',
   css: 'CSS'
 };
 const dir = 'dist/assets';
@@ -41,13 +44,20 @@ try {
 }
 const startup = new Set([...html.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g)].map((m) => m[1]));
 let lazyOk = true;
-const totals = { app: 0, katex: 0, lazy: 0, css: 0 };
+const totals = { app: 0, katex: 0, lazy: 0, companion: 0, css: 0 };
 for (const f of files) {
   const p = join(dir, f);
   if (!statSync(p).isFile()) continue;
   let kind = null;
   if (f.endsWith('.css')) kind = 'css';
-  else if (f.endsWith('.js')) kind = f.startsWith('katex-') ? 'katex' : startup.has(f) ? 'app' : 'lazy';
+  else if (f.endsWith('.js'))
+    kind = f.startsWith('katex-')
+      ? 'katex'
+      : startup.has(f)
+        ? 'app'
+        : /^(Pair|Tablet|protocol)-/.test(f)
+          ? 'companion'
+          : 'lazy';
   if (!kind) continue;
   const bytes = readFileSync(p);
   if (kind !== 'css' && bytes.includes('__TAURI_INTERNALS__')) {

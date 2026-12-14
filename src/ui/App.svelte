@@ -30,7 +30,8 @@
   import { tick, untrack, type Component } from 'svelte';
   import RhythmDialog from './RhythmDialog.svelte';
   import { SKINS, prefs, savePrefs } from './prefs.svelte';
-  import { desktop } from '../platform';
+  import type { Input } from '../companion/protocol';
+  import { desktop, DESKTOP } from '../platform';
   import type { MenuCommand } from '../platform/menu';
   import { lessonFileName, saveBlob } from './files';
   import { setLucideProps } from '@lucide/svelte/context';
@@ -214,6 +215,35 @@
     u: 'slow',
     '0': 'reset'
   };
+  let Pair = $state<typeof import('../companion/Pair.svelte').default | null>(null);
+  let paired = $state(false);
+  let showPair = $state(false);
+  async function openPair() {
+    if (DESKTOP) return;
+    Pair ??= (await import('../companion/Pair.svelte')).default;
+    showPair = true;
+  }
+  function control(m: Input) {
+    if (m.type === 'ink') {
+      inkLayer?.remote(m.phase, m.x * innerWidth, m.y * innerHeight, m.pressure);
+      return;
+    }
+    if (m.type === 'tool') {
+      inkLayer?.remoteTool(m.key);
+      return;
+    }
+    if (m?.type === 'hello') channel?.postMessage({ type: 'state', state: $state.snapshot(presenterState()) });
+    else if (m?.type === 'cmd') {
+      if (m.cmd === 'primary') writer?.primary();
+      else if (m.cmd === 'back') writer?.back();
+      else if (m.cmd === 'pause') writer?.togglePause();
+      else if (m.cmd === 'finish') writer?.finish();
+      else if (m.cmd === 'rec-pause') studio?.toggleRecordingPause();
+      else if (m.cmd === 'rec-stop') studio?.stopRecording();
+    } else if (m?.type === 'recall') inkLayer?.showRecall(m.anchor);
+    else if (m?.type === 'recall-place') inkLayer?.moveRecall(m.where);
+    else if (m?.type === 'anim') animCmd(m.cmd);
+  }
   function presenterState(): PresenterState {
     return {
       lesson: library.current.title,
@@ -238,20 +268,7 @@
   onMount(() => {
     if (typeof BroadcastChannel !== 'undefined') {
       channel = new BroadcastChannel(CHANNEL);
-      channel.onmessage = (e: MessageEvent<ToBoard>): void => {
-        const m = e.data;
-        if (m?.type === 'hello') channel?.postMessage({ type: 'state', state: $state.snapshot(presenterState()) });
-        else if (m?.type === 'cmd') {
-          if (m.cmd === 'primary') writer?.primary();
-          else if (m.cmd === 'back') writer?.back();
-          else if (m.cmd === 'pause') writer?.togglePause();
-          else if (m.cmd === 'finish') writer?.finish();
-          else if (m.cmd === 'rec-pause') studio?.toggleRecordingPause();
-          else if (m.cmd === 'rec-stop') studio?.stopRecording();
-        } else if (m?.type === 'recall') inkLayer?.showRecall(m.anchor);
-        else if (m?.type === 'recall-place') inkLayer?.moveRecall(m.where);
-        else if (m?.type === 'anim') animCmd(m.cmd);
-      };
+      channel.onmessage = (e: MessageEvent<ToBoard>) => control(e.data);
     }
     const onAnim = (e: Event): void => {
       anim = (e as CustomEvent<AnimState>).detail;
@@ -586,7 +603,13 @@
           {#each SKINS as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
         </select>
       </label>
-      <button class="ib" aria-label="Partager" data-tip="Imprimer ou partager" onclick={() => share?.open()}>
+      <button
+        class="ib"
+        class:paired
+        aria-label="Partager"
+        data-tip="Imprimer ou partager"
+        onclick={() => share?.open()}
+      >
         <ShareIcon />
       </button>
       <button class="ib hide-t" aria-label="Présentateur" data-tip="Fenêtre présentateur" onclick={presenter}>
@@ -782,10 +805,33 @@
 
 <RhythmDialog bind:this={rhythmDialog} />
 <Shortcuts bind:this={shortcuts} />
-<Share bind:this={share} {lesson} onprint={() => void printSheet()} ink={() => inkLayer?.snapshot() ?? null} />
+{#if Pair}
+  <Pair
+    show={showPair}
+    {paired}
+    onshow={(v) => (showPair = v)}
+    onpaired={(v) => (paired = v)}
+    {control}
+    board={presenterState()}
+    {stage}
+    lessonId={library.current.id}
+  />
+{/if}
+<Share
+  companion={openPair}
+  {paired}
+  bind:this={share}
+  {lesson}
+  onprint={() => void printSheet()}
+  ink={() => inkLayer?.snapshot() ?? null}
+/>
 <Library bind:this={libraryDialog} onrestore={() => inkLayer?.reload()} />
 
 <style>
+  .paired {
+    box-shadow: inset 0 -3px var(--acc);
+  }
+
   .app {
     height: 100%;
     display: flex;
