@@ -4,6 +4,7 @@
  * au clavier (touches routées par l'application vers l'animation de l'étape affichée), à la souris sur la
  * barre qui n'apparaît qu'au survol, ou depuis la fenêtre présentateur (rien de visible dans la vidéo).
  */
+import { measure } from '../core/workshop-measure';
 import { restore } from '../core/workshop';
 import { registerGesture } from './gesture';
 import { saveBlob } from '../ui/files';
@@ -39,9 +40,11 @@ export function renderAnimation(b: Sci): HTMLElement {
   const diag: Diagnostic[] = [];
   const a = parseAnimation(b.body, b.line, diag);
   if (!a) return h('div', 'err bk', `Animation : ${diag[0]?.message ?? 'erreur'}`);
-  const visual = !!a.model.definition && !!restore(a.model.definition);
-  const el = new Player(a, visual).el;
+  const visual = a.model.definition && restore(a.model.definition);
+  const el = new Player(a, !!visual).el;
   if (visual) {
+    const reading = measure(visual.d);
+    if (reading) el.querySelector('.anim-u')?.append(h('div', 'anim-read', reading.text));
     const button = h('button', 'anim-b', 'Modifier la figure') as HTMLButtonElement;
     button.type = 'button';
     button.onclick = () => el.dispatchEvent(new CustomEvent('edit-figure', { bubbles: true, detail: b.line }));

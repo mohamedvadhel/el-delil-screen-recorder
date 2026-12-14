@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { measure, measures } from '../core/workshop-measure';
   import { untrack } from 'svelte';
   import {
     empty,
@@ -40,8 +41,12 @@
     redo = $state.raw<Drawing[]>([]);
   const current = $derived(d.points[selected]);
   const ids = $derived(Object.keys(d.points));
-  const tool = $derived(tools.find((t) => t[0] === mode));
+  const metric = $derived(measures.find((t) => t[0] === mode));
+  const linkTool = $derived(tools.find((t) => t[0] === mode));
+  const tool = $derived(metric ?? linkTool);
+  const reading = $derived(measure(d));
   const items = $derived(figure(d, camera));
+  const scale = $derived(reading?.marker ? Math.max(1, Math.hypot(...reading.marker.p) / 6) : 1);
   const project = $derived(projected(camera));
   const grid = Array.from({ length: 11 }, (_, i) => i - 5);
   const K = 32;
@@ -52,11 +57,13 @@
     tool
       ? tool[1] +
           ' · ' +
-          (mode === 'sphere'
-            ? 'centre puis point de surface'
-            : mode === 'pave'
-              ? 'sommets opposés'
-              : 'choisis ' + tool[2] + ' points') +
+          (metric
+            ? metric[3]
+            : mode === 'sphere'
+              ? 'centre puis point de surface'
+              : mode === 'pave'
+                ? 'sommets opposés'
+                : 'choisis ' + tool[2] + ' points') +
           ' (' +
           pick.length +
           '/' +
@@ -129,6 +136,12 @@
       pick = group;
       return;
     }
+    if (metric) {
+      if (commit({ ...d, measure: { kind: metric[0], ids: group } })) choose('point');
+      else pick = [];
+      return;
+    }
+    if (!linkTool) return;
     if (d.links.some((l) => l.kind === mode && l.ids.join() === group.join())) {
       error = 'Cet objet existe déjà.';
       pick = [];
@@ -138,7 +151,7 @@
       error = '24 objets maximum.';
       return;
     }
-    if (commit({ ...d, links: [...d.links, { kind: tool[0], ids: group }] })) {
+    if (commit({ ...d, links: [...d.links, { kind: linkTool[0], ids: group }] })) {
       choose('point');
       active = d.links.length - 1;
     } else pick = [];
@@ -279,10 +292,31 @@
         <button data-atelier aria-pressed={mode === t[0]} onclick={() => choose(t[0])}>{t[1]}</button>
       {/each}
     </nav>
+    <nav aria-label="Mesures et constructions">
+      <strong>Mesurer</strong>
+      {#each measures as t (t[0])}
+        <button data-atelier aria-pressed={mode === t[0]} onclick={() => choose(t[0])}>{t[1]}</button>
+      {/each}
+      {#if reading}<button
+          data-atelier
+          onclick={() => {
+            commit({ points: d.points, links: d.links });
+            choose('point');
+          }}
+        >
+          Sans mesure
+        </button>{/if}
+    </nav>
   {/if}
   <div class="work">
     <div class="drawing">
-      <svg viewBox="-240 -218 480 436" role="img" aria-label="Grille de construction" {@attach bind}>
+      {#if reading}<div class="reading">{reading.text}</div>{/if}
+      <svg
+        viewBox={[-240, -218, 480, 436].map((v) => v * scale).join(' ')}
+        role="img"
+        aria-label="Grille de construction"
+        {@attach bind}
+      >
         {#if !clean}
           {#each grid as n (n)}
             <polyline points={gridPos(-5, n) + ' ' + gridPos(5, n)} class:axis={n === 0} />
@@ -328,6 +362,24 @@
             {/each}
           </g>
         {/each}
+        {#if reading}
+          <g pointer-events="none">
+            {#each reading.paths as path, i (i)}
+              <polyline
+                class="edge"
+                points={path.map((p) => xy(project(p))).join(' ')}
+                stroke="var(--pen3)"
+                stroke-dasharray="4 3"
+                fill="none"
+              />
+            {/each}
+            {#if reading.marker}
+              <g transform={'translate(' + xy(project(reading.marker.p)) + ')'}>
+                <circle r="5" fill="var(--pen3)" /><text x="-15" y="15">{reading.marker.id}</text>
+              </g>
+            {/if}
+          </g>
+        {/if}
         {#each ids as id (id)}
           {@const p = d.points[id]}
           {#if p}
@@ -508,6 +560,13 @@
     grid-template-columns: minmax(0, 1fr) 218px;
     flex: 1;
     min-height: 240px;
+  }
+  .reading {
+    font: 600 18px system-ui;
+    font-variant-numeric: tabular-nums;
+    padding: 8px;
+    text-align: center;
+    color: var(--pen3);
   }
   .drawing {
     display: flex;

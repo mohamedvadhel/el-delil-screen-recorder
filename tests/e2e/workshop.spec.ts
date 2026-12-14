@@ -58,13 +58,19 @@ test('Atelier 3D : construire, déplacer, annuler et rouvrir une figure', async 
   await tetra();
   await click('Oblique');
   await expect(panel.locator('[data-link="1"] .edge')).toHaveCount(6);
+  await click('Volume');
+  for (const id of 'ABCD') await click(id);
+  const reading = panel.locator('.reading');
+  await expect(reading).toContainText('Aire ABC = 10 u² · h = 4 u · V = 13,333 u³');
   await click('Vue seule');
+  await expect(reading).toBeVisible();
   await expect(panel.locator('aside')).toHaveCount(0);
   await click('Modifier');
   const count = await page.locator('.ps').count();
   await click('Ajouter au cours');
   const scene = page.locator('.card.live .anim');
   await expect(scene).toBeInViewport();
+  await expect(scene.locator('.anim-read')).toContainText('V = 13,333 u³');
   await expect(page.locator('.ps')).toHaveCount(count + 1);
   await scene.hover();
   await scene.getByRole('button', { name: 'Modifier la figure' }).click();
@@ -72,6 +78,7 @@ test('Atelier 3D : construire, déplacer, annuler et rouvrir une figure', async 
   await click('D');
   await expect(panel.getByLabel('Coordonnée z')).toHaveValue('4');
   await click('Augmenter z');
+  await expect(reading).toContainText('h = 4,25 u · V = 14,167 u³');
   await click('Enregistrer');
   await expect(page.locator('.ps')).toHaveCount(count + 1);
   await expect
@@ -99,7 +106,9 @@ test('Atelier 3D : construire, déplacer, annuler et rouvrir une figure', async 
   await scene.getByRole('button', { name: 'Modifier la figure' }).click();
   await click('D');
   await expect(panel.getByLabel('Coordonnée z')).toHaveValue('4.25');
+  await expect(reading).toContainText('V = 14,167 u³');
   await click('Retirer D et ses liens');
+  await expect(reading).toHaveCount(0);
   await expect(panel.locator('[data-link]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });

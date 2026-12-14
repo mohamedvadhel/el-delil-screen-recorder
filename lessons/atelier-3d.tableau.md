@@ -29,7 +29,7 @@ La base ABC du tétraèdre reste fixe. Que devient son volume si la hauteur est 
 > prof: Choisir Modifier la figure puis D. Passer la coordonnée z de 4 à 2. La base mesure 15 unités d’aire. Le volume passe de 20 à 10 unités de volume. Comparer les vues Dessus et Oblique, puis masquer les outils avec Vue seule.
 @animation
 modele: libre
-titre: Figure interactive
+titre: Figure interactive – volume ABCD
 espace: 4 ; 32 ; 30 ; 100
 duree: 1
 courbe: non
@@ -38,7 +38,7 @@ point: B ; 3 ; -2 ; 0
 point: C ; 0 ; 3 ; 0
 point: D ; 0 ; 0 ; 4
 tetraedre: A ; B ; C ; D
-mesure: points ; 4
+mesure: volume ; 20 ; u³
 @fin
 :::
 

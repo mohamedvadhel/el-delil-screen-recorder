@@ -314,6 +314,19 @@ Ouvrir [Trois figures à manipuler](../lessons/atelier-3d.tableau.md) ou partir 
 4. **Annuler** et **Rétablir** parcourent les modifications de la séance. Retirer un point supprime les objets qui en dépendent. **Vue seule** masque la grille et les outils pour filmer. Utiliser **Modifier** pour les retrouver.
 5. **Ajouter au cours** crée une étape en fin du cours ouvert. Au survol de la figure sauvegardée, **Modifier la figure** permet de la rouvrir et **Enregistrer** remplace le bloc en place. Sauvegarder avant de changer de cours.
 
+La barre **Mesurer** suit une sélection à la fois, y compris en **Vue seule**. Choisir l’outil puis toucher les points dans l’ordre indiqué. Les calculs utilisent les coordonnées dans l’espace, indépendamment de la caméra.
+
+| Outil | Sélection | Résultat |
+| --- | --- | --- |
+| Distance | A, B | Longueur AB |
+| Angle | A, B, C | Angle ABC en degrés, de 0 à 180°, de sommet B |
+| Aire | A, B, C | Aire du triangle ABC |
+| Volume | A, B, C, D | Aire de ABC, hauteur de D et volume du tétraèdre |
+| Projeté sur droite ou sur plan | Point à projeter puis deux ou trois points | Pied de la perpendiculaire et distance |
+| Deux droites ou Droite et plan | Deux points puis deux ou trois autres | Intersection unique et distance depuis le premier point |
+
+Les longueurs sont en unités de la grille, les aires en unités carrées et les volumes en unités cubes. Les valeurs affichées sont arrondies à trois décimales. Un projeté ou une intersection réserve une place parmi les dix points. Une construction impossible conserve la dernière position valide. Choisir **Sans mesure** pour libérer les points. Dans le cours et le JSON, les coordonnées et la valeur principale sont fixées à l’enregistrement. **Modifier la figure** réactive le calcul pendant les gestes. La limite de 40 lignes du modèle libre inclut les segments de mesure générés.
+
 Une figure accepte dix points et vingt-quatre objets. Les coordonnées vont de −5 à 5 par quarts d’unité. Les objets disponibles sont le segment, la droite, le vecteur, le plan, le tétraèdre, le pavé droit (deux sommets opposés) et la sphère (centre puis point de surface).
 
 L’atelier produit un bloc de simulation libre 3D avec coordonnées fixes et sans courbe. L’export JSON v2 reste disponible. Le bouton de modification visuelle est réservé aux blocs dont l’atelier peut reconstituer exactement la description. Pour les constructions par formules, utiliser l’éditeur de cours.

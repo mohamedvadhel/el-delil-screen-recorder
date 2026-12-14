@@ -1,3 +1,4 @@
+import { measure, measures, type Measure } from './workshop-measure';
 import { construction, validShape, type Shape } from './construction';
 import type { Params } from './anim';
 import { projection, type XYZ } from './space';
@@ -13,7 +14,7 @@ export const tools = [
   ['sphere', 'Sphère', 2]
 ] as const;
 export type Link = { kind: (typeof tools)[number][0]; ids: string[] };
-export type Drawing = { points: Record<string, XYZ>; links: Link[] };
+export type Drawing = { points: Record<string, XYZ>; links: Link[]; measure?: Measure };
 export type Camera = { azimut: number; elevation: number };
 export const topView: Camera = { azimut: 0, elevation: 90 };
 export const empty = (): Drawing => ({ points: {}, links: [] });
@@ -63,6 +64,13 @@ export function problem(d: Drawing) {
       }
     }
   }
+  try {
+    const m = measure(d);
+    if (m && 5 + Object.keys(d.points).length + d.links.length + m.rows.length > 40)
+      return 'Retire un objet pour ajouter cette construction.';
+  } catch (e) {
+    return e instanceof Error ? e.message : 'Mesure impossible';
+  }
   return '';
 }
 export function figure(d: Drawing, camera: Camera) {
@@ -78,7 +86,11 @@ export function projected(camera: Camera) {
 }
 export function removePoint(d: Drawing, id: string): Drawing {
   const points = Object.fromEntries(Object.entries(d.points).filter(([key]) => key !== id));
-  return { points, links: d.links.filter((l) => !l.ids.includes(id)) };
+  return {
+    ...(d.measure && !d.measure.ids.includes(id) ? { measure: d.measure } : {}),
+    points,
+    links: d.links.filter((l) => !l.ids.includes(id))
+  };
 }
 
 export function translate(d: Drawing, ids: string[], delta: XYZ): Drawing {
@@ -101,9 +113,11 @@ export function describe(d: Drawing, camera: Camera) {
       const [a, b] = link.ids.map((id) => d.points[id]);
       if (a && b) extent = Math.max(extent, Math.hypot(...a) + Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]));
     }
+  const m = measure(d);
+  if (m?.marker) extent = Math.max(extent, Math.hypot(...m.marker.p));
   const rows = [
     'modele: libre',
-    heading,
+    d.measure ? heading + ' – ' + d.measure.kind + ' ' + d.measure.ids.join('') : heading,
     'espace: ' + [Math.ceil(extent), camera.azimut, camera.elevation, 100].join(' ; '),
     'duree: 1',
     'courbe: non'
@@ -117,12 +131,14 @@ export function describe(d: Drawing, camera: Camera) {
       );
     } else rows.push(kind + ': ' + ids.join(' ; '));
   }
-  rows.push('mesure: points ; ' + Object.keys(d.points).length);
+  if (m) rows.push(...m.rows);
+  else rows.push('mesure: points ; ' + Object.keys(d.points).length);
   return rows;
 }
 // Réouverture sans perte uniquement si la description est exactement reproductible.
 export function restore(rows: string[]) {
-  if (rows[1] !== heading) return;
+  const [title, info] = rows[1]?.split(' – ') ?? [];
+  if (title !== heading) return;
   const d = empty();
   const [, azimut, elevation] = (rows[2] ?? '').slice(8).split(' ; ').map(Number);
   if (azimut === undefined || elevation === undefined || (elevation < 15 && (elevation !== 0 || azimut !== 0))) return;
@@ -131,6 +147,7 @@ export function restore(rows: string[]) {
     const [kind, body = ''] = row.split(': ');
     const ids = body.split(' ; ');
     const [id = '', x, y, z] = ids;
+    if (info && ['projection', 'intersection', 'angle', 'mesure'].includes(kind ?? '')) break;
     if (kind === 'point') {
       if (!/^[A-Z]$/.test(id)) return;
       const p: XYZ = [Number(x), Number(y), Number(z)];
@@ -143,6 +160,13 @@ export function restore(rows: string[]) {
       if (ids.length !== spec[2] || ids.some((k) => !Object.hasOwn(d.points, k))) return;
       d.links.push({ kind: spec[0], ids });
     }
+  }
+  if (info) {
+    const [kind, letters = ''] = info.split(' ');
+    const spec = measures.find((t) => t[0] === kind);
+    if (!spec || letters.length !== spec[2] || [...letters].some((id) => !d.points[id])) return;
+    d.measure = { kind: spec[0], ids: [...letters] };
+    if (problem(d)) return;
   }
   if (describe(d, camera).join('\n') !== rows.join('\n')) return;
   return { d, camera };

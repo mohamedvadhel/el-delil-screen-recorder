@@ -97,3 +97,36 @@ it('ouvre et réenregistre les trois figures du cours sans toucher aux notes', (
     expect(writeFigure(source, block.line, decoded.d, decoded.camera).source).toBe(source);
   }
 });
+
+const fixtures: [NonNullable<Drawing['measure']>['kind'], string, number][] = [
+  ['distance', 'AB', 4],
+  ['angle', 'BAE', 90],
+  ['aire', 'ABC', 8],
+  ['volume', 'ABCD', 8],
+  ['pied', 'CAB', 4],
+  ['projection', 'DABC', 3],
+  ['croisement', 'ABCE', 2],
+  ['intersection', 'DFABC', 3]
+];
+for (const [kind, letters, value] of fixtures) {
+  it('recalcule puis réimporte la mesure ' + kind, () => {
+    const d: Drawing = {
+      points: { ...drawing.points, E: [-2, 1, 0], F: [0, 0, -1] },
+      links: [],
+      measure: { kind, ids: [...letters] }
+    };
+    expect(problem(d)).toBe('');
+    const source = describeFigure(d, topView);
+    const a = decodeSimulation(encodeSimulation(customAnimation(source.join('\n'))));
+    expect(a.model.curve.y(0, a.params)).toBeCloseTo(value);
+    expect(restore(customSource(a).split('\n'))).toEqual({ d, camera: topView });
+    expect(removePoint(d, letters.charAt(0)).measure).toBeUndefined();
+  });
+}
+it('refuse les intersections ambiguës et les mesures altérées', () => {
+  const d: Drawing = { ...drawing, measure: { kind: 'croisement', ids: [...'ABCD'] } };
+  expect(problem(d)).toMatch(/coplanaires/);
+  const rows = describeFigure({ ...drawing, measure: { kind: 'volume', ids: [...'ABCD'] } }, topView);
+  rows[rows.length - 1] = 'mesure: volume ; 99 ; u³';
+  expect(restore(rows)).toBeUndefined();
+});
