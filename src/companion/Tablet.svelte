@@ -210,7 +210,9 @@
         </button>
       {/each}
       {#if mirror.state.anim && mirror.tool === 'none'}
-        <button onclick={() => send({ type: 'anim', cmd: { action: 'reset' } })}>Retour à zéro</button>
+        <button onclick={() => send({ type: 'anim', cmd: { action: 'reset' } })}>
+          {mirror.state.anim.axis?.min ? 'Début' : 'Retour à zéro'}
+        </button>
         <button onclick={() => send({ type: 'anim', cmd: { action: 'toggle' } })}>
           {mirror.state.anim.playing ? 'Pause' : 'Lire'}
         </button>

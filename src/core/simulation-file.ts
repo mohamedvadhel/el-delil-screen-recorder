@@ -1,7 +1,7 @@
 import { MODELS, type Animation } from './anim';
 
 const format = 'el-delil.simulation';
-/** Le fichier décrit une expérience à rejouer depuis t = 0, sans les notes du professeur. */
+/** Le fichier décrit une expérience à rejouer depuis le début de l’axe, sans les notes du professeur. */
 export function encodeSimulation({ model, params, courbe }: Animation): string {
   return JSON.stringify(
     {

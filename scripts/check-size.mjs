@@ -5,14 +5,15 @@
 //   une figure s'affiche dès l'ouverture d'un cours, comme une courbe) ;
 // - KaTeX (fichier à part, version épinglée) : 80 Ko, pour détecter l'ajout involontaire d'un module ;
 // - JavaScript chargé à la demande (import()) : 130 Ko par fichier (une fonction : éditeur,
-//   enregistrement…) et 320 Ko au total (rien de tout cela n'est téléchargé au démarrage ;
+//   enregistrement…) et 323 Ko au total (rien de tout cela n'est téléchargé au démarrage ;
 //   220 Ko jusqu'au montage vidéo, qui ajoute la lecture des MP4/WebM de Mediabunny, ~50 Ko ;
 //   270 Ko jusqu'aux figures de géométrie, dont l'analyse sert aussi à l'éditeur ; 275 Ko jusqu'aux
 //   instruments de géométrie, ~5 Ko chargés à la première ouverture du panneau ; 280 Ko jusqu'aux
 //   courbes de physique : le rendu des figures devient un fichier à part et l'analyse des cours,
 //   copiée dans le worker d'analyse, grandit avec chaque nouveau bloc ; 320 Ko pour les blocs de sciences :
 //   circuit, mécanique, puis chimie, génétique, ondes et schémas, 3 à 6 Ko chacun, chargés seulement par un
-//   cours qui les contient, plus leur moteur de scène commun) ;
+//   cours qui les contient, plus leur moteur de scène commun. Les sept simulations de maths,
+//   leurs axes signés et le tracé discret ajoutent environ 3 Ko gzip à la demande).
 // - Compagnon : 9 Ko distincts pour le client tablette, l’appairage et WebRTC,
 //   chargés uniquement à l’ouverture de cette fonction. Les budgets de Studio restent inchangés.
 // - CSS : 30 Ko.
@@ -23,7 +24,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const KO = 1024;
-const BUDGETS = { app: 125 * KO, katex: 80 * KO, lazy: 320 * KO, companion: 9 * KO, css: 30 * KO };
+const BUDGETS = { app: 125 * KO, katex: 80 * KO, lazy: 323 * KO, companion: 9 * KO, css: 30 * KO };
 const LAZY_FILE = 130 * KO;
 const NAMES = {
   app: 'JS au démarrage (hors KaTeX)',

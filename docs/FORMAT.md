@@ -199,10 +199,17 @@ k: 20 ; m: 0.5
 @fin
 ```
 
-Une animation associe une scène à une courbe et aux mesures correspondantes. Le point courant suit le temps, le rayon étudié ou le volume versé selon le modèle. Rien ne démarre seul : le professeur pilote au clavier (`J` lecture ou pause, `.` et `,` pas à pas, `U` ralenti, `0` retour au début), avec les boutons et curseurs qui apparaissent au survol de l'animation, ou depuis la fenêtre présentateur (rien de visible dans la vidéo). Les curseurs changent les paramètres en direct.
+Une animation associe une scène à une courbe et aux mesures correspondantes. Le point courant suit la grandeur choisie pour le modèle (temps, rayon, volume, abscisse, rang, nombre de succès, angle, rapport ou progression). Rien ne démarre seul : le professeur pilote au clavier (`J` lecture ou pause, `.` et `,` pas à pas, `U` ralenti, `0` retour au début), avec les boutons et curseurs qui apparaissent au survol de l'animation, ou depuis la fenêtre présentateur (rien de visible dans la vidéo). Les curseurs changent les paramètres en direct.
 
 | Modèle | Phénomène | Paramètres (défaut) | Courbe |
 | --- | --- | --- | --- |
+| `tangente` | polynôme et tangente | `a` 0, `b` 1, `c` 0, `d` −1 | dérivée |
+| `integrale` | aire algébrique | mêmes coefficients, `base` 0 | intégrale de base à x |
+| `suite` | récurrence affine | `a` 0,5, `b` 1, `u0` 0 | termes de rang 0 à 10 |
+| `binomiale` | dix essais indépendants | `p` 0,5 | probabilité cumulée en % |
+| `rotation` | centre O | `x` 2, `y` 1 | ordonnée de A′ selon l’angle |
+| `homothetie` | centre O | `x` 2, `y` 1 | ordonnée de A′ selon le rapport |
+| `translation` | vecteur (dx, dy) | `x` 2, `y` 1, `dx` 2, `dy` 1 | ordonnée de A′ selon la progression |
 | `atome` | hydrogène dans l’état 1s | aucun | probabilité cumulée en fonction du rayon en pm |
 | `liaison` | rapprochement imposé de deux atomes H | `r0` 200 pm | énergie potentielle en kJ/mol |
 | `cinetique` | réaction A → B du premier ordre | `c0` 80 mmol/L, `k` 0,3 s⁻¹ | concentration de A |
@@ -232,6 +239,13 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 
 - Paramètres : `nom: valeur` ou `nom = valeur`, séparés par `;` ou sur plusieurs lignes, ou sur la ligne du modèle : `modele: rc | R = 2 ; C = 470`. Chaque paramètre a un intervalle permis (l'éditeur le rappelle en cas d'erreur).
 - `courbe: non` : la scène seule, sans la courbe.
+
+**Mathématiques interactives.** Ouvrir [Sept expériences de mathématiques](../lessons/mathematiques.tableau.md). La touche `0` revient à la première valeur de l’axe, parfois négative.
+
+- Pour f(x) = ax³ + bx² + cx + d, faire glisser le stylet sur la figure entre −2 et 2. Les bornes des coefficients en valeur absolue sont 2 pour a et b, 3 pour c et 4 pour d. La pente et l’intégrale sont calculées par dérivation et primitive. Les zones colorées indiquent les contributions signées en tenant compte du sens du parcours depuis `base` (−2 à 2).
+- Pour la suite uₙ₊₁ = a uₙ + b, régler a entre −0,9 et 0,9, b entre −2 et 2 et u₀ entre −5 et 5. L’escalier rejoint progressivement le point fixe de coordonnée b/(1−a). Les touches `.` et `,` avancent et reculent d’un rang, ou d’un succès pour la loi binomiale.
+- Chaque barre représente P(X = k) pour dix essais de même probabilité p entre 0 et 1. Le graphique cumule les probabilités jusqu’à k inclus. La hauteur maximale des barres s’ajuste à p.
+- Déplacer A au départ (x et y entre −3 et 3). La rotation parcourt 0 à 360° dans le sens direct. Le rapport de l’homothétie va de −2 à 2, avec réduction au centre à zéro. La translation suit s(dx, dy) pour s de 0 à 1 et des composantes de −4 à 4.
 
 **Chimie interactive.** Ouvrir [De l’atome au dosage](../lessons/chimie.tableau.md). Sur les représentations en fonction du rayon ou du volume, la lecture normale parcourt l’axe en dix secondes. La vitesse de lecture est un réglage de présentation. Chaque repère peut être atteint directement ou par pause automatique.
 
@@ -272,7 +286,7 @@ Les options d’affichage et de pause restent locales à la démonstration. L’
 
 ### Export pour un futur lecteur mobile
 
-« Exporter » enregistre les paramètres courants d’une seule animation dans un fichier `.simulation.json`. Le lecteur doit disposer du modèle correspondant. Il reprend à t = 0, en pause. Le fichier exclut les notes, les annotations, la vidéo et le code exécutable. Aucune transmission réseau.
+« Exporter » enregistre les paramètres courants d’une seule animation dans un fichier `.simulation.json`. Le lecteur doit disposer du modèle correspondant. Il reprend en pause au début de l’axe (`axis.min` ou 0 si absent). Le fichier exclut les notes, les annotations, la vidéo et le code exécutable. Aucune transmission réseau.
 
 ```json
 {"format":"el-delil.simulation","version":1,"model":"parabole","params":{"h":0,"g":10,"v0":10,"angle":30},"courbe":true}

@@ -440,3 +440,42 @@ test('chimie : parcourir les cinq expériences et atteindre les repères', async
   await expect(a.locator('.anim-v').first()).toHaveText('10');
   await expect(a.locator('.anim-v').nth(2)).toHaveText('7');
 });
+
+test('mathématiques interactives au tableau', async ({ page, browserName }) => {
+  await page.locator('header input[type=file]').setInputFiles('lessons/mathematiques.tableau.md');
+  const a = page.locator('.card.live .anim');
+  const values = a.locator('.anim-v');
+  const show = async (i: number) => {
+    await openStep(page, i);
+    await page.keyboard.press('f');
+    await expect(values.first()).toBeVisible();
+    await expect(a.locator('.katex-error')).toHaveCount(0);
+  };
+  await show(0);
+  await expect(values.first()).toHaveText('−2');
+  if (browserName === 'webkit') return;
+  const scene = a.locator('.anim-scene svg');
+  await scene.click();
+  await expect(values.first()).not.toHaveText('−2');
+  await page.keyboard.press('0');
+  await expect(values.first()).toHaveText('−2');
+  await a.locator('input').last().fill('1');
+  await expect(values.nth(2)).toHaveText('2');
+  await show(2);
+  await page.keyboard.press('.');
+  await expect(values.first()).toHaveText('1');
+  await expect(a.locator('.anim-ghost')).toHaveAttribute('d', /h5/);
+  for (const [i, name, result] of [
+    [1, 'Borne initiale', '0'],
+    [3, 'Cinq succès', '24,61'],
+    [4, 'Quart de tour', '2'],
+    [5, 'Symétrie centrale', '−1'],
+    [6, 'Image finale', '3']
+  ] as const) {
+    await show(i);
+    await a.hover();
+    await a.getByRole('button', { name, exact: true }).click();
+    await expect(values.nth(2)).toHaveText(result);
+    if (i === 3) await expect(values.nth(3)).toHaveText('62,3');
+  }
+});

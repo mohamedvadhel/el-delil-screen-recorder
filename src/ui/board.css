@@ -791,6 +791,7 @@ body.cam .pause-badge {
   transform: translate(-50%, -50%);
   white-space: nowrap;
 }
+.anim-scrub svg,
 .anim-curve svg {
   cursor: ew-resize;
   touch-action: pan-y;

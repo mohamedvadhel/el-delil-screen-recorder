@@ -44,6 +44,12 @@ class Player {
   private readonly a: Animation;
   private p: Params;
   private t = 0;
+  private get min() {
+    return this.a.model.axis?.min ?? 0;
+  }
+  private get discrete() {
+    return this.a.model.axis?.discrete;
+  }
   private playing = false;
   private speed = 1;
   private last = 0;
@@ -90,6 +96,7 @@ class Player {
 
   constructor(a: Animation) {
     this.a = a;
+    this.t = this.min;
     this.p = { ...a.params };
     this.el = h('div', 'cv anim bk');
     this.el.setAttribute('role', 'group');
@@ -103,6 +110,20 @@ class Player {
     sp.append(this.scene, this.labels);
     panes.append(sp);
     if (a.model.handles) this.installHandles();
+    const seek = a.model.sceneSeek;
+    if (seek) {
+      sp.classList.add('anim-scrub');
+      registerGesture(this.scene, (_, x) => {
+        const matrix = this.scene.getScreenCTM()?.inverse();
+        if (!matrix) return;
+        const move = (clientX: number) => {
+          const u = new DOMPoint(clientX, 0).matrixTransform(matrix).x;
+          this.cmd({ action: 'seek', value: seek(this.view.x0 + u / this.view.k) });
+        };
+        move(x);
+        return { move };
+      });
+    }
     const cp = h('div', 'anim-curve');
     this.plot = svg('svg', { viewBox: `0 0 ${CW} ${CH}`, preserveAspectRatio: 'xMidYMid meet' });
     this.plotLabels = h('div', 'anim-labels');
@@ -115,8 +136,11 @@ class Player {
         const move = (clientX: number) => {
           const u = new DOMPoint(clientX, 0).matrixTransform(matrix).x;
           const end = this.a.model.tmax(this.p);
-          const left = this.curveMap.tx(0);
-          this.cmd({ action: 'seek', value: (end * (u - left)) / (this.curveMap.tx(end) - left) });
+          const left = this.curveMap.tx(this.min);
+          this.cmd({
+            action: 'seek',
+            value: this.min + ((end - this.min) * (u - left)) / (this.curveMap.tx(end) - left)
+          });
         };
         move(x);
         return { move };
@@ -132,11 +156,11 @@ class Player {
 
   /* ---------- commandes ---------- */
 
-  /** Le repère reste fixe pendant le geste. On pose les conditions initiales à t = 0. */
+  /** Le repère reste fixe pendant le geste. On pose les conditions initiales au début de l’axe. */
   private installHandles(): void {
     const scene = this.scene;
     registerGesture(scene, (target, x, y) => {
-      if (this.t !== 0 || this.playing || this.dragging) return;
+      if (this.t !== this.min || this.playing || this.dragging) return;
       if (!(target instanceof SVGElement)) return;
       const handle = this.a.model.handles?.find((h) => h.id === target.dataset.handle);
       const spec = this.a.model.params.find((s) => s.id === handle?.id);
@@ -150,7 +174,7 @@ class Player {
       this.dragging = true;
       return {
         move: (clientX, clientY) => {
-          if (this.t !== 0 || this.playing) return;
+          if (this.t !== this.min || this.playing) return;
           const here = new DOMPoint(clientX, clientY).matrixTransform(matrix);
           const point: Pt = [origin[0] + (here.x - start.x) / k, origin[1] - (here.y - start.y) / k];
           if (handle.second) {
@@ -179,7 +203,7 @@ class Player {
 
   cmd(c: AnimCmd): void {
     const tmax = this.a.model.tmax(this.p);
-    const dt = tmax / 100;
+    const dt = this.discrete ? 1 : (tmax - this.min) / 100;
     switch (c.action) {
       case 'auto':
         if (!this.autoBtn) return;
@@ -241,7 +265,7 @@ class Player {
         break;
       case 'reset':
         this.pause();
-        this.seek(0);
+        this.seek(this.min);
         break;
       case 'param': {
         const spec = this.a.model.params.find((s) => s.id === c.id);
@@ -260,11 +284,12 @@ class Player {
   }
 
   private play(): void {
-    if (this.t >= this.a.model.tmax(this.p) - 1e-9) this.t = 0;
+    if (this.t >= this.a.model.tmax(this.p) - 1e-9) this.t = this.min;
     this.playing = true;
     this.playBtn.textContent = '❚❚';
     this.playBtn.setAttribute('aria-label', 'Pause');
     this.last = performance.now();
+    let progress = this.t;
     const loop = (now: number): void => {
       if (!this.playing) return;
       if (!this.el.isConnected) {
@@ -274,11 +299,12 @@ class Player {
       const tmax = this.a.model.tmax(this.p);
       const stop = this.auto ? this.a.model.checkpoint?.(this.p).t : undefined;
       const limit = stop !== undefined && stop > this.t ? Math.min(tmax, stop) : tmax;
-      this.t = Math.min(
+      progress = Math.min(
         limit,
-        this.t + Math.max(0, (now - this.last) / 1000) * this.speed * (this.a.model.axis ? tmax / 10 : 1)
+        progress + Math.max(0, (now - this.last) / 1000) * this.speed * (this.a.model.axis ? (tmax - this.min) / 10 : 1)
       );
       this.last = now;
+      this.t = this.discrete ? Math.floor(progress) : progress;
       this.frame();
       if (this.t >= limit) {
         this.pause();
@@ -297,7 +323,7 @@ class Player {
     this.playBtn.setAttribute('aria-label', 'Lecture');
   }
   private seek(t: number): void {
-    this.t = Math.min(this.a.model.tmax(this.p), Math.max(0, t));
+    this.t = Math.min(this.a.model.tmax(this.p), Math.max(this.min, this.discrete ? Math.round(t) : t));
     this.frame();
   }
 
@@ -361,7 +387,7 @@ class Player {
       bar.append(lab);
     }
     const time = h('label', 'anim-p', this.a.model.axis?.label ?? 'Temps');
-    Object.assign(this.timeline, { type: 'range', min: '0', step: 'any' });
+    Object.assign(this.timeline, { type: 'range', min: String(this.min), step: this.discrete ? '1' : 'any' });
     this.timeline.addEventListener('input', () => this.cmd({ action: 'seek', value: this.timeline.valueAsNumber }));
     time.append(this.timeline);
     bar.append(time);
@@ -421,7 +447,7 @@ class Player {
     this.t = Math.min(this.t, tmax);
     if (!this.dragging) {
       const all: SceneItem[] = [];
-      for (let i = 0; i <= 24; i++) all.push(...m.scene((tmax * i) / 24, this.p));
+      for (let i = 0; i <= 24; i++) all.push(...m.scene(this.min + ((tmax - this.min) * i) / 24, this.p));
       const [x0, x1, y0, y1] = bounds(all);
       const pad = m.relativePadding ? Math.max(x1 - x0, y1 - y0) * m.relativePadding : 0.8;
       const k = Math.min(SW / (x1 - x0 + 2 * pad), SH / (y1 - y0 + 2 * pad));
@@ -569,7 +595,7 @@ class Player {
           break;
       }
     }
-    if (!this.playing && this.t === 0)
+    if (!this.playing && this.t === this.min)
       for (const handle of m.handles ?? []) {
         const [cx, cy] = this.P(handle.point(this.p));
         const ring = svg('circle', { cx, cy, r: 15, 'data-handle': handle.id }, 'anim-handle');
@@ -586,13 +612,7 @@ class Player {
       }
     // courbe : partie déjà parcourue et point courant
     if (this.traced && this.dot) {
-      const n = 120;
-      const d: string[] = [];
-      for (let i = 0; i <= n; i++) {
-        const t = (this.t * i) / n;
-        d.push(`${i ? 'L' : 'M'}${f(this.curveMap.tx(t))} ${f(this.curveMap.ty(this.curve.y(t, this.p)))}`);
-      }
-      this.traced.setAttribute('d', d.join(''));
+      this.traced.setAttribute('d', this.curvePath(this.t, this.p, 120));
       this.dot.setAttribute('cx', f(this.curveMap.tx(this.t)));
       this.dot.setAttribute('cy', f(this.curveMap.ty(this.curve.y(this.t, this.p))));
     }
@@ -600,6 +620,20 @@ class Player {
       const el = this.values[i];
       if (el) el.textContent = fr2(v);
     });
+  }
+
+  // Ne jamais interpoler entre deux rangs entiers d’une suite ou d’une loi discrète.
+  private curvePath(end: number, p: Params, samples = 200) {
+    const { tx, ty } = this.curveMap;
+    const d: string[] = [];
+    const n = this.discrete ? end : samples;
+    for (let i = 0; i <= n; i++) {
+      const t = this.discrete ? i : this.min + ((end - this.min) * i) / n;
+      const x = tx(t),
+        y = ty(this.curve.y(t, p));
+      d.push(this.discrete ? `M${f(x - 2.5)} ${f(y)}h5` : `${i ? 'L' : 'M'}${f(x)} ${f(y)}`);
+    }
+    return d.join('');
   }
 
   private drawCurve(tmax: number): void {
@@ -614,38 +648,25 @@ class Player {
     const R = CW - 12;
     const T = 16;
     const B = CH - 26;
-    const tx = (t: number): number => L + (t / total) * (R - L);
+    const tx = (t: number): number => L + ((t - this.min) / (total - this.min)) * (R - L);
     const ty = (y: number): number => B - ((y - lo) / (hi - lo)) * (B - T);
     this.curveMap = { tx, ty };
     const g = svg('g');
     const y0 = lo <= 0 && hi >= 0 ? ty(0) : B;
-    g.append(svg('path', { d: `M${L} ${f(y0)}H${R}M${L} ${B}V${T}`, fill: 'none' }, 'cv-axis'));
+    g.append(svg('path', { d: `M${L} ${f(y0)}H${R}M${f(tx(0))} ${B}V${T}`, fill: 'none' }, 'cv-axis'));
     for (const v of niceTicks(lo, hi, 4)) {
       const tk = svg('text', { x: L - 5, y: f(ty(v) + 4), 'text-anchor': 'end' }, 'cv-tick');
       tk.textContent = frNumber(v);
       g.append(tk);
     }
-    for (const v of niceTicks(0, total, 4)) {
-      if (!v) continue;
+    for (const v of niceTicks(this.min, total, 4)) {
+      if (!v && this.min === 0) continue;
       const tk = svg('text', { x: f(tx(v)), y: B + 16, 'text-anchor': 'middle' }, 'cv-tick');
       tk.textContent = frNumber(v);
       g.append(tk);
     }
-    if (ref) {
-      const d: string[] = [];
-      const end = this.a.model.tmax(ref);
-      for (let i = 0; i <= 200; i++) {
-        const t = (end * i) / 200;
-        d.push((i ? 'L' : 'M') + f(tx(t)) + ' ' + f(ty(c.y(t, ref))));
-      }
-      g.append(svg('path', { d: d.join(''), fill: 'none' }, 'anim-reference'));
-    }
-    const full: string[] = [];
-    for (let i = 0; i <= 200; i++) {
-      const t = (tmax * i) / 200;
-      full.push(`${i ? 'L' : 'M'}${f(tx(t))} ${f(ty(c.y(t, this.p)))}`);
-    }
-    g.append(svg('path', { d: full.join(''), fill: 'none' }, 'anim-ghost'));
+    if (ref) g.append(svg('path', { d: this.curvePath(this.a.model.tmax(ref), ref), fill: 'none' }, 'anim-reference'));
+    g.append(svg('path', { d: this.curvePath(tmax, this.p), fill: 'none' }, 'anim-ghost'));
     this.plotLabels.replaceChildren();
     const put = (src: string, x: number, y: number): void => {
       const l = tex(src, 'anim-l');
@@ -667,9 +688,11 @@ class Player {
         put(mk.label, R - 10, y - 10);
       }
     }
-    put(`${c.label}${c.unit ? `\\,(\\text{${c.unit}})` : ''}`, L + 34, T - 6);
+    put(`${c.label}${c.unit ? `\\,(\\text{${c.unit}})` : ''}`, this.discrete ? CW / 2 : L + 34, T - 6);
     put(
-      `${this.a.model.axis?.symbol ?? 't'}\\,(\\text{${this.a.model.axis?.unit ?? this.a.model.timeUnit ?? 's'}})`,
+      this.a.model.axis?.unit === ''
+        ? this.a.model.axis.symbol
+        : `${this.a.model.axis?.symbol ?? 't'}\\,(\\text{${this.a.model.axis?.unit ?? this.a.model.timeUnit ?? 's'}})`,
       R - 24,
       y0 - 12
     );

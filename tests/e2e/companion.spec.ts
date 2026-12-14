@@ -219,6 +219,15 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await expect(tablet.locator('.anim h2')).toContainText('mL');
     await tablet.getByRole('button', { name: 'Équivalence', exact: true }).click();
     await expect(a.locator('.anim-v').nth(2)).toHaveText('7');
+    await pc.locator('header input[type=file]').setInputFiles('lessons/mathematiques.tableau.md');
+    await pc.locator('.ps').first().click();
+    await pc.keyboard.press('f');
+    const abscissa = tablet.getByRole('slider', { name: 'Abscisse' });
+    await expect(abscissa).toHaveValue('-2');
+    await abscissa.fill('-1');
+    await expect(a.locator('.anim-v').nth(2)).toHaveText('−2');
+    await pc.keyboard.press('0');
+    await expect(abscissa).toHaveValue('-2');
     await tablet.getByText('Quitter', { exact: true }).click();
     await expect(pc.locator('.paired')).toHaveCount(0);
     await expect(tablet.getByText('Session terminée.')).toBeVisible();

@@ -160,7 +160,7 @@ repere: x ; y
 
 ## 10. Animation pilotée
 
-Pour un phénomène qui évolue dans le temps, ajoute une animation que le professeur lancera à la main :
+Pour étudier un phénomène ou faire varier une grandeur mathématique, ajoute une animation pilotée par le professeur.
 
 @animation
 modele: ressort
@@ -168,6 +168,9 @@ k: 20 ; m: 0.5
 @fin
 
 - Modèles et paramètres : ressort (k, m, x0, h) — pendule (L, th0, h) — chute (m, k) — rc (E, R en kΩ, C en µF) — radioactivite (t12) — onde (lambda, v, A, d).
+- tangente, integrale (f(x)=ax³+bx²+cx+d, a et b de −2 à 2, c de −3 à 3, d de −4 à 4, x de −2 à 2, base de −2 à 2 pour integrale). Donner les quatre coefficients, même nuls.
+- suite (u suivant = a u + b, |a| ≤ 0,9, |b| ≤ 2, |u0| ≤ 5, dix pas), binomiale (10 essais, p de 0 à 1).
+- rotation et homothetie de centre O, translation (dx et dy de −4 à 4). Les trois acceptent x et y de −3 à 3 pour le sommet A.
 - atome (hydrogène 1s, probabilité cumulée selon le rayon, aucune orbite), liaison (H₂, r0 100–250 pm, rapprochement imposé), cinetique (A → B, ordre 1, volume fixe, B initialement absent, c0 20–100 mmol/L, k 0,1–1 s⁻¹).
 - HCl à 25 °C, va 10–30 mL, ca 25–100 mmol/L. Choisis dilution pour ajouter de l’eau ou dosage pour ajouter NaOH (cb 25–100 mmol/L). Pour un acide faible, utilise @chimie.
 - Électron vers la droite, v0 1–4 Mm/s pendant 6 ns. Choisis champe (E vertical de −6 à 6 kV/m, positif vers le haut) ou champb (B de −6 à 6 mT, positif vers le lecteur).

@@ -154,9 +154,9 @@
           <label>
             {st.anim.axis?.label ?? 'Temps'}<input
               type="range"
-              min="0"
+              min={st.anim.axis?.min ?? 0}
               max={st.anim.tmax}
-              step="any"
+              step={st.anim.axis?.discrete ? 1 : 'any'}
               value={st.anim.t}
               oninput={(e) => animTo({ action: 'seek', value: e.currentTarget.valueAsNumber })}
             />

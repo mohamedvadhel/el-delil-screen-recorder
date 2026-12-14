@@ -1,3 +1,4 @@
+import { maths } from './maths';
 import { param as P } from './param';
 import { chemistry } from './chemistry';
 import { electricity } from './electricity';
@@ -39,11 +40,19 @@ export interface CurveSpec {
   marks: (p: Params) => { x?: number; y?: number; label: string }[];
 }
 
+interface Axis {
+  symbol: string;
+  unit: string;
+  label: string;
+  min?: number;
+  discrete?: boolean;
+}
 export interface AnimModel {
+  sceneSeek?: (x: number) => number;
   fieldGrid?: boolean;
   componentLabel?: string;
   timeUnit?: 'ns';
-  axis?: { symbol: string; unit: string; label: string };
+  axis?: Axis;
   handles?: {
     second?: { id: string; value: (point: Pt) => number };
     id: string;
@@ -556,6 +565,7 @@ const onde: AnimModel = {
 };
 
 export const MODELS: Readonly<Record<string, AnimModel>> = {
+  ...maths,
   ...chemistry,
   ...electricity,
   ...kinematics,
@@ -592,7 +602,7 @@ export interface AnimCmd {
 }
 export interface AnimState {
   timeUnit?: 'ns';
-  axis?: { symbol: string; unit: string; label: string };
+  axis?: Axis;
   components?: boolean;
   energy?: string;
   auto?: boolean;
