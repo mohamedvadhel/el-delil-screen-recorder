@@ -1,3 +1,4 @@
+import { parseCustom } from './custom';
 import { svt } from './svt';
 import { maths } from './maths';
 import { param as P } from './param';
@@ -51,6 +52,8 @@ interface Axis {
   discrete?: boolean;
 }
 export interface AnimModel {
+  definition?: string[];
+  validate?: (p: Params) => void;
   sceneSeek?: (x: number) => number;
   fieldGrid?: boolean;
   componentLabel?: string;
@@ -640,6 +643,7 @@ export function parseAnimation(
   diag: Diagnostic[]
 ): Animation | null {
   const before = diag.length;
+  if (body.some((r) => /^mod[eè]le\s*:\s*libre$/i.test(r.text.trim()))) return parseCustom(body, line, diag);
   let model: AnimModel | null = null;
   let courbe = true;
   const given: { id: string; v: string; line: number }[] = [];

@@ -182,6 +182,23 @@ k: 20 ; m: 0.5
 - archimede (rho 500–1500 kg/m³, volume 0,5–3 L, m 0,2–3 kg, g 1–10 m/s²), immersion imposée d’un cube, hors chute libre.
 - Départ au repos, axe montant, s0 depuis le pied. plan (angle 5–70°, m 0,5–2 kg, mu 0–1, s0 1–5 m, g 1–10 m/s²), poulie (idem avec m2 suspendue 0,2–2 kg), planressort (mêmes angle, m et g, s0 2–4,5 m, k 30–80 N/m, sans frottement, longueur naturelle 2,5 m, attache à 6 m).
 - En unités SI, mru (x0, v0, duree), mruv (ajoute a), mcu (r, periode), chutelibre (h, g, départ au repos), parabole (h, g, v0, angle en degrés au-dessus de l’horizontale). Pour ces deux derniers, verticale ascendante, g positif, sans frottement. chute inclut les frottements.
+- Si aucun modèle ne convient et que tu connais les équations explicites en 2D, propose une animation libre. Précise les hypothèses et vérifie les unités. Aucun script. Ne suppose pas de résolution automatique des forces ou des collisions.
+
+@animation
+modele: libre
+titre: Distance entre deux mobiles
+duree: 5
+param: u ; 1 ; 5 ; 0.5 ; 3 ; m/s
+point: A ; u*t ; 0
+point: B ; 6+t ; 0
+segment: A ; B
+mesure: d ; abs(xb-xa) ; m
+repere: 3
+@fin
+
+- Durée de 0.1 à 120 s, t en secondes. 40 lignes maximum. Déclare les variables avant usage, noms distincts de 1 à 10 lettres minuscules. param: nom ; min ; max ; pas ; initial ; unité (6 maximum). relation: nom ; expression. Utilise + - * / ^, sin, cos, sqrt, abs, exp, ln, pi et les parenthèses. Angles en radians.
+- De 1 à 10 points de nom majuscule unique. point: P ; x ; y définit xp et yp. liaison: B ; A ; longueur ; angle crée B depuis A. segment: A ; B ou vecteur: A ; B relient deux points existants. cercle: A ; rayon. trace: A montre sa trajectoire (une par scène). Une seule mesure obligatoire. Repère facultatif à temps fixe. Conserve les formules définies sur toute la durée.
+
 - Garde les données de l’énoncé. Si elles sortent du modèle, explique la limite. Utilise « courbe: non » pour la scène seule.
 
 ## 11. Chimie

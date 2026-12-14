@@ -81,6 +81,7 @@ class Player {
   private curveMap = { tx: (t: number) => t, ty: (y: number) => y };
   private values: HTMLElement[] = [];
   private reference: Params | null = null;
+  private warning = h('div', 'err');
   private comparison = h('div', 'anim-comparison');
   private components = false;
   private auto = false;
@@ -162,6 +163,11 @@ class Player {
     this.readout = h('div', 'anim-read');
     unit.append(panes, this.readout, this.comparison);
     this.ui = this.controls();
+    if (a.model.validate) {
+      this.warning.setAttribute('role', 'alert');
+      this.warning.hidden = true;
+      unit.append(this.warning);
+    }
     this.el.append(unit, this.ui);
     this.el.addEventListener('anim-cmd', (e) => this.cmd((e as CustomEvent<AnimCmd>).detail));
     this.rebuild();
@@ -290,7 +296,18 @@ class Player {
       case 'param': {
         const spec = this.a.model.params.find((s) => s.id === c.id);
         if (!spec || c.value === undefined || !Number.isFinite(c.value)) return;
+        const previous = this.p[spec.id] ?? spec.def;
         this.p[spec.id] = Math.min(spec.max, Math.max(spec.min, spec.integer ? Math.round(c.value) : c.value));
+        if (this.a.model.validate) {
+          try {
+            this.a.model.validate(this.p);
+            this.warning.hidden = true;
+          } catch (e) {
+            this.p[spec.id] = previous;
+            this.warning.hidden = false;
+            this.warning.textContent = e instanceof Error ? e.message : 'Réglage impossible';
+          }
+        }
         const s = this.sliders.get(spec.id);
         if (s) {
           s.input.value = String(this.p[spec.id]);
@@ -636,11 +653,13 @@ class Player {
     if (this.traced && this.dot) {
       this.traced.setAttribute('d', this.curvePath(this.t, this.p, 120));
       this.dot.setAttribute('cx', f(this.curveMap.tx(this.t)));
-      this.dot.setAttribute('cy', f(this.curveMap.ty(this.curve.y(this.t, this.p))));
+      const value = this.curve.y(this.t, this.p);
+      this.dot.style.display = Number.isFinite(value) ? '' : 'none';
+      if (Number.isFinite(value)) this.dot.setAttribute('cy', f(this.curveMap.ty(value)));
     }
     m.readout(this.t, this.p).forEach(([, v], i) => {
       const el = this.values[i];
-      if (el) el.textContent = fr2(v);
+      if (el) el.textContent = Number.isFinite(v) ? fr2(v) : '—';
     });
   }
 
@@ -655,11 +674,17 @@ class Player {
     }
     const d: string[] = [];
     const n = this.discrete ? end : samples;
+    let pen = false;
     for (let i = 0; i <= n; i++) {
       const t = this.discrete ? i : this.min + ((end - this.min) * i) / n;
       const x = tx(t),
         y = ty(this.curve.y(t, p));
-      d.push(this.discrete ? `M${f(x - 2.5)} ${f(y)}h5` : `${i ? 'L' : 'M'}${f(x)} ${f(y)}`);
+      if (!Number.isFinite(y)) {
+        pen = false;
+        continue;
+      }
+      d.push(this.discrete ? `M${f(x - 2.5)} ${f(y)}h5` : `${pen ? 'L' : 'M'}${f(x)} ${f(y)}`);
+      pen = true;
     }
     return d.join('');
   }

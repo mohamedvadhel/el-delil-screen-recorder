@@ -29,13 +29,13 @@ const WORDS = ['arctan', 'sqrt', 'atan', 'exp', 'abs', 'sin', 'cos', 'tan', 'ent
 
 type Tok =
   | { t: 'n'; v: number }
-  | { t: 'id'; v: 'x' | 'e' | 'pi' }
+  | { t: 'id'; v: string }
   | { t: 'f'; v: string }
   | { t: '+' | '-' | '*' | '/' | '^' | '(' | ')' };
 
 const MAX_LENGTH = 500;
 
-function tokenize(src: string): Tok[] {
+function tokenize(src: string, names?: ReadonlySet<string>): Tok[] {
   const s = src
     .replace(/\s+/g, '')
     .replace(/,/g, '.')
@@ -63,12 +63,20 @@ function tokenize(src: string): Tok[] {
       let j = i;
       while (j < s.length && /[a-zA-Z]/.test(s.charAt(j))) j++;
       const w = s.slice(i, j).toLowerCase();
+      // Les simulations emploient des noms entiers (vitesse, xa...). Ne pas découper une faute en produits.
+      if (names) {
+        if (Object.hasOwn(FUNCS, w)) toks.push({ t: 'f', v: w });
+        else if (w === 'e' || w === 'pi' || names.has(w)) toks.push({ t: 'id', v: w });
+        else throw new ExprError('Symbole inconnu « ' + w + ' »');
+        i = j;
+        continue;
+      }
       let k = 0;
       while (k < w.length) {
         const m = WORDS.find((n) => w.startsWith(n, k));
         if (!m) throw new ExprError(`symbole inconnu « ${w.slice(k)} »`);
         if (m in FUNCS) toks.push({ t: 'f', v: m });
-        else toks.push({ t: 'id', v: m as 'x' | 'e' | 'pi' });
+        else toks.push({ t: 'id', v: m });
         k += m.length;
       }
       i = j;
@@ -98,7 +106,16 @@ function tokenize(src: string): Tok[] {
 
 /** Compile une expression en fonction de x. Lève ExprError si l'expression est invalide. */
 export function compile(src: string): Fn {
-  const T = tokenize(src);
+  return parse<number>(tokenize(src), () => (x) => x);
+}
+export function reserved(name: string) {
+  return name === 'pi' || name === 'e' || Object.hasOwn(FUNCS, name);
+}
+export function formula(src: string, names: ReadonlySet<string>) {
+  return parse<Record<string, number>>(tokenize(src, names), (name) => (scope) => scope[name] ?? NaN);
+}
+function parse<TValue>(T: Tok[], variable: (name: string) => (x: TValue) => number) {
+  type Eval = (x: TValue) => number;
   let p = 0;
   let depth = 0;
   const eat = (t: Tok['t']): boolean => {
@@ -111,7 +128,7 @@ export function compile(src: string): Fn {
   const guard = (): void => {
     if (++depth > 200) throw new ExprError('expression trop imbriquée');
   };
-  const expr = (): Fn => {
+  const expr = (): Eval => {
     guard();
     let a = term();
     for (;;) {
@@ -129,7 +146,7 @@ export function compile(src: string): Fn {
       }
     }
   };
-  const term = (): Fn => {
+  const term = (): Eval => {
     let a = unary();
     for (;;) {
       if (eat('*')) {
@@ -143,9 +160,9 @@ export function compile(src: string): Fn {
       } else return a;
     }
   };
-  const unary = (): Fn => {
+  const unary = (): Eval => {
     guard();
-    let r: Fn;
+    let r: Eval;
     if (eat('-')) {
       const u = unary();
       r = (x) => -u(x);
@@ -154,7 +171,7 @@ export function compile(src: string): Fn {
     depth--;
     return r;
   };
-  const power = (): Fn => {
+  const power = (): Eval => {
     const b = atom();
     if (eat('^')) {
       const e = unary();
@@ -162,7 +179,7 @@ export function compile(src: string): Fn {
     }
     return b;
   };
-  const atom = (): Fn => {
+  const atom = (): Eval => {
     const t = T[p++];
     if (!t) throw new ExprError('expression incomplète');
     switch (t.t) {
@@ -171,7 +188,7 @@ export function compile(src: string): Fn {
         return () => v;
       }
       case 'id':
-        return t.v === 'x' ? (x) => x : t.v === 'e' ? () => Math.E : () => Math.PI;
+        return t.v === 'e' ? () => Math.E : t.v === 'pi' ? () => Math.PI : variable(t.v);
       case 'f': {
         const f = FUNCS[t.v];
         if (!f) throw new ExprError(`fonction inconnue « ${t.v} »`);

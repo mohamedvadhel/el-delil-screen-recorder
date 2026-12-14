@@ -118,10 +118,41 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await expect(ring).toBeVisible();
     const count = await strokes.getAttribute('data-strokes');
     const drag = async (dx: number, dy: number) => {
-      const b = await ring.boundingBox();
-      if (!b) throw Error('Poignée absente');
-      const x = b.x + b.width / 2,
-        y = b.y + b.height / 2;
+      // Deux étapes successives peuvent toutes deux avoir des poignées. Attendre la position
+      // de la nouvelle scène dans le repère du PC avant de poser le stylet sur la tablette.
+      let x = 0,
+        y = 0,
+        previous = '';
+      await expect
+        .poll(async () => {
+          const target = await pc.locator('.card.live .anim-handle').first().boundingBox();
+          const [handle] = await ring.evaluateAll((nodes) =>
+            nodes.map((el) => {
+              const r = el.getBoundingClientRect();
+              return {
+                cx: Number(el.getAttribute('cx')),
+                cy: Number(el.getAttribute('cy')),
+                x: r.x + r.width / 2,
+                y: r.y + r.height / 2
+              };
+            })
+          );
+          if (
+            !target ||
+            !handle ||
+            Math.hypot(handle.cx - target.x - target.width / 2, handle.cy - target.y - target.height / 2) >= 1
+          ) {
+            previous = '';
+            return false;
+          }
+          x = handle.x;
+          y = handle.y;
+          const current = JSON.stringify(handle);
+          const stable = previous === current;
+          previous = current;
+          return stable;
+        })
+        .toBe(true);
       await pen.send('Input.dispatchMouseEvent', {
         type: 'mousePressed',
         pointerType: 'pen',
@@ -228,6 +259,16 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await expect(a.locator('.anim-v').nth(2)).toHaveText('−2');
     await pc.keyboard.press('0');
     await expect(abscissa).toHaveValue('-2');
+    await tablet.getByRole('button', { name: 'Tableau', exact: true }).click();
+    await pc.locator('header input[type=file]').setInputFiles('lessons/libre.tableau.md');
+    await pc.locator('.ps').nth(3).click();
+    await pc.keyboard.press('f');
+    await expect(tablet.locator('header')).toContainText('Quatre expériences');
+    await expect(a.locator('[data-handle="a"]')).toBeVisible();
+    await expect(ring).toBeVisible();
+    await drag(18, 14);
+    await expect(a.locator('input').first()).not.toHaveValue('4');
+    await expect(a.locator('input').nth(1)).not.toHaveValue('3');
     await tablet.getByText('Quitter', { exact: true }).click();
     await expect(pc.locator('.paired')).toHaveCount(0);
     await expect(tablet.getByText('Session terminée.')).toBeVisible();

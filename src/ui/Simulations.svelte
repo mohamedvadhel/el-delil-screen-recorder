@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { customAnimation, customSource } from '../core/custom';
   import { onMount } from 'svelte';
   import { defaults, type Animation } from '../core/anim';
   import { decodeSimulation } from '../core/simulation-file';
@@ -24,7 +25,31 @@
   let atEnd = $state(false);
   const results = $derived(search(query, subject));
   const selected = $derived(results.find((i) => i.model.id === chosen) ?? results[0]);
+  let free = $state(false);
+  let draft = $state(`modele: libre
+titre: Roue et projection
+duree: 6
+param: r ; 1 ; 4 ; 0.1 ; 2 ; m
+param: w ; 1 ; 3 ; 0.1 ; 2 ; rad/s
+point: O ; 0 ; 0
+cercle: O ; r
+liaison: A ; O ; r ; w*t+pi/4
+point: B ; xa ; 0
+segment: A ; B
+mesure: h ; ya ; m
+repere: 3`);
+  let custom = $state.raw<Animation>();
+  function apply() {
+    error = '';
+    try {
+      custom = customAnimation(draft);
+    } catch (e) {
+      custom = undefined;
+      error = e instanceof Error ? e.message : 'Vérifie les formules';
+    }
+  }
   const preview = $derived.by(() => {
+    if (free) return custom ? previewAnimation(custom) : undefined;
     if (!selected) return;
     const model = selected.model;
     return previewAnimation(imported?.model === model ? imported : { model, params: defaults(model), courbe: true });
@@ -38,6 +63,12 @@
     try {
       if (f.size > 65536) throw new Error();
       const a = decodeSimulation(await f.text());
+      free = !!a.model.definition;
+      if (free) {
+        custom = a;
+        draft = customSource(a);
+        return;
+      }
       query = '';
       subject = '';
       chosen = a.model.id;
@@ -69,64 +100,99 @@
     </header>
     {#if error}<div role="alert">{error}</div>{/if}
     <div class="filters">
-      <input
-        type="search"
-        aria-label="Rechercher une simulation"
-        placeholder="Rechercher un phénomène…"
-        bind:value={query}
-      />
-      <div class="subjects">
-        {#each ['', ...subjects] as s (s)}
-          <button
-            aria-pressed={subject === s}
-            onclick={() => {
-              subject = s;
-              chosen = '';
-            }}
-          >
-            {s || 'Toutes'}
-          </button>
-        {/each}
-      </div>
-    </div>
-    {#if selected && preview}
-      <div class="columns">
-        <div class="list">
-          <small aria-live="polite">{results.length} sur {catalog.length}</small>
-          <div class="items">
-            {#each results as item (item.model.id)}
-              <button class="item" aria-pressed={selected === item} onclick={() => (chosen = item.model.id)}>
-                <span>{item.model.title}</span><small>{item.subject}</small>
-              </button>
-            {/each}
-          </div>
-        </div>
-        <div class="detail">
-          <h3>{selected.model.title}</h3>
-          {#if imported?.model === selected.model}<small>Réglages importés</small>{/if}
-          <div class="demo" {@attach preview.mount}></div>
-          <div class="actions">
-            {#if incomplete}
-              <span role="alert">Ferme le dernier bloc du cours avec <code>:::</code> avant d’insérer une étape.</span>
-            {:else if after < target.doc.length}
-              <select aria-label="Emplacement de la nouvelle étape" bind:value={atEnd}>
-                <option value={false}>Après le bloc du curseur</option>
-                <option value={true}>En fin de cours</option>
-              </select>
-            {:else}<small>En fin de cours</small>{/if}
+      <button
+        class="btn"
+        aria-pressed={free}
+        onclick={() => {
+          free = !free;
+          error = '';
+          if (free) apply();
+        }}
+      >
+        {free ? 'Retour au catalogue' : 'Créer par formules'}
+      </button>
+      {#if !free}
+        <input
+          type="search"
+          aria-label="Rechercher une simulation"
+          placeholder="Rechercher un phénomène…"
+          bind:value={query}
+        />
+        <div class="subjects">
+          {#each ['', ...subjects] as s (s)}
             <button
-              class="btn main"
-              disabled={incomplete}
+              aria-pressed={subject === s}
               onclick={() => {
-                if (preview) {
-                  dialog.close();
-                  insert(stepSource(preview.current()), atEnd ? target.doc.length : after);
-                }
+                subject = s;
+                chosen = '';
               }}
             >
-              <Plus size={16} />Insérer une étape
+              {s || 'Toutes'}
             </button>
+          {/each}
+        </div>
+      {:else}
+        <small>Colle une description de l’IA ou adapte l’exemple. Les angles sont en radians.</small>
+      {/if}
+    </div>
+    {#if free || (selected && preview)}
+      <div class="columns" class:free>
+        {#if free}
+          <div class="list">
+            <label for="formules">Description du modèle</label>
+            <textarea
+              id="formules"
+              bind:value={draft}
+              spellcheck="false"
+              maxlength="12000"
+              oninput={() => {
+                custom = undefined;
+                error = '';
+              }}></textarea>
+            <button class="btn" onclick={apply}>Actualiser l’aperçu</button>
           </div>
+        {:else}
+          <div class="list">
+            <small aria-live="polite">{results.length} sur {catalog.length}</small>
+            <div class="items">
+              {#each results as item (item.model.id)}
+                <button class="item" aria-pressed={selected === item} onclick={() => (chosen = item.model.id)}>
+                  <span>{item.model.title}</span><small>{item.subject}</small>
+                </button>
+              {/each}
+            </div>
+          </div>
+        {/if}
+        <div class="detail">
+          {#if preview}
+            <h3>{free ? custom?.model.title : selected?.model.title}</h3>
+            {#if !free && imported?.model === selected?.model}<small>Réglages importés</small>{/if}
+            <div class="demo" {@attach preview.mount}></div>
+            <div class="actions">
+              {#if incomplete}
+                <span role="alert">
+                  Ferme le dernier bloc du cours avec <code>:::</code> avant d’insérer une étape.
+                </span>
+              {:else if after < target.doc.length}
+                <select aria-label="Emplacement de la nouvelle étape" bind:value={atEnd}>
+                  <option value={false}>Après le bloc du curseur</option>
+                  <option value={true}>En fin de cours</option>
+                </select>
+              {:else}<small>En fin de cours</small>{/if}
+              <button
+                class="btn main"
+                disabled={incomplete}
+                onclick={() => {
+                  if (preview) {
+                    dialog.close();
+                    insert(stepSource(preview.current()), atEnd ? target.doc.length : after);
+                  }
+                }}
+              >
+                <Plus size={16} />Insérer une étape
+              </button>
+            </div>
+          {:else}<div class="empty">Actualise l’aperçu pour tester tes modifications.</div>{/if}
         </div>
       </div>
     {:else}
@@ -147,6 +213,18 @@
 </dialog>
 
 <style>
+  textarea {
+    resize: vertical;
+    min-height: 330px;
+    flex: 1;
+    font: 13px/1.65 monospace;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+    min-width: 0;
+  }
   dialog.sims {
     width: min(1100px, calc(100% - 24px));
   }
@@ -195,6 +273,11 @@
     display: grid;
     grid-template-columns: minmax(195px, 26%) minmax(0, 1fr);
     gap: 20px;
+  }
+  @media (min-width: 960px) {
+    .columns.free {
+      grid-template-columns: minmax(300px, 32%) minmax(0, 1fr);
+    }
   }
   .list {
     display: flex;

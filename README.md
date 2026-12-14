@@ -86,6 +86,8 @@ Dans **Éditer → Simulations**, choisis une matière ou saisis un mot comme «
 
 Pour réutiliser des réglages dans un autre cours, clique sur **Exporter** dans le lecteur puis sur **Importer** dans la bibliothèque de simulations. Le modèle et ses paramètres sont repris depuis le début de l’expérience. Les notes du professeur restent dans le cours.
 
+**Créer par formules** ouvre un exemple modifiable. Colle les équations proposées par ton IA au format [simulation libre](docs/FORMAT.md#simulation-libre-en-2d), puis teste-les avant insertion. Essaie [la roue, les deux mobiles, la cycloïde et la distance minimale](lessons/libre.tableau.md). Le calcul se fait localement.
+
 ## Filmer
 
 - **Enregistrer** (ordinateur) : capture de l'onglet, encodage H.264 matériel (WebCodecs) et MP4 écrit au fil de l'eau dans le stockage privé du navigateur, micro en option, 360p, 480p, 720p ou 1080p (débits réglés pour un tableau : environ 7 Mo par minute au plus en 720p, images clés espacées, encodeur réglé pour le texte ; voir `src/record/quality.ts`). Repli automatique sur MediaRecorder. Chaque étape devient un chapitre ; **Mes vidéos** (icône pellicule de l'en-tête) permet de télécharger la vidéo et de copier les chapitres au format YouTube. Les vidéos restent dans l'espace privé du navigateur sur cet appareil : effacer les données du site les supprime, d'où l'intérêt de les télécharger.

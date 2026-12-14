@@ -1,8 +1,15 @@
+import { customAnimation, customSource } from './custom';
 import { MODELS, type Animation } from './anim';
 
 const format = 'el-delil.simulation';
 /** Le fichier décrit une expérience à rejouer depuis le début de l’axe, sans les notes du professeur. */
 export function encodeSimulation({ model, params, courbe }: Animation): string {
+  if (model.definition)
+    return JSON.stringify(
+      { format, version: 2, model: 'libre', source: customSource({ model, params, courbe }) },
+      null,
+      2
+    );
   return JSON.stringify(
     {
       format,
@@ -23,6 +30,8 @@ function record(x: unknown): x is Record<string, unknown> {
 /** Lecture pure, réutilisable par un lecteur indépendant du studio. */
 export function decodeSimulation(source: string): Animation {
   const x: unknown = JSON.parse(source);
+  if (record(x) && x.format === format && x.version === 2 && x.model === 'libre' && typeof x.source === 'string')
+    return customAnimation(x.source);
   if (
     !record(x) ||
     x.format !== format ||

@@ -245,6 +245,44 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 - Paramètres : `nom: valeur` ou `nom = valeur`, séparés par `;` ou sur plusieurs lignes, ou sur la ligne du modèle : `modele: rc | R = 2 ; C = 470`. Chaque paramètre a un intervalle permis (l'éditeur le rappelle en cas d'erreur).
 - `courbe: non` : la scène seule, sans la courbe.
 
+### Simulation libre en 2D
+
+Dans **Éditer → Simulations → Créer par formules**, colle le bloc fourni par l’IA avec ou sans les lignes `@animation` et `@fin`. Clique sur **Actualiser l’aperçu**, manipule les curseurs puis choisis **Insérer une étape**. [Quatre activités complètes](../lessons/libre.tableau.md) illustrent les possibilités.
+
+```text
+@animation
+modele: libre
+titre: Bras tournant
+duree: 4
+param: r ; 1 ; 5 ; 0.5 ; 2 ; m
+point: O ; 0 ; 0
+cercle: O ; r
+relation: angle ; pi*t/2
+liaison: A ; O ; r ; angle
+mesure: h ; ya ; m
+repere: 1
+@fin
+```
+
+À une seconde, A est à la verticale de O et h vaut r. La liaison impose la distance et l’angle. Le moteur évalue les équations explicites à chaque instant. Il ne déduit pas les lois physiques et ne vérifie pas l’homogénéité des unités.
+
+| Directive | Signification |
+| --- | --- |
+| `modele: libre`, `duree: secondes` | Obligatoires. Durée de 0,1 à 120 s. |
+| `titre: texte` | Facultatif, 70 caractères maximum, commencer par une lettre. |
+| `param: nom ; min ; max ; pas ; initial ; unité` | Jusqu’à 6 curseurs. Pas minimal 0,0001. Valeur initiale alignée sur le pas à partir du minimum. Unité facultative. |
+| `relation: nom ; formule` | Résultat intermédiaire utilisable dans les lignes suivantes. |
+| `point: P ; formule x ; formule y` | Un à dix points, chacun identifié par une majuscule. P rend disponibles xp et yp. Une coordonnée égale au nom d’un paramètre rend le point déplaçable au départ. |
+| `liaison: B ; A ; longueur ; angle` | Crée B depuis A dans le sens trigonométrique, angle en radians, longueur positive ou nulle. |
+| `segment: A ; B`, `vecteur: A ; B`, `cercle: O ; rayon` | Relie deux points, trace une flèche ou dessine un cercle de rayon positif ou nul. |
+| `trace: P` | Dessine la trajectoire de P depuis le départ, avec au plus 100 segments. Une trajectoire par scène. |
+| `mesure: nom ; formule ; unité` | Une seule mesure obligatoire, affichée et tracée. Unité facultative. `courbe: non` masque le graphique. |
+| `repere: secondes` | Bouton de saut et pause automatique à un instant fixe. |
+
+Déclarer les noms avant usage. Utiliser 1 à 10 lettres minuscules, sans réutiliser `t` (temps), `pi`, `e`, les coordonnées ou les fonctions. Opérations `+ - * / ^`, parenthèses et fonctions `sin cos tan atan arctan sqrt abs exp ln log ent`. Écrire les produits explicitement. Les unités sont de courts libellés, par exemple `m/s²`. Aucun script externe ou JavaScript.
+
+Maximum de 40 lignes utiles de 240 caractères chacune. Les valeurs calculées doivent rester finies et de valeur absolue au plus un million. Studio vérifie 101 instants et le repère à chaque réglage. Cet échantillonnage ne garantit pas la validité entre deux instants. Une valeur indéfinie à la lecture est signalée au tableau.
+
 **Sciences naturelles.** Ouvrir [Du chromosome au cœur](../lessons/svt.tableau.md). Les modèles schématiques illustrent des relations de cours. Le curseur en pourcentage indique la progression de la scène.
 
 - Les divisions partent d’une cellule diploïde à une paire d’homologues, après réplication, sans enjambement représenté. Une couleur par homologue, un trait par chromatide, un point au centromère. C désigne la quantité d’ADN d’un lot haploïde non répliqué. Le palier change quand les cellules sont séparées. En méiose, comparer 45 % et 90 %. Ces positions sont des repères pédagogiques sans durée biologique associée.
@@ -304,7 +342,9 @@ Les options d’affichage et de pause restent locales à la démonstration. L’
 {"format":"el-delil.simulation","version":1,"model":"parabole","params":{"h":0,"g":10,"v0":10,"angle":30},"courbe":true}
 ```
 
-Les clés et unités des paramètres suivent le modèle ci-dessus. Chaque paramètre est obligatoire, même à sa valeur par défaut. Le lecteur de référence `decodeSimulation` dans `src/core/simulation-file.ts` vérifie version, modèle, ensemble des paramètres et bornes. Toute évolution incompatible de ces conventions demandera une nouvelle version. Dans **Éditer → Simulations → Importer**, choisir un fichier JSON de 64 Ko maximum. Studio valide le fichier localement puis affiche un aperçu réglable. **Insérer une étape** écrit un bloc `@animation` avec les paramètres courants et conserve `courbe: non` si la courbe était masquée à l’export. La position de lecture et les essais de comparaison restent temporaires. L’intégration mobile reste à développer.
+Le format version 1 reste inchangé pour les modèles prédéfinis. Les simulations libres utilisent la version 2 avec `format` égal à `el-delil.simulation`, `model` égal à `libre` et `source` contenant les directives du modèle avec les valeurs courantes. Studio relit ces directives avec les mêmes contrôles que lors du collage. Les lecteurs limités à la version 1 ne peuvent pas lire cette variante.
+
+Pour la version 1, les clés et unités des paramètres suivent le modèle ci-dessus. Chaque paramètre est obligatoire, même à sa valeur par défaut. Le lecteur de référence `decodeSimulation` dans `src/core/simulation-file.ts` vérifie version, modèle, ensemble des paramètres et bornes. Toute évolution incompatible de ces conventions demandera une nouvelle version. Dans **Éditer → Simulations → Importer**, choisir un fichier JSON de 64 Ko maximum. Studio valide le fichier localement puis affiche un aperçu réglable. **Insérer une étape** écrit un bloc `@animation` avec les paramètres courants et conserve `courbe: non` si la courbe était masquée à l’export. La position de lecture et les essais de comparaison restent temporaires. L’intégration mobile reste à développer.
 
 ## Chimie
 

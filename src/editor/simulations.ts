@@ -1,3 +1,4 @@
+import { customSource } from '../core/custom';
 import { MODELS, type Animation } from '../core/anim';
 import { maths } from '../core/maths';
 import { svt } from '../core/svt';
@@ -66,6 +67,10 @@ export function stepEnd(doc: string, head: number) {
 }
 
 export function stepSource({ model, params, courbe }: Animation) {
+  if (model.definition)
+    return ['::: etape ' + model.title, '@animation', customSource({ model, params, courbe }), '@fin', ':::'].join(
+      '\n'
+    );
   const fields = model.params.map((s) => s.id + '=' + (params[s.id] ?? s.def));
   return [
     '::: etape ' + model.title,
