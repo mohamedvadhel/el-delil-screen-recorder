@@ -15,6 +15,8 @@ La priorité actuelle est la vidéo du professeur. L’élève suit la démonstr
 
 ## Prochaine vérification du programme
 
+Voir le [relevé de mathématiques par niveau et série](MATHS-MAURITANIE.md) et les [huit expériences à filmer](../lessons/maths-mauritanie.tableau.md). Les programmes de physique-chimie et de sciences naturelles doivent encore être vérifiés auprès de sources disciplinaires.
+
 Pour chaque classe et série, relever le chapitre, la référence du programme officiel, l’objectif demandé, l’expérience existante, l’action du professeur et le résultat attendu. Classer ensuite la couverture en complète, partielle ou absente. Les exemples suivants illustrent des limites déjà identifiables dans les modèles. La conformité au programme reste à établir.
 
 - **Physique** — comparer le glissement avec frottement sur un plan et le [plan avec ressort](../lessons/plans-inclines.tableau.md), actuellement idéal sans frottement.
@@ -28,3 +30,18 @@ Pour chaque classe et série, relever le chapitre, la référence du programme o
 2. Passer sa coordonnée z de 4 à 2. L’aire reste égale à 15 u², la hauteur passe de 4 à 2 u et le volume de 20 à 10 u³. Vérifier que tourner la vue conserve ces valeurs.
 3. Filmer en **Vue seule**, puis revenir dans **Modifier** et enregistrer sur le PC. Rouvrir le cours et vérifier la mesure. Refaire la manipulation au stylet sur la tablette connectée.
 4. Exporter la simulation, la réimporter dans Studio et comparer les valeurs. Conserver cet exemple comme test de référence pour le futur lecteur mobile.
+
+## Physique-chimie et sciences naturelles à filmer
+
+Les liens ci-dessous mènent à des séances de démonstration. Les classes et séries restent à rattacher aux programmes officiels de ces matières. Le test `tests/unit/programme.test.ts` vérifie que chacun des 45 modèles, mathématiques comprises, apparaît au moins une fois dans les cours d’exemple.
+
+| Séance | Expériences | Geste et observation à filmer |
+| --- | --- | --- |
+| [Cinématique](../lessons/cinematique.tableau.md) | MRU, MRUV, MCU, chute libre et trajectoire parabolique | Arrêter la balle au sommet et distinguer les composantes de sa vitesse. |
+| [Plans inclinés](../lessons/plans-inclines.tableau.md) | Plan simple, poulie et ressort | Modifier la pente et comparer deux essais. Le modèle avec ressort néglige le frottement. |
+| [Forces et énergie](../lessons/forces-energie.tableau.md) | Trois forces, levier, poussée d’Archimède et énergie sur un plan | Immerger le cube et repérer le plateau de poussée. La descente est imposée. |
+| [Le temps en physique](../lessons/temps-physique.tableau.md) | Ressort, pendule simple, chute avec résistance, charge RC, onde, radioactivité | Doubler R puis retrouver la tension de 3,79 V. Comparer ensuite le retard d’une onde à sa période. |
+| [Électricité](../lessons/electricite.tableau.md) | Électron dans un champ électrique ou magnétique, résistances en série ou en dérivation | Inverser le champ et suivre la déviation. Les circuits utilisent des sources idéales. |
+| [Atome et solutions](../lessons/chimie.tableau.md) | Hydrogène, liaison H₂, cinétique du premier ordre, dilution, dosage | Rejoindre l’équivalence puis faire varier la concentration. La neutralité à l’équivalence dépend ici du couple acide fort et base forte. |
+| [Espace](../lessons/espace.tableau.md) | Méthane et trajectoire hélicoïdale d’un électron, aux étapes 2 et 3 | Tourner la molécule. Distinguer les angles mesurés des angles apparents de la projection. |
+| [Sciences naturelles](../lessons/svt.tableau.md) | Mitose, méiose, croisement à un locus, axone, cycle cardiaque | Comparer l’ADN par cellule à la fin des divisions. La représentation utilise une seule paire d’homologues et omet les enjambements. |

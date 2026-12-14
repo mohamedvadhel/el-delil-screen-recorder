@@ -82,6 +82,8 @@ Le bouton **✎ Éditer** ouvre le texte du cours à côté du tableau (au-dessu
 
 ### Ajouter une simulation
 
+Pour préparer une vidéo, consulter le [programme de maths par classe et série](docs/MATHS-MAURITANIE.md) ou les [séances de physique-chimie et de sciences naturelles](docs/SIMULATIONS.md#physique-chimie-et-sciences-naturelles-à-filmer).
+
 Dans **Éditer → Simulations**, choisis une matière ou saisis un mot comme « trajectoire », « génétique » ou « condensateur ». Sélectionne un modèle, essaie ses commandes et règle les curseurs. **Insérer une étape** ajoute la simulation après le bloc du curseur ou à la fin du cours. Hors d’un bloc, Studio propose uniquement la fin du cours. L’annulation de l’éditeur permet de retirer l’étape.
 
 Pour réutiliser des réglages dans un autre cours, clique sur **Exporter** dans le lecteur puis sur **Importer** dans la bibliothèque de simulations. Le modèle et ses paramètres sont repris depuis le début de l’expérience. Les notes du professeur restent dans le cours.
