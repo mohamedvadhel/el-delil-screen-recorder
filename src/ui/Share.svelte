@@ -38,8 +38,8 @@
       // chargés à la demande : rien de tout cela n'est utile au démarrage
       const [{ studentHtml }, theme, board] = await Promise.all([
         import('../render/student'),
-        import('./theme.css?raw'),
-        import('./board.css?raw'),
+        import('./theme.css?inline'),
+        import('./board.css?inline'),
         ensureRenderers(lesson)
       ]);
       const title = library.current.title;

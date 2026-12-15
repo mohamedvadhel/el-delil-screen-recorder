@@ -21,7 +21,7 @@ export interface PenPoint {
   view: string;
 }
 export type Input = PenPoint | ToBoard | { type: 'tool'; key: string };
-const commands = ['primary', 'back', 'pause', 'finish', 'rec-pause', 'rec-stop'];
+const commands = ['primary', 'back', 'pause', 'finish', 'center', 'rec-pause', 'rec-stop'];
 const anim = [
   'toggle',
   'step',

@@ -244,39 +244,80 @@ const heart: AnimModel = {
   scene(s, p) {
     const r = Math.sqrt(volume(s, p) / 120);
     const out: SceneItem[] = [
-      ellipse(0, -0.75, 2.3 * r, 2.15 * r, 3),
-      text(0, -0.75, 'VG'),
-      text(-2.4, 3, 'Oreillette'),
-      text(2.4, 3, 'Aorte'),
-      text(0, -3.8, s < 8 ? 'Contraction' : s < 40 ? 'Éjection' : s < 50 ? 'Relaxation' : 'Remplissage')
+      // Coupe schématique du cœur gauche, de l’oreillette à la crosse aortique.
+      path(
+        [
+          [-1.75, 1.95],
+          [-2.65, 2.2],
+          [-3.05, 3],
+          [-2.8, 3.85],
+          [-2.2, 4.2],
+          [-1.4, 4.25],
+          [-0.8, 3.8],
+          [-0.55, 3],
+          [-0.75, 1.95]
+        ],
+        3
+      ),
+      text(-1.95, 3.25, 'OG'),
+      path(
+        [
+          [0.75, 1.95],
+          [1, 3.4],
+          [1.4, 4],
+          [2, 4.3],
+          [2.8, 4.3],
+          [3.5, 4],
+          [3.9, 3.4],
+          [4, 1.3],
+          [3.15, 1.3],
+          [3.05, 3],
+          [2.75, 3.35],
+          [2.3, 3.35],
+          [2, 3.1],
+          [1.75, 1.95]
+        ],
+        3
+      ),
+      text(2.5, 5, 'Aorte'),
+      path(
+        [
+          [-0.75, 1.95],
+          [0.75, 1.95]
+        ],
+        3
+      ),
+      path(
+        [
+          [-1.75, 1.95],
+          [-2.35 * r, 0.6],
+          [-2 * r, -1],
+          [-1.1 * r, -2.1],
+          [0.7 * r, -3 * r],
+          [1.35 * r, -2.7 * r],
+          [2 * r, -1],
+          [2.2 * r, 0.6],
+          [1.75, 1.95]
+        ],
+        3
+      ),
+      text(0, -0.65, 'VG'),
+      text(0, -4.1, s < 8 ? 'Contraction' : s < 40 ? 'Éjection' : s < 50 ? 'Relaxation' : 'Remplissage')
     ];
     for (const side of [-1, 1]) {
       const x = side * 1.25;
       const open = side === 1 ? s >= 8 && s < 40 : s >= 50 && s < 100;
-      out.push(
-        path([
-          [side * 2.4, 2.55],
-          [x, 1.9],
-          [x * 0.65, 0.85 * r]
-        ])
-      );
-      if (open)
-        out.push({
-          t: 'vec',
-          a: side === 1 ? [x * 0.65, 0.85 * r] : [side * 2.4, 2.55],
-          b: side === 1 ? [side * 2.4, 2.55] : [x * 0.65, 0.85 * r],
-          color: 2
-        });
-      else
+      for (const d of [-1, 1])
         out.push(
           path(
             [
-              [x - 0.5, 1.9],
-              [x + 0.5, 1.9]
+              [x + d * 0.48, 1.9],
+              [x + (open ? d * 0.38 : 0), 1.9 + side * (open ? 0.56 : 0.16)]
             ],
-            3
+            1
           )
         );
+      if (open) out.push({ t: 'vec', a: [x, 1.9 - side * 0.96], b: [x, 1.9 + side * 0.96], color: 2 });
     }
     return out;
   },

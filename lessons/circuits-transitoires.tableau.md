@@ -55,21 +55,28 @@ mesure: tension ; 10*cos(phase) ; V
 relation: courant ; sqrt(1/l)*sin(phase)
 relation: ec ; 0.005*tension^2
 relation: el ; 0.5*l*courant^2
-point: A ; 0 ; 1
-point: B ; 5 ; 1
-point: D ; 0 ; -1
-point: E ; 5 ; -1
-segment: A ; B
-segment: D ; E
-point: C ; 10*ec ; 1.45
-point: L ; 10*el ; -0.55
+ligne: 0 ; 3 ; 0 ; 6 ; 3.6 ; 6
+ligne: 3.6 ; 6 ; 3.7 ; 6.25 ; 3.9 ; 6.33 ; 4.1 ; 6.25 ; 4.2 ; 6 ; 4.3 ; 6.25 ; 4.5 ; 6.33 ; 4.7 ; 6.25 ; 4.8 ; 6 ; 4.9 ; 6.25 ; 5.1 ; 6.33 ; 5.3 ; 6.25 ; 5.4 ; 6 ; 5.5 ; 6.25 ; 5.7 ; 6.33 ; 5.9 ; 6.25 ; 6 ; 6
+legende: L ; 4.8 ; 6.95
+ligne: 6 ; 6 ; 7 ; 6 ; 7 ; 4.7
+ligne: 6.3 ; 4.7 ; 7.7 ; 4.7
+ligne: 6.3 ; 4.3 ; 7.7 ; 4.3
+legende: C ; 8.35 ; 4.5
+ligne: 7 ; 4.3 ; 7 ; 3 ; 0 ; 3
+legende: i ; 3.5 ; 3.75
+ligne: 3.5 ; 3 ; 3.5+2*courant ; 3
+ligne: 3.5+1.6*courant ; 3+0.3*courant ; 3.5+2*courant ; 3 ; 3.5+1.6*courant ; 3-0.3*courant
+ligne: 0 ; 1 ; 5 ; 1
+ligne: 0 ; -0.5 ; 5 ; -0.5
+point: C ; 10*ec ; 1
+point: L ; 10*el ; -0.5
 repere: pi*sqrt(0.01*l)/2
 @fin
 :::
 
 ::: etape 4 Amortissement dans un circuit RLC
 On ajoute une résistance en série avec la bobine de 1 H et le condensateur de 10 mF. C et L indiquent les énergies électrique et magnétique. J indique l’énergie dissipée par effet Joule. Pourquoi la tension atteint-elle des sommets de plus en plus bas ?
-> prof: Chaque indicateur se lit de gauche à droite, de 0 à 0,50 J. La somme des trois énergies reste égale à 0,50 J. Partir de r = 0 Ω puis comparer à 2 Ω et à 6 Ω. Au repère, le courant s’annule pour la première fois après le départ. Avec 2 Ω, la tension atteint environ −7,29 V. La plage de réglage reste dans le régime pseudo-périodique pour r positif.
+> prof: La flèche i sur le fil inférieur suit le sens du courant. Chaque indicateur se lit de gauche à droite, de 0 à 0,50 J. La somme des trois énergies reste égale à 0,50 J. Partir de r = 0 Ω puis comparer à 2 Ω et à 6 Ω. Au repère, le courant s’annule pour la première fois après le départ. Avec 2 Ω, la tension atteint environ −7,29 V. La plage de réglage reste dans le régime pseudo-périodique pour r positif.
 @animation
 modele: libre
 titre: Oscillations libres et pertes par effet Joule
@@ -82,18 +89,26 @@ mesure: tension ; 10*enveloppe*(cos(w*t)+alpha*sin(w*t)/w) ; V
 relation: courant ; 10*enveloppe*sin(w*t)/w
 relation: ec ; 0.005*tension^2
 relation: el ; 0.5*courant^2
-point: A ; 0 ; 2
-point: B ; 5 ; 2
-point: D ; 0 ; 0
-point: E ; 5 ; 0
-point: F ; 0 ; -2
-point: G ; 5 ; -2
-segment: A ; B
-segment: D ; E
-segment: F ; G
-point: C ; 10*ec ; 2.45
-point: L ; 10*el ; 0.45
-point: J ; 10*(0.5-ec-el) ; -1.55
+ligne: 0 ; 3 ; 0 ; 6 ; 0.8 ; 6
+ligne: 0.8 ; 6 ; 0.8 ; 6.32 ; 2.8 ; 6.32 ; 2.8 ; 5.68 ; 0.8 ; 5.68 ; 0.8 ; 6
+legende: R ; 1.8 ; 6.95
+ligne: 2.8 ; 6 ; 3.6 ; 6
+ligne: 3.6 ; 6 ; 3.7 ; 6.25 ; 3.9 ; 6.33 ; 4.1 ; 6.25 ; 4.2 ; 6 ; 4.3 ; 6.25 ; 4.5 ; 6.33 ; 4.7 ; 6.25 ; 4.8 ; 6 ; 4.9 ; 6.25 ; 5.1 ; 6.33 ; 5.3 ; 6.25 ; 5.4 ; 6 ; 5.5 ; 6.25 ; 5.7 ; 6.33 ; 5.9 ; 6.25 ; 6 ; 6
+legende: L ; 4.8 ; 6.95
+ligne: 6 ; 6 ; 7 ; 6 ; 7 ; 4.7
+ligne: 6.3 ; 4.7 ; 7.7 ; 4.7
+ligne: 6.3 ; 4.3 ; 7.7 ; 4.3
+legende: C ; 8.35 ; 4.5
+ligne: 7 ; 4.3 ; 7 ; 3 ; 0 ; 3
+legende: i ; 3.5 ; 3.75
+ligne: 3.5 ; 3 ; 3.5+2*courant ; 3
+ligne: 3.5+1.6*courant ; 3+0.3*courant ; 3.5+2*courant ; 3 ; 3.5+1.6*courant ; 3-0.3*courant
+ligne: 0 ; 1 ; 5 ; 1
+ligne: 0 ; -0.5 ; 5 ; -0.5
+point: C ; 10*ec ; 1
+point: L ; 10*el ; -0.5
+ligne: 0 ; -2 ; 5 ; -2
+point: J ; 10*(0.5-ec-el) ; -2
 repere: pi/sqrt(100-(r/2)^2)
 @fin
 :::

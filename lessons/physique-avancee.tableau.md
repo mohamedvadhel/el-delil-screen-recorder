@@ -7,14 +7,14 @@ chapitre: Électromagnétisme, oscillations et ondes
 
 ::: etape 1 Sens de la force de Laplace
 Un fil horizontal est parcouru par un courant I. Le champ tourne dans le plan du tableau. Quand la force est-elle nulle ? Quand est-elle dirigée vers nous ?
-> prof: Le sens positif du courant est vers la droite. Le point dans un cercle indique une force sortante, la croix une force entrante. Choisir Champ perpendiculaire. Pour 2 A, 20 cm et 0,3 T, on obtient 120 mN. Inverser I, puis B. Une seule inversion change le sens, deux inversions le rétablissent. Comparer à 180° et à 270°.
+> prof: Le sens positif du courant est vers la droite. Le point dans un cercle indique une force sortante, la croix une force entrante. Glisser sur le cercle pour régler l’angle ou choisir Champ perpendiculaire. Pour 2 A, 20 cm et 0,3 T, on obtient 120 mN. Inverser I, puis B. Une seule inversion change le sens, deux inversions le rétablissent. Comparer à 180° et à 270°.
 @animation
 modele: laplace | I=2 ; L=20 ; B=0.3
 @fin
 :::
 
 ::: etape 2 Une barre sur deux rails
-Une barre de 20 cm et de masse 200 g part du repos. Le courant monte dans la barre, le champ sort du tableau. Vers où va-t-elle accélérer ?
+Une barre MN de 20 cm et de masse 200 g part du repos. Le générateur impose un courant de N vers M, le champ sort du tableau. Vers où va-t-elle accélérer ?
 > prof: Masquer les forces puis révéler la flèche. Le champ est uniforme, le courant imposé et les frottements négligés. À une seconde, la force vaut 120 mN, la vitesse 0,6 m/s et le déplacement 0,3 m. Revenir au départ et tirer la pointe du courant vers le bas pour inverser le mouvement.
 @animation
 modele: rails | I=2 ; B=0.3

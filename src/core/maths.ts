@@ -14,16 +14,21 @@ const line = (pts: Pt[], color: Ink = 1, fill = false): SceneItem => ({
 const mark = (p: Pt, color: Ink = 3): SceneItem => ({ t: 'dot', p, dir: [0, 1], color });
 const label = (p: Pt, text: string): SceneItem => ({ t: 'label', p, text, color: 1 });
 const axis = (symbol: string, label: string, min = 0, discrete = false) => ({ symbol, label, unit: '', min, discrete });
-const axes = (lo: number, hi: number): SceneItem[] => [
-  line([
-    [lo, 0],
-    [hi, 0]
-  ]),
-  line([
-    [0, lo],
-    [0, hi]
-  ])
-];
+const axes = (lo: number, hi: number, complex = false): SceneItem[] => {
+  const u = (hi - lo) / 40;
+  const items: SceneItem[] = [];
+  for (const vertical of [false, true]) {
+    const xy = (x: number, y: number): Pt => (vertical ? [y, x] : [x, y]);
+    items.push(
+      line([xy(lo, 0), xy(hi, 0), xy(hi - 2 * u, u), xy(hi, 0), xy(hi - 2 * u, -u)]),
+      label(xy(hi + 2 * u, 0), vertical ? (complex ? '\\Im' : 'y') : complex ? '\\Re' : 'x')
+    );
+    if (hi - lo <= 14)
+      for (let i = Math.ceil(lo); i < hi; i++)
+        if (i && i > lo && i < hi - 2 * u) items.push(line([xy(i, -u / 2), xy(i, u / 2)]));
+  }
+  return items;
+};
 const between = (a: number, b: number, f: (x: number) => Pt) =>
   Array.from({ length: 81 }, (_, i) => f(a + ((b - a) * i) / 80));
 const range = (ys: number[]): Pt => {
@@ -80,6 +85,8 @@ function calculus(integral: boolean): AnimModel {
           [0, -2.8],
           [0, 2.8]
         ]),
+        label([4.4, 0], 'x'),
+        label([0, 3.18], 'y'),
         label([-4, -0.42], '-2'),
         label([4, -0.42], '2')
       ];
@@ -353,7 +360,7 @@ const complexe: AnimModel = {
     const a = affix(p),
       b = product(t, p),
       radius = Math.hypot(...b);
-    const scene = axes(-3.5, 3.5);
+    const scene = axes(-3.5, 3.5, true);
     if (radius) scene.push({ t: 'circle', c: [0, 0], r: radius, color: 2, style: 'dash' });
     if (Math.hypot(...a))
       scene.push(

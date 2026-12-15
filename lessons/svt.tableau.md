@@ -39,7 +39,7 @@ modele: axone | x=40 ; v=20
 
 ::: etape 5 Le cycle du ventricule gauche
 Observe le volume du ventricule gauche (VG). Quand le sang va-t-il vers l’aorte ? Calcule le volume éjecté par battement, puis le débit en une minute.
-> prof: Les barres indiquent les valves fermées et les flèches le sens du flux. Le volume éjecté vaut 120 − 50 = 70 mL, soit 5,25 L/min à 75 battements par minute. Modifier la fréquence à volumes fixés et comparer le débit.
+> prof: OG désigne l’oreillette gauche et VG le ventricule gauche. Les deux valves s’ouvrent dans le sens de la circulation indiqué par les flèches. Le volume éjecté vaut 120 − 50 = 70 mL, soit 5,25 L/min à 75 battements par minute. Modifier la fréquence à volumes fixés et comparer le débit.
 @animation
 modele: coeur | fc=75 ; vtd=120 ; vts=50
 @fin

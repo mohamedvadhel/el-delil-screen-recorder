@@ -319,7 +319,8 @@ export class Writer {
     if (!el) return;
     const rect = el.getBoundingClientRect();
     this.placePen(rect);
-    this.follow(rect, force, el.classList.contains('anim-u'));
+    const group = el.classList.contains('anim-u') && el.parentElement;
+    this.follow(group ? group.getBoundingClientRect() : rect, force, !!group);
   }
 
   private complete(): void {
@@ -385,7 +386,7 @@ export class Writer {
     const y = rect.bottom - st.getBoundingClientRect().top;
     const h = st.clientHeight;
     // Garder le haut des grandes figures visible quand la caméra suit leur bas.
-    const target = animation ? rect.height + h * 0.18 : h * 0.45;
+    const target = animation ? rect.height + Math.max(0, Math.min(h * 0.18, h - rect.height - 12)) : h * 0.45;
     if (y > h * 0.62 || y < h * 0.05 || (animation && y < rect.height + h * 0.05)) this.aim(st.scrollTop + y - target);
   }
 

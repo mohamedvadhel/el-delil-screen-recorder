@@ -67,3 +67,15 @@ it.each([
   expect(h?.point(p)).toEqual([x, y]);
   expect(h?.value([x, y], p)).toBe(p[id]);
 });
+
+it('oriente la vitesse initiale depuis la balle et projette le sommet', () => {
+  const p = { h: 3, v0: 10, g: 10, angle: 30 };
+  const handle = k.parabole.handles?.find((h) => h.id === 'angle');
+  if (!handle) throw Error('Angle non manipulable');
+  expect(handle.value(handle.point(p), p)).toBeCloseTo(30);
+  expect(handle.value([1, 4], p)).toBeCloseTo(45);
+  const guides = k.parabole.scene(0, p).find((i) => i.t === 'path' && i.style === 'dash' && i.pts.length === 3);
+  if (guides?.t !== 'path') throw Error('Projections absentes');
+  expect(guides.pts[1]?.[1]).toBeCloseTo(4.25);
+  expect(guides.pts[1]?.[0]).toBeCloseTo(5 * Math.cos(Math.PI / 6));
+});

@@ -26,6 +26,10 @@ La tablette affiche l’onglet entier, avec des bandes éventuelles pour respect
 
 ### Manipuler une simulation avec le stylet
 
+Dans [le cours d’essai](../lessons/essai-studio.tableau.md), glisser sur le cercle de la première expérience pour orienter le champ. À courant positif et champ positif, viser le haut pour obtenir une force sortante puis le bas pour une force entrante.
+
+Pour recadrer l’expérience sur le PC, choisir **Centrer la simulation** depuis **Manipuler** ou **Présentateur**. La fenêtre présentateur de Studio de bureau propose également cette commande sur le second écran. L’appairage réseau par QR code reste propre à Studio Web.
+
 Ouvrir une étape avec une animation, par exemple le premier exercice de `lessons/plans-inclines.tableau.md`. Choisir **Manipuler** sur la tablette ou appuyer sur **V** sur le PC. Utiliser **Retour à zéro** (ou **Début** si l’axe commence à une valeur négative) pour retrouver les poignées. Les anneaux bleus de la tablette indiquent les points que le stylet peut déplacer à l’arrêt en début de parcours. Ils restent hors de l’enregistrement.
 
 - Sur le PC, ouvrir **Géométrie → Atelier 3D**. Utiliser le stylet dans la vue Tableau de la tablette pour placer des points, toucher un outil, choisir les sommets puis déplacer un point ou un bord. Activer **Doigt** si nécessaire. Régler les coordonnées avec − et +. L’ajout au cours, l’enregistrement, la suppression et la fermeture se font sur le PC.

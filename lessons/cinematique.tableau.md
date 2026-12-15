@@ -35,6 +35,7 @@ modele: chutelibre | h = 20 ; g = 10
 
 ::: etape 5 Au sommet
 Quelle composante de la vitesse s’annule au sommet ? Observe la balle puis compare les deux composantes.
+> prof: Au départ, tirer la pointe du vecteur vitesse pour changer l’angle. Tirer la balle pour changer sa hauteur. Appuyer sur Sommet et lire les projections de S sur les axes.
 @animation
 modele: parabole | h = 0 ; g = 10 ; v0 = 10 ; angle = 30
 @fin

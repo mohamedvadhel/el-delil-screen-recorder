@@ -307,6 +307,7 @@ repere: 1
 | `point: P ; formule x ; formule y` | Un à dix points, chacun identifié par une majuscule. P rend disponibles xp et yp. Une coordonnée égale au nom d’un paramètre rend le point déplaçable au départ. |
 | `liaison: B ; A ; longueur ; angle` | Crée B depuis A dans le sens trigonométrique, angle en radians, longueur positive ou nulle. |
 | `segment: A ; B`, `vecteur: A ; B`, `cercle: O ; rayon` | Relie deux points, trace une flèche ou dessine un cercle de rayon positif ou nul. |
+| `ligne: x1 ; y1 ; x2 ; y2 ; …`, `legende: R ; x ; y` | En 2D, relie de 2 à 20 couples de coordonnées sans afficher de points, ou place une légende de 1 à 6 lettres latines sans accents. Les coordonnées acceptent les formules. |
 | `trace: P` | Dessine la trajectoire de P depuis le départ, avec au plus 100 segments. Une trajectoire par scène. |
 | `mesure: nom ; formule ; unité` | Une seule mesure obligatoire, affichée et tracée. Unité facultative. `courbe: non` masque le graphique. |
 | `repere: secondes` | Bouton de saut et pause automatique. Accepte un temps fixe ou une expression des paramètres déjà déclarés, par exemple `repere: 1/(4*f)` pour le premier quart de période. Le résultat doit rester entre 0 et la durée incluse. Les relations, les coordonnées et t sont exclus. |

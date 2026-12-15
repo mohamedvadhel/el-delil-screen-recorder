@@ -721,3 +721,44 @@ test('Le repère de l’alternateur suit le réglage de fréquence', async ({ pa
   await expect(values.first()).toHaveText('0,25');
   await expect(values.last()).toHaveText('1,26');
 });
+
+test('les commandes restent dans leur étape et accessibles après la suivante', async ({ page }) => {
+  await page.setViewportSize({ width: 1300, height: 810 });
+  await page.locator('header input[type=file]').setInputFiles('lessons/essai-studio.tableau.md');
+  for (const index of [0, 1]) {
+    await openStep(page, index);
+    await page.keyboard.press('f');
+    await expect(page.locator('.card.live .anim')).toBeVisible();
+  }
+  const first = page.locator('.card .anim').first();
+  await first.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await first.hover();
+  const panel = first.locator('.anim-ui');
+  await expect(panel).toHaveCSS('opacity', '1');
+  expect(
+    await panel.evaluate(
+      (el) => el.getBoundingClientRect().bottom <= (el.closest('.card')?.getBoundingClientRect().bottom ?? 0)
+    )
+  ).toBe(true);
+  await panel.getByRole('button', { name: 'Champ perpendiculaire' }).click();
+  await expect(first.locator('.anim-v').last()).toHaveText('120');
+  await expect(page.locator('.card.live .anim')).toHaveAttribute('aria-label', /Tension induite/);
+});
+
+test('le geste sur le cercle de Laplace oriente directement le champ', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles('lessons/essai-studio.tableau.md');
+  await openStep(page, 0);
+  await page.keyboard.press('f');
+  const scene = page.locator('.card.live .anim');
+  const circle = scene.locator('.anim-scene circle.anim-dash');
+  await circle.scrollIntoViewIfNeeded();
+  const box = await circle.boundingBox();
+  if (!box) throw Error('Cercle manquant');
+  const x = box.x + box.width / 2;
+  await page.mouse.move(x, box.y + 4);
+  await page.mouse.down();
+  await expect(scene.locator('.anim-v').last()).toHaveText('120');
+  await page.mouse.move(x, box.y + box.height - 4, { steps: 4 });
+  await page.mouse.up();
+  await expect(scene.locator('.anim-v').last()).toHaveText('−120');
+});

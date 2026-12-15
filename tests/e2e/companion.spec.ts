@@ -113,6 +113,8 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await tablet.getByRole('button', { name: 'Tableau', exact: true }).click();
     await pc.keyboard.press('v');
     await expect(tablet.getByRole('button', { name: 'Manipuler' })).toHaveAttribute('aria-pressed', 'true');
+    await tablet.getByRole('button', { name: 'Centrer la simulation' }).click();
+    await expect(pc.locator('.card.live .anim-scene')).toBeInViewport();
     await tablet.getByText('Retour à zéro', { exact: true }).click();
     const ring = tablet.locator('.surface > svg circle').first();
     await expect(ring).toBeVisible();

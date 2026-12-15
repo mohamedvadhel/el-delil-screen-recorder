@@ -82,8 +82,8 @@ repere: 2
 :::
 
 ::: etape 4 La bobine tourne
-La flèche OP indique le sens du champ. OA est la normale à la bobine. H est la projection de A sur l’axe du champ. Quand le flux total à travers les spires change-t-il de signe ?
-> prof: Chaque spire a une aire de 0,01 m². Le curseur tours règle le nombre de spires. Avec 100 spires, 0,2 T et 0,5 Hz, le flux total part de 0,20 Wb. Le bouton Repère suit le premier quart de tour quand on change la fréquence. À cet instant, H passe par O et le flux s’annule. À une seconde, il vaut −0,20 Wb. Faire prédire la tension quand le flux passe par zéro.
+Le champ va du pôle nord au pôle sud. La bobine est vue de profil et OA est sa normale. Quand le flux total à travers les spires change-t-il de signe ?
+> prof: Chaque spire a une aire de 0,01 m². Le curseur tours règle le nombre de spires. Avec 100 spires, 0,2 T et 0,5 Hz, le flux total part de 0,20 Wb. Le bouton Repère suit le premier quart de tour quand on change la fréquence. À cet instant, OA est perpendiculaire au champ et le flux s’annule. À une seconde, il vaut −0,20 Wb. Faire prédire la tension quand le flux passe par zéro.
 @animation
 modele: libre
 titre: Flux total dans une bobine en rotation
@@ -93,13 +93,19 @@ param: f ; 0.25 ; 1 ; 0.25 ; 0.5 ; Hz
 param: tours ; 50 ; 200 ; 10 ; 100
 relation: omega ; 2*pi*f
 relation: amplitude ; tours*0.01*champ
+ligne: -3 ; -2.4 ; -4 ; -2.4 ; -4 ; 2.4 ; -3 ; 2.4 ; -3 ; -2.4
+ligne: 3 ; -2.4 ; 4 ; -2.4 ; 4 ; 2.4 ; 3 ; 2.4 ; 3 ; -2.4
+legende: N ; -3.5 ; 0
+legende: S ; 3.5 ; 0
+ligne: -3 ; 2.6 ; 3 ; 2.6
+ligne: 2.7 ; 2.75 ; 3 ; 2.6 ; 2.7 ; 2.45
+legende: B ; 0 ; 3
 point: O ; 0 ; 0
-point: P ; 3 ; 0
-vecteur: O ; P
 cercle: O ; 2
 liaison: A ; O ; 2 ; omega*t
-point: H ; xa ; 0
-segment: A ; H
+ligne: -ya ; xa ; ya ; -xa
+ligne: -ya+0.09*xa ; xa+0.09*ya ; ya+0.09*xa ; -xa+0.09*ya ; ya-0.09*xa ; -xa-0.09*ya ; -ya-0.09*xa ; xa-0.09*ya ; -ya+0.09*xa ; xa+0.09*ya
+ligne: xa ; ya ; xa ; 0 ; 0 ; 0
 mesure: flux ; amplitude*xa/2 ; Wb
 repere: 1/(4*f)
 @fin
@@ -117,13 +123,19 @@ param: f ; 0.25 ; 1 ; 0.25 ; 0.5 ; Hz
 param: tours ; 50 ; 200 ; 10 ; 100
 relation: omega ; 2*pi*f
 relation: amplitude ; tours*0.01*champ
+ligne: -3 ; -2.4 ; -4 ; -2.4 ; -4 ; 2.4 ; -3 ; 2.4 ; -3 ; -2.4
+ligne: 3 ; -2.4 ; 4 ; -2.4 ; 4 ; 2.4 ; 3 ; 2.4 ; 3 ; -2.4
+legende: N ; -3.5 ; 0
+legende: S ; 3.5 ; 0
+ligne: -3 ; 2.6 ; 3 ; 2.6
+ligne: 2.7 ; 2.75 ; 3 ; 2.6 ; 2.7 ; 2.45
+legende: B ; 0 ; 3
 point: O ; 0 ; 0
-point: P ; 3 ; 0
-vecteur: O ; P
 cercle: O ; 2
 liaison: A ; O ; 2 ; omega*t
-point: H ; xa ; 0
-segment: A ; H
+ligne: -ya ; xa ; ya ; -xa
+ligne: -ya+0.09*xa ; xa+0.09*ya ; ya+0.09*xa ; -xa+0.09*ya ; ya-0.09*xa ; -xa-0.09*ya ; -ya-0.09*xa ; xa-0.09*ya ; -ya+0.09*xa ; xa+0.09*ya
+ligne: xa ; ya ; xa ; 0 ; 0 ; 0
 mesure: fem ; amplitude*omega*ya/2 ; V
 repere: 1/(4*f)
 @fin

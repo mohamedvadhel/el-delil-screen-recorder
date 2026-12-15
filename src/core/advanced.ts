@@ -27,6 +27,7 @@ const laplace: AnimModel = {
   id: 'laplace',
   title: 'Force de Laplace et orientation du champ',
   params: [current, field, param('L', 'L', 'cm', 10, 30, 1, 20)],
+  sceneSeek: (x, y) => Math.round(360 + (Math.atan2(y, x) * 180) / Math.PI) % 360,
   axis: { symbol: 'θ', label: 'Angle du champ', unit: '°' },
   tmax: () => 360,
   checkpoint: () => ({ t: 90, label: 'Champ perpendiculaire' }),
@@ -107,17 +108,25 @@ const rails: AnimModel = {
     const x = displacement(t, p);
     const out: SceneItem[] = [
       line([
-        [-4.5, 2],
+        [-5.5, 0.65],
+        [-5.5, 2],
         [4.5, 2]
       ]),
       line([
-        [-4.5, -2],
+        [-5.5, -0.65],
+        [-5.5, -2],
         [4.5, -2]
       ])
     ];
+    out.push(
+      { t: 'circle', c: [-5.5, 0], r: 0.65, style: 'line', color: 1 },
+      label([x, 2.75], 'M'),
+      label([x, -2.75], 'N')
+    );
+    if (I) out.push(arrow([-5.5, 0.43 * Math.sign(I)], [-5.5, -0.43 * Math.sign(I)], '', 2));
     if (B)
       for (let i = -4; i <= 4; i += 2)
-        for (const y of [-1.2, 1.2]) out.push(label([i, y], B > 0 ? '\\odot' : '\\otimes'));
+        if (Math.abs(i - x) > 0.7) for (const y of [-1.2, 1.2]) out.push(label([i, y], B > 0 ? '\\odot' : '\\otimes'));
     out.push(
       line(
         [

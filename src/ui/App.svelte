@@ -239,6 +239,7 @@
       else if (m.cmd === 'back') writer?.back();
       else if (m.cmd === 'pause') writer?.togglePause();
       else if (m.cmd === 'finish') writer?.finish();
+      else if (m.cmd === 'center') writer?.centerFigure();
       else if (m.cmd === 'rec-pause') studio?.toggleRecordingPause();
       else if (m.cmd === 'rec-stop') studio?.stopRecording();
     } else if (m?.type === 'recall') inkLayer?.showRecall(m.anchor);
@@ -272,7 +273,8 @@
       channel.onmessage = (e: MessageEvent<ToBoard>) => control(e.data);
     }
     const onAnim = (e: Event): void => {
-      anim = (e as CustomEvent<AnimState>).detail;
+      // Une étape précédente reste manipulable sans prendre le contrôle du présentateur.
+      if (e.target === liveAnim()) anim = (e as CustomEvent<AnimState>).detail;
     };
     window.addEventListener('anim-state', onAnim);
     return () => {

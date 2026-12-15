@@ -8,7 +8,7 @@ import { chemistry } from '../core/chemistry';
 export const subjects = ['Physique', 'Mathématiques', 'Chimie', 'SVT'];
 const keywords: Record<string, string> = {
   laplace: 'champ magnétique courant conducteur électromagnétisme',
-  rails: 'force barre mobile magnétique courant',
+  rails: 'force barre mobile magnétique courant générateur',
   forcee: 'oscillations forcées ressort régime permanent',
   resonance: 'oscillations fréquence ressort amortissement',
   rlc: 'électricité bobine condensateur impédance fréquence',
@@ -30,7 +30,7 @@ const keywords: Record<string, string> = {
   meiose: 'division chromosome génétique',
   croisement: 'génétique hérédité punnett',
   axone: 'nerf neurone message nerveux',
-  coeur: 'cœur cardiaque sang',
+  coeur: 'cœur cardiaque sang aorte oreillette valves',
   tangente: 'fonction pente polynôme',
   integrale: 'aire fonction primitive',
   binomiale: 'probabilités',
@@ -39,7 +39,7 @@ const keywords: Record<string, string> = {
   rc: 'circuit électrique',
   serie: 'circuit électrique',
   derivation: 'circuit électrique parallèle',
-  dosage: 'acide base ph titrage',
+  dosage: 'acide base ph titrage burette bécher',
   dilution: 'solution concentration',
   cinetique: 'réaction vitesse',
   atome: 'électron',

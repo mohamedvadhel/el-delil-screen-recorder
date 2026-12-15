@@ -215,7 +215,7 @@ function solution(titration: boolean): AnimModel {
       : { label: 'C', unit: 'mmol/L', y: excess, range: (p) => [0, 1.1 * (p.ca ?? 50)], marks: () => [] },
     scene(v, p) {
       const level = ((p.va ?? 20) + v) / scale(p);
-      const h = 6 + 2 * (1 - v / end(p));
+      const h = 6.5 + 4 * (1 - v / end(p));
       const color = titration && v >= eq(p) ? (v > eq(p) ? 2 : 1) : 3;
       const items: SceneItem[] = [
         path([
@@ -235,23 +235,23 @@ function solution(titration: boolean): AnimModel {
           true
         ),
         path([
-          [-0.32, 8.2],
-          [-0.32, 6],
+          [-0.32, 10.7],
+          [-0.32, 6.5],
           [0, 5.6],
-          [0.32, 6],
-          [0.32, 8.2]
+          [0.32, 6.5],
+          [0.32, 10.7]
         ]),
         path(
           [
-            [-0.32, 6],
+            [-0.32, 6.5],
             [-0.32, h],
             [0.32, h],
-            [0.32, 6]
+            [0.32, 6.5]
           ],
           2,
           true
         ),
-        label([1.8, 7], titration ? '\\mathrm{NaOH}' : '\\mathrm{H_2O}'),
+        label([2.35, 9.5], titration ? '\\mathrm{NaOH}' : '\\mathrm{H_2O}'),
         label(
           [0, -0.65],
           titration
@@ -263,6 +263,56 @@ function solution(titration: boolean): AnimModel {
             : '\\mathrm{HCl}'
         )
       ];
+      // Support, pince, graduations et robinet. L’échelle suit le volume maximal de l’essai.
+      items.push(
+        path([
+          [-4, 0],
+          [-2.6, 0],
+          [-3.3, 0],
+          [-3.3, 10.6]
+        ]),
+        path([
+          [-3.3, 8.8],
+          [-0.32, 8.8]
+        ]),
+        path([
+          [-0.55, 6.15],
+          [0.55, 6.15]
+        ]),
+        circle([0, 6.15], 0.16, 1, 'thin')
+      );
+      for (let j = 0; j <= 20; j++)
+        items.push(
+          path([
+            [-0.32, 6.5 + j / 5],
+            [j % 5 ? -0.12 : 0.12, 6.5 + j / 5]
+          ])
+        );
+      if (titration)
+        items.push(
+          path([
+            [1.2, 0.12],
+            [1.2, 6.2],
+            [3, 6.2],
+            [3, 5.2]
+          ]),
+          path([
+            [2.6, 5.2],
+            [5.6, 5.2],
+            [5.6, 3.6],
+            [2.6, 3.6],
+            [2.6, 5.2]
+          ]),
+          label([4.1, 4.4], '\\mathrm{pH}'),
+          circle([1.2, 0.15], 0.1, 1),
+          path(
+            [
+              [-0.55, 0.15],
+              [0.55, 0.15]
+            ],
+            1
+          )
+        );
       if (v > 0 && v < end(p)) items.push(circle([0, 5.6 - (((v / end(p)) * 24) % 1) * (5.6 - level)], 0.09, 2));
       if (!titration)
         for (let i = 0; i < 12; i++)

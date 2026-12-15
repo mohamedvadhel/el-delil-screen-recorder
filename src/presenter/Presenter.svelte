@@ -142,6 +142,7 @@
           </small>
         </h2>
         <div class="abtns">
+          <button onclick={() => send('center')}>Centrer la simulation</button>
           <button onclick={() => animTo({ action: 'reset' })} title="0">Début</button>
           <button onclick={() => animTo({ action: 'back' })} title=",">◀ Pas</button>
           <button class="aplay" onclick={() => animTo({ action: 'toggle' })} title="J">

@@ -218,6 +218,7 @@
           </button>
         {/each}
         {#if mirror.state.anim && mirror.tool === 'none'}
+          <button onclick={() => send({ type: 'cmd', cmd: 'center' })}>Centrer la simulation</button>
           <button onclick={() => send({ type: 'anim', cmd: { action: 'reset' } })}>
             {mirror.state.anim.axis?.min ? 'Début' : 'Retour à zéro'}
           </button>

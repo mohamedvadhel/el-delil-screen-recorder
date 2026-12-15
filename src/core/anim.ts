@@ -59,7 +59,7 @@ export interface AnimModel {
   space?: boolean;
   definition?: string[];
   validate?: (p: Params) => void;
-  sceneSeek?: (x: number) => number;
+  sceneSeek?: (x: number, y: number) => number;
   fieldGrid?: boolean;
   componentLabel?: string;
   timeUnit?: 'ns';

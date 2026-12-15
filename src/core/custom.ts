@@ -285,6 +285,30 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
           objects.push((s) => ({ t: 'dot', p: position(s), dir: [offset, 0.9], label: a, color }));
           break;
         }
+        case 'ligne':
+        case 'legende': {
+          const label = key === 'legende';
+          if (spatial || (label ? !/^[A-Za-z]{1,6}$/.test(a) : fields.length % 2)) throw Error('Tracé 2D invalide');
+          if (label) count(3);
+          else count(4, 40);
+          const ids = fields.slice(label ? 1 : 0).map((expr) => {
+            const id = '#' + rules.length;
+            rules.push({ id, value: compile(expr), line: at, positive: false });
+            return id;
+          });
+          const atPoint = (s: Params, i: number): Pt => [s[ids[i] ?? ''] ?? NaN, s[ids[i + 1] ?? ''] ?? NaN];
+          objects.push((s) =>
+            label
+              ? { t: 'label', p: atPoint(s, 0), text: a, color: 1 }
+              : {
+                  t: 'path',
+                  pts: Array.from({ length: ids.length / 2 }, (_, i) => atPoint(s, 2 * i)),
+                  color: 1,
+                  style: 'line'
+                }
+          );
+          break;
+        }
         case 'trace':
           count(1);
           traceId = a;

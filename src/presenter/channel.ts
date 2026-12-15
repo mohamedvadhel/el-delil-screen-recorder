@@ -44,7 +44,7 @@ export interface RecallInfo {
 export type RecallPlace = 'gauche' | 'centre' | 'droite';
 
 /** Commandes du présentateur : écriture, puis enregistrement (invisibles dans la vidéo). */
-export type BoardCmd = 'primary' | 'back' | 'pause' | 'finish' | 'rec-pause' | 'rec-stop';
+export type BoardCmd = 'primary' | 'back' | 'pause' | 'finish' | 'center' | 'rec-pause' | 'rec-stop';
 export type ToBoard =
   | { type: 'hello' }
   | { type: 'cmd'; cmd: BoardCmd }

@@ -812,10 +812,8 @@ body.cam .pause-badge {
 .anim-ui {
   width: min(100%, 760px);
   box-sizing: border-box;
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translate(-50%, 100%);
+  /* Réserver les commandes même au repos pour stabiliser les annotations. */
+  margin: 6px auto 0;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -829,7 +827,16 @@ body.cam .pause-badge {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
-  z-index: 3;
+}
+@media (hover: none) {
+  .anim-ui {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .anim-b {
+    min-height: 40px;
+    min-width: 40px;
+  }
 }
 .anim:hover .anim-ui,
 .anim:focus-within .anim-ui {

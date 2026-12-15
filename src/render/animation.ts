@@ -141,21 +141,8 @@ class Player {
     sp.append(this.scene, this.labels);
     panes.append(sp);
     if (a.model.space) this.installCamera();
-    if (a.model.handles) this.installHandles();
-    const seek = a.model.sceneSeek;
-    if (seek) {
-      sp.classList.add('anim-scrub');
-      registerGesture(this.scene, (_, x) => {
-        const matrix = this.scene.getScreenCTM()?.inverse();
-        if (!matrix) return;
-        const move = (clientX: number) => {
-          const u = new DOMPoint(clientX, 0).matrixTransform(matrix).x;
-          this.cmd({ action: 'seek', value: seek(this.view.x0 + u / this.view.k) });
-        };
-        move(x);
-        return { move };
-      });
-    }
+    if (a.model.handles || a.model.sceneSeek) this.installHandles();
+    if (a.model.sceneSeek) sp.classList.add('anim-scrub');
     const cp = h('div', 'anim-curve');
     if (a.model.forceCurve) cp.classList.add('anim-force');
     this.plot = svg('svg', { viewBox: `0 0 ${CW} ${CH}`, preserveAspectRatio: 'xMidYMid meet' });
@@ -258,12 +245,24 @@ class Player {
   private installHandles(): void {
     const scene = this.scene;
     registerGesture(scene, (target, x, y) => {
-      if (this.t !== this.min || this.playing || this.dragging) return;
-      if (!(target instanceof SVGElement)) return;
+      if (this.dragging || !(target instanceof SVGElement)) return;
       const handle = this.a.model.handles?.find((h) => h.id === target.dataset.handle);
       const spec = this.a.model.params.find((s) => s.id === handle?.id);
       const matrix = scene.getScreenCTM()?.inverse();
-      if (!handle || !spec || !matrix) return;
+      if (!matrix) return;
+      const seek = this.a.model.sceneSeek;
+      if (!handle && seek) {
+        const move = (cx: number, cy: number) => {
+          const pt = new DOMPoint(cx, cy).matrixTransform(matrix);
+          this.cmd({
+            action: 'seek',
+            value: seek(this.view.x0 + pt.x / this.view.k, this.view.y1 - pt.y / this.view.k)
+          });
+        };
+        move(x, y);
+        return { move };
+      }
+      if (!handle || !spec || this.t !== this.min || this.playing) return;
       const start = new DOMPoint(x, y).matrixTransform(matrix);
       const initial = { ...this.p };
       const origin = handle.point(initial);

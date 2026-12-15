@@ -66,12 +66,28 @@ function vertical(fall: boolean): AnimModel {
       top = h + (vy * vy) / (2 * g),
       end = peak + Math.sqrt((2 * top) / g);
     const y = (t: number) => Math.max(0, h + t * (vy - (g * t) / 2));
-    return { vx, vy, g, peak, top, end, y };
+    const span = Math.max(top, vx * end);
+    const k = span ? (span * 0.22) / Math.hypot(vx, vy - g * end) : 0;
+    return { vx, vy, g, peak, top, end, y, span, k };
   }
   return {
     relativePadding: 0.115,
     id: fall ? 'chutelibre' : 'parabole',
-    handles: [{ id: 'h', point: (p) => [0, data(p).y(0)], value: ([, y]) => y }],
+    handles: [
+      { id: 'h', point: (p) => [0, data(p).y(0)], value: ([, y]) => y },
+      ...(fall
+        ? []
+        : [
+            {
+              id: 'angle',
+              point: (p: Params): Pt => {
+                const { vx, vy, k, y } = data(p);
+                return [vx * k, y(0) + vy * k];
+              },
+              value: ([x, y]: Pt, p: Params) => (Math.atan2(y - (p.h ?? 0), Math.max(0, x)) * 180) / Math.PI
+            }
+          ])
+    ],
     title: fall ? 'Chute libre sans vitesse initiale' : 'Mouvement parabolique',
     params: [
       param('h', 'h_0', 'm', fall ? 1 : 0, 50, 0.5, fall ? 10 : 0),
@@ -88,13 +104,21 @@ function vertical(fall: boolean): AnimModel {
       marks: (p) => (fall ? [] : [{ x: data(p).peak, y: data(p).top, label: 'S' }])
     },
     scene(t, p) {
-      const { vx, vy, g, end, top, y } = data(p);
-      const span = Math.max(top, vx * end),
-        r = span * 0.019;
+      const { vx, vy, g, end, top, y, peak, k, span } = data(p);
+      const r = span * 0.019;
       const point = (s: number): Pt => [vx * s, y(s)];
       const items: SceneItem[] = [line([-span * 0.12, 0], [vx * end + span * 0.12, 0]), line([0, 0], [0, top])];
       for (let i = 0; i <= 20 && (i * end) / 20 <= t; i++) items.push(ball(point((i * end) / 20), r / 3));
-      const k = (span * 0.16) / Math.hypot(vx, vy - g * end);
+      if (!fall) {
+        const summit = point(peak);
+        items.push(
+          { t: 'path', pts: Array.from({ length: 61 }, (_, i) => point((end * i) / 60)), style: 'dash', color: 1 },
+          { t: 'path', pts: [[0, top], summit, [summit[0], 0]], style: 'dash', color: 1 },
+          { t: 'label', p: [summit[0], top + 4 * r], text: 'S', color: 1 },
+          { t: 'label', p: [vx * end + 7 * r, -3 * r], text: 'x', color: 1 }
+        );
+      }
+      items.push({ t: 'label', p: [-3 * r, top], text: 'y', color: 1 });
       items.push(ball(point(t), r), velocity(point(t), vx * k, (vy - g * t) * k));
       return items;
     },

@@ -86,3 +86,27 @@ repere: `;
   for (const f of [-1, 0, 0.1]) expect(() => model.validate?.({ f })).toThrow('Repère hors de la durée');
   expect(() => model.validate?.({ f: 0.5 })).not.toThrow();
 });
+
+it('trace des conducteurs mobiles et refuse les coordonnées hors domaine', () => {
+  const source = `modele: libre
+duree: 2
+point: O ; 0 ; 0
+mesure: position ; t ; m
+`;
+  const { model, params } = customAnimation(source + 'ligne: 0 ; 1 ; t ; 1 ; t ; 2\nlegende: R ; t ; 3');
+  expect(model.scene(1, params)).toMatchObject([
+    { t: 'dot' },
+    {
+      t: 'path',
+      pts: [
+        [0, 1],
+        [1, 1],
+        [1, 2]
+      ]
+    },
+    { t: 'label', p: [1, 3], text: 'R' }
+  ]);
+  for (const bad of ['ligne: 0 ; 0 ; 1', 'ligne: 0 ; 0 ; 1 ; 1/t', 'legende: <b> ; 0 ; 1']) {
+    expect(() => customAnimation(source + bad)).toThrow();
+  }
+});
