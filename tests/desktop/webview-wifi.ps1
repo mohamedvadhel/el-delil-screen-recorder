@@ -11,6 +11,7 @@ function Find-StudioControl([string]$Name) {
     $window = [Windows.Automation.AutomationElement]::FromHandle($hwnd)
     $items = $window.FindAll([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.Condition]::TrueCondition)
     foreach ($item in $items) {
+      if ($Name -eq "Lien temporaire*" -and $item.Current.ControlType -ne [Windows.Automation.ControlType]::Edit) { continue }
       if ($item.Current.Name -like $Name) { return $item }
     }
   }
