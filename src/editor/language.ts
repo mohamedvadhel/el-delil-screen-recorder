@@ -45,7 +45,7 @@ export const tableauParser: StreamParser<State> = {
       }
       if (
         stream.match(
-          /^\s*@(tableau|courbe|figure|circuit|mecanique|mécanique|animation|chimie|genetique|génétique|onde|optique|schema|schéma|3d|scene3d)\b/
+          /^\s*@(tableau|courbe|figure|circuit|mecanique|mécanique|animation|chimie|genetique|génétique|onde|optique|schema|schéma|3d|scene3d|diagramme|champ)\b/
         )
       ) {
         s.graph = true;

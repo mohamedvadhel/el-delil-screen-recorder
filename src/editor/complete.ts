@@ -83,6 +83,16 @@ const commands: Completion[] = [
     detail: 'scène 3D : molécule, cristal, ADN, particule dans un champ, saisons',
     type: 'keyword'
   }),
+  snippetCompletion('@diagramme\nbode: ${passe-bas2} | Q=${2}\n@fin', {
+    label: '@diagramme',
+    detail: 'prépa : diagramme de Bode, portrait de phase, cycle P-V, diagramme E-pH',
+    type: 'keyword'
+  }),
+  snippetCompletion('@champ\ncharge: q=${1} ; x=${-1} ; y=0\ncharge: q=${-1} ; x=${1} ; y=0\néquipotentielles\n@fin', {
+    label: '@champ',
+    detail: 'lignes de champ : charges, aimant droit, fils ; équipotentielles',
+    type: 'keyword'
+  }),
   snippetCompletion('@fin', {
     label: '@fin',
     detail: 'fin du bloc (tableau, courbe, figure, circuit…)',

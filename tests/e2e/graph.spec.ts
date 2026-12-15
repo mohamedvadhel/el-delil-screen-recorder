@@ -384,3 +384,41 @@ test('scène 3D : molécule tournée à la main et vues préréglées', async ({
   await expect.poll(() => label.evaluate((e) => (e as HTMLElement).style.top)).not.toBe(turned);
   await expect(scene.getByRole('button', { name: 'Rotation' })).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('prépa : diagramme de Bode et carte de champ dessinés étape par étape', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: 'prepa.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      [
+        '---',
+        'titre: Prépa',
+        '---',
+        '::: etape 1 Filtre',
+        '@diagramme',
+        'bode: passe-bas2 | Q=3',
+        '@fin',
+        '@champ',
+        'charge: q=1 ; x=-1',
+        'charge: q=-1 ; x=1',
+        'équipotentielles',
+        '@fin',
+        ':::'
+      ].join('\n')
+    )
+  });
+  await openStep(page, 0);
+  await page.keyboard.press('f');
+  const card = page.locator('.card.live');
+  const gain = card.getByRole('img', { name: 'Gain du filtre passe-bas du second ordre' });
+  await expect(gain).toBeVisible();
+  await expect(gain.locator('.dg-tx')).toHaveCount(5);
+  await expect(card.locator('.dg-n').nth(1)).toContainText('Résonance');
+  const champ = card.getByRole('img', { name: 'Champ électrique de charges ponctuelles' });
+  await expect(champ).toBeVisible();
+  // courbes dessinées dans le cadre : chaque calque a la taille de la figure
+  const box = await champ.boundingBox();
+  const layer = await champ.locator('svg.fg-c').first().boundingBox();
+  expect(Math.round(layer?.width ?? 0)).toBe(Math.round(box?.width ?? 1));
+  await expect(champ.locator('.dg-arrow').first()).toBeVisible();
+});
