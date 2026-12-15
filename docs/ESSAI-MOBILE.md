@@ -27,3 +27,13 @@ Si le téléphone ne charge rien, vérifier la connexion Tailscale des deux appa
 ## Confidentialité
 
 Utiliser son réseau Tailscale de confiance avec Serve, sans Funnel. L’adresse HTTPS est privée mais le nom DNS du PC peut apparaître dans les journaux publics de certificats. L’appareil associé reçoit l’image de Studio et les notes du présentateur. Réserver cette liaison au professeur. Le microphone se règle sur le PC.
+
+## Repères visuels
+
+Dans Studio Web sur PC, la première entrée du menu **Partager** permet aussi d’associer un téléphone.
+
+![Menu de partage sur le PC](captures/pc-liaison.png)
+
+Sur cet écran tactile simulé en paysage, **Doigt** et **Stylo** sont sélectionnés en bas à gauche. Balayer la barre du bas horizontalement pour voir les autres commandes. Pour essayer la première expérience, choisir **Manipuler** puis **Centrer la simulation**. Faire glisser la poignée du cercle pour modifier l’angle du champ et observer la force de Laplace.
+
+![Téléphone en paysage et simulation de Laplace](captures/telephone.png)
