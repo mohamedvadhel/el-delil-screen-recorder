@@ -41,3 +41,11 @@ Dans le menu **Partager** sur Windows, choisir la première ligne.
 Sur le téléphone en paysage, les deux premiers boutons du bas sont **Doigt** et **Stylo**.
 
 ![Écran de téléphone simulé avec la force de Laplace](captures/telephone.png)
+
+Le bouton **•••** à droite de la barre permet de déplier les commandes. Le compteur **✓ 0** sur cette capture indique que le PC n’a encore enregistré aucun tracé.
+
+![Palette dépliée sur un écran de téléphone simulé](captures/telephone-outils.png)
+
+Dans cet essai WebKit au format iPad, le zoom est à **140 %** et le PC a confirmé deux tracés, un point de stylo et un trait au surligneur.
+
+![Essai sur la force de Laplace avec le surligneur sélectionné](captures/ipad-zoom.png)
