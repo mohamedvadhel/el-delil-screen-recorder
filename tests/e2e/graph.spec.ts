@@ -704,3 +704,20 @@ test('Laplace, résonances et superposition au tableau', async ({ page }) => {
   await a.locator('input').first().fill('180');
   await expect(values.last()).toHaveText('0');
 });
+
+test('Le repère de l’alternateur suit le réglage de fréquence', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles('lessons/induction.tableau.md');
+  await openStep(page, 4);
+  await page.keyboard.press('f');
+  const scene = page.locator('.card.live .anim');
+  const jump = scene.getByRole('button', { name: 'Repère', exact: true });
+  const values = scene.locator('.anim-v');
+  await jump.focus();
+  await jump.click();
+  await expect(values.first()).toHaveText('0,5');
+  await expect(values.last()).toHaveText('0,63');
+  await scene.getByRole('slider', { name: 'Paramètre f Hz' }).fill('1');
+  await jump.click();
+  await expect(values.first()).toHaveText('0,25');
+  await expect(values.last()).toHaveText('1,26');
+});

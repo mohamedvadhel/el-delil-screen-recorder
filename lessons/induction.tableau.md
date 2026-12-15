@@ -83,7 +83,7 @@ repere: 2
 
 ::: etape 4 La bobine tourne
 La flèche OP indique le sens du champ. OA est la normale à la bobine. H est la projection de A sur l’axe du champ. Quand le flux total à travers les spires change-t-il de signe ?
-> prof: Chaque spire a une aire de 0,01 m². Le curseur tours règle le nombre de spires. Avec 100 spires, 0,2 T et 0,5 Hz, le flux total part de 0,20 Wb. Au quart de tour, H passe par O et le flux s’annule. À une seconde, il vaut −0,20 Wb. Faire prédire la tension quand le flux passe par zéro.
+> prof: Chaque spire a une aire de 0,01 m². Le curseur tours règle le nombre de spires. Avec 100 spires, 0,2 T et 0,5 Hz, le flux total part de 0,20 Wb. Le bouton Repère suit le premier quart de tour quand on change la fréquence. À cet instant, H passe par O et le flux s’annule. À une seconde, il vaut −0,20 Wb. Faire prédire la tension quand le flux passe par zéro.
 @animation
 modele: libre
 titre: Flux total dans une bobine en rotation
@@ -101,13 +101,13 @@ liaison: A ; O ; 2 ; omega*t
 point: H ; xa ; 0
 segment: A ; H
 mesure: flux ; amplitude*xa/2 ; Wb
-repere: 0.5
+repere: 1/(4*f)
 @fin
 :::
 
 ::: etape 5 La tension aux bornes de l’alternateur
 On observe la même bobine à vide. Au premier quart de tour, le flux est nul. Que vaut alors la tension induite ?
-> prof: La tension orientée comme la force électromotrice est maximale à cet instant car le flux décroît le plus vite. On lit environ 0,63 V au repère. À une seconde, la tension s’annule. Doubler f à 1 Hz et chercher le premier maximum à 0,25 s. Il atteint environ 1,26 V. Revenir au graphe précédent pour vérifier que l’amplitude du flux ne dépend pas de la fréquence.
+> prof: La tension orientée comme la force électromotrice est maximale à cet instant car le flux décroît le plus vite. On lit environ 0,63 V au repère. À une seconde, la tension s’annule. Passer de 0,5 à 1 Hz et appuyer de nouveau sur Repère. Le premier maximum se déplace à 0,25 s. Il atteint environ 1,26 V. Revenir au graphe précédent pour vérifier que l’amplitude du flux ne dépend pas de la fréquence.
 @animation
 modele: libre
 titre: Tension induite à vide
@@ -125,6 +125,6 @@ liaison: A ; O ; 2 ; omega*t
 point: H ; xa ; 0
 segment: A ; H
 mesure: fem ; amplitude*omega*ya/2 ; V
-repere: 0.5
+repere: 1/(4*f)
 @fin
 :::

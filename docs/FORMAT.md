@@ -309,7 +309,7 @@ repere: 1
 | `segment: A ; B`, `vecteur: A ; B`, `cercle: O ; rayon` | Relie deux points, trace une flèche ou dessine un cercle de rayon positif ou nul. |
 | `trace: P` | Dessine la trajectoire de P depuis le départ, avec au plus 100 segments. Une trajectoire par scène. |
 | `mesure: nom ; formule ; unité` | Une seule mesure obligatoire, affichée et tracée. Unité facultative. `courbe: non` masque le graphique. |
-| `repere: secondes` | Bouton de saut et pause automatique à un instant fixe. |
+| `repere: secondes` | Bouton de saut et pause automatique. Accepte un temps fixe ou une expression des paramètres déjà déclarés, par exemple `repere: 1/(4*f)` pour le premier quart de période. Le résultat doit rester entre 0 et la durée incluse. Les relations, les coordonnées et t sont exclus. |
 
 Déclarer les noms avant usage. Utiliser 1 à 10 lettres minuscules, sans réutiliser `t` (temps), `pi`, `e`, les coordonnées ou les fonctions. Opérations `+ - * / ^`, parenthèses et fonctions `sin cos tan atan arctan sqrt abs exp ln log ent`. Écrire les produits explicitement. Les unités sont de courts libellés, par exemple `m/s²`. Aucun script externe ou JavaScript.
 

@@ -7,11 +7,15 @@ import { decodeSimulation, encodeSimulation } from '../../src/core/simulation-fi
 
 const lesson = parseLesson(readFileSync('lessons/induction.tableau.md', 'utf8'));
 
-function experience(step: number) {
+function imported(step: number) {
   const block = lesson.steps[step - 1]?.blocks.find((b) => b.t === 'sci');
   if (!block || block.t !== 'sci') throw Error('Animation absente à l’étape ' + step);
   const animation = customAnimation(block.body.map((row) => row.text).join('\n'));
-  const { model, params } = decodeSimulation(encodeSimulation(animation));
+  return decodeSimulation(encodeSimulation(animation));
+}
+
+function experience(step: number) {
+  const { model, params } = imported(step);
   return (t: number, changes: Record<string, number> = {}) => model.curve.y(t, { ...params, ...changes });
 }
 
@@ -52,4 +56,33 @@ it('relie la tension de l’alternateur à la dérivée du flux après réimport
       expect(fem(t, { f })).toBeCloseTo(-slope, 6);
     }
   }
+});
+
+it('fait suivre le premier quart de tour aux deux repères après export', () => {
+  for (const step of [4, 5]) {
+    const { model, params } = imported(step);
+    for (const f of [0.25, 0.5, 0.75, 1]) {
+      const p = { ...params, f };
+      model.validate?.(p);
+      const t = model.checkpoint?.(p).t;
+      if (t === undefined) throw Error('Repère absent');
+      expect(t).toBeCloseTo(1 / (4 * f));
+      expect(model.curve.y(t, p)).toBeCloseTo(step === 4 ? 0 : 0.4 * Math.PI * f);
+    }
+  }
+});
+
+it('refuse les repères indéfinis, hors durée ou dépendants de la scène', () => {
+  const source = `modele: libre
+duree: 2
+param: f ; -1 ; 1 ; 0.1 ; 1
+point: A ; t ; 0
+mesure: position ; xa ; m
+repere: `;
+  for (const expr of ['t', 'xa', 'position', 'inconnu', '1/0', '-1', '3']) {
+    expect(() => customAnimation(source + expr)).toThrow();
+  }
+  const { model } = customAnimation(source + '1/f');
+  for (const f of [-1, 0, 0.1]) expect(() => model.validate?.({ f })).toThrow('Repère hors de la durée');
+  expect(() => model.validate?.({ f: 0.5 })).not.toThrow();
 });

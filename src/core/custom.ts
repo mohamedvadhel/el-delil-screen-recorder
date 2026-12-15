@@ -40,7 +40,7 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
     const def: Params = {};
     let title = 'Simulation libre',
       duration = 0,
-      checkpoint: number | undefined,
+      checkpoint: ((p: Params) => number) | undefined,
       measure = '',
       units = '',
       courbe = true;
@@ -188,10 +188,17 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
           duration = numeric(a);
           if (duration < 0.1 || duration > 120) throw Error('Durée de 0,1 à 120 secondes attendue');
           break;
-        case 'repere':
+        case 'repere': {
           count(1);
-          checkpoint = numeric(a);
+          const fixed = Number(a.replace(',', '.'));
+          if (Number.isFinite(fixed)) {
+            const seconds = numeric(a);
+            checkpoint = () => seconds;
+          } else {
+            checkpoint = formula(a, new Set(params.map((p) => p.id)));
+          }
           break;
+        }
         case 'courbe':
           count(1);
           if (!/^(oui|non)$/i.test(a)) throw Error('Courbe oui ou non attendue');
@@ -309,7 +316,6 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
     at = line;
     if (!seen.has('modele') || !duration || !measure || !points.size)
       throw Error('Il faut modele: libre, duree, au moins un point et une mesure');
-    if (checkpoint !== undefined && (checkpoint < 0 || checkpoint > duration)) throw Error('Repère hors de la durée');
     function run(t: number, p: Params) {
       const scope: Params = { ...def, ...p, t };
       for (const rule of rules) {
@@ -344,14 +350,19 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
     const physical = params.slice();
     if (spatial) params.push(...camera);
     const grid = samples(duration);
-    const times = [...grid];
-    if (checkpoint !== undefined) times.push(checkpoint);
+    const stopAt = checkpoint;
+    const times = (p: Params) => {
+      if (!stopAt) return grid;
+      const stop = stopAt(p);
+      if (!Number.isFinite(stop) || stop < 0 || stop > duration) throw Error('Repère hors de la durée');
+      return [...grid, stop];
+    };
     const validate = (p: Params) => {
       for (const spec of params) {
         const n = ((p[spec.id] ?? spec.def) - spec.min) / spec.step;
         if (Math.abs(n - Math.round(n)) > 1e-5) throw Error('Pas incorrect pour ' + spec.id);
       }
-      for (const t of times) run(t, p);
+      for (const t of times(p)) run(t, p);
     };
     validate(def);
     const y = (t: number, p: Params) => {
@@ -395,14 +406,14 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
       tmax: () => duration,
       definition: rows.map((r) => r.text.trim()),
       validate,
-      ...(checkpoint === undefined ? {} : { checkpoint: () => ({ t: checkpoint ?? 0, label: 'Repère' }) }),
+      ...(stopAt === undefined ? {} : { checkpoint: (p: Params) => ({ t: stopAt(p), label: 'Repère' }) }),
       curve: {
         label: measure,
         unit: units,
         y,
         marks: () => [],
         range: (p) => {
-          const values = times.map((t) => y(t, p));
+          const values = times(p).map((t) => y(t, p));
           const lo = Math.min(0, ...values),
             hi = Math.max(0, ...values),
             margin = Math.max(0.01, (hi - lo) * 0.1);
