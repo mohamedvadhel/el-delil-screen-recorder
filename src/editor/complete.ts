@@ -78,6 +78,11 @@ const commands: Completion[] = [
     detail: 'schéma de SVT légendé : cellule, mitochondrie, sarcomère, neurone…',
     type: 'keyword'
   }),
+  snippetCompletion('@3d\nmolecule: ${CH4}\n@fin', {
+    label: '@3d',
+    detail: 'scène 3D : molécule, cristal, ADN, particule dans un champ, saisons',
+    type: 'keyword'
+  }),
   snippetCompletion('@fin', {
     label: '@fin',
     detail: 'fin du bloc (tableau, courbe, figure, circuit…)',

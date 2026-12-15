@@ -294,6 +294,28 @@ Légendes disponibles :
 | plante | fleur, feuille, tige, racines, sol |
 | cycle de l'eau | évaporation, condensation, précipitations, ruissellement, infiltration, nappe phréatique, mer |
 
+## Scène 3D
+
+```
+@3d
+molecule: CH4
+pause
+cristal: cfc | compact
+vue: dessus
+pause
+adn: ATGCGTACGTTAGC
+@fin
+```
+
+Un bloc `@3d` (ou `@scene3d`) affiche des scènes en trois dimensions, dessinées par un petit moteur WebGL intégré à l'application (aucune ressource distante), chargé seulement par un cours qui en contient. Rien ne bouge seul : on fait tourner la scène en la glissant à la souris ou au doigt ; au survol, une barre propose les vues préréglées (face, dessus, profil, perspective) et une rotation lente qu'on démarre et arrête à la main. Les résultats calculés sont écrits sous la scène. Sans WebGL, un message remplace la scène et les résultats restent.
+
+- **Molécule** : `molecule: CH4` parmi CH4, NH3, H2O, CO2, HCl, BF3, PCl5, SF6, C2H4, C2H2 et CHFClBr ; géométrie VSEPR exacte, liaisons multiples, couleurs usuelles des éléments, symboles sur les atomes. `molecule: CHFClBr | miroir` montre les deux énantiomères de part et d'autre d'un miroir.
+- **Cristal** : `cristal: cs`, `cc`, `cfc` (ou `cubique`, `cubique centré`, `cubique à faces centrées`) ou `nacl` ; `| compact` dessine les atomes tangents. Le studio écrit le nombre d'atomes par maille, la coordinence et la compacité.
+- **ADN** : `adn: ATGC…` (de 4 à 40 bases) ou `adn: 20` (nombre de paires) ; double hélice avec ses deux brins, paires A–T et G–C colorées, 10 paires par tour.
+- **Particule dans un champ magnétique** : `particule: m=1.67e-27 ; q=1.6e-19 ; v=1e6 ; B=0.1 ; angle=60` (unités SI, angle entre v⃗ et B⃗ en degrés) ; trajectoire circulaire ou en hélice, avec le rayon R, la période T et le pas calculés.
+- **Saisons** : `saisons` montre l'orbite de la Terre et son axe incliné de 23,4° aux solstices et aux équinoxes.
+- Après une scène : `vue: face`, `dessus`, `profil` ou `perspective` (vue de départ), `etiquettes: non`, `titre:`.
+
 ## Génétique
 
 ```

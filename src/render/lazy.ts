@@ -17,7 +17,8 @@ const loaders: Record<Kind, () => Promise<Render>> = {
   chimie: () => import('./chimie').then((m) => m.renderChimie as unknown as Render),
   genetique: () => import('./genetique').then((m) => m.renderGenetique as unknown as Render),
   onde: () => import('./onde').then((m) => m.renderOnde as unknown as Render),
-  schema: () => import('./schema').then((m) => m.renderSchema as unknown as Render)
+  schema: () => import('./schema').then((m) => m.renderSchema as unknown as Render),
+  scene3d: () => import('./scene3d').then((m) => m.renderScene3d as unknown as Render)
 };
 const ready = new Map<Kind, Render>();
 

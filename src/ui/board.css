@@ -821,7 +821,9 @@ body.cam .pause-badge {
   z-index: 3;
 }
 .anim:hover .anim-ui,
-.anim:focus-within .anim-ui {
+.anim:focus-within .anim-ui,
+.s3:hover .anim-ui,
+.s3:focus-within .anim-ui {
   opacity: 1;
   pointer-events: auto;
 }
@@ -941,6 +943,55 @@ body.cam .pause-badge {
   text-align: center;
   font-style: italic;
   margin: 0.1em 0 0.8em;
+}
+
+/* scènes 3D : canevas WebGL, étiquettes projetées, vues au survol */
+.s3 {
+  max-width: 640px;
+  margin: 0.4em auto 0.6em;
+}
+.s3-stage {
+  position: relative;
+}
+.s3-c {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  touch-action: none;
+  cursor: grab;
+}
+.s3-c:active {
+  cursor: grabbing;
+}
+.s3-lab {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.s3-t {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 0.8em;
+  font-weight: 700;
+  color: #111;
+  white-space: nowrap;
+}
+.s3-saisons .s3-t,
+.s3-t.s3-tip,
+.s3-particule .s3-t {
+  color: var(--ink);
+  font-weight: 400;
+  transform: translate(-50%, -130%);
+}
+.s3-off {
+  padding: 2em 1em;
+  text-align: center;
+  color: var(--mute);
+}
+.s3-n {
+  text-align: center;
+  margin: 0.2em 0 0.8em;
 }
 
 /* génétique : échiquier, arbre généalogique, carte factorielle, traduction */
