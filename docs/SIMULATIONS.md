@@ -2,6 +2,8 @@
 
 La priorité actuelle est la vidéo du professeur. L’élève suit la démonstration dans l’enregistrement. La reprise interactive dans l’application mobile El-Delil constitue une étape ultérieure.
 
+Voir les captures de Studio pour la [force de Laplace à 90°](captures/laplace.png) et la [tension de l’alternateur à 1 Hz](captures/alternateur.png).
+
 ## Point de départ pour préparer un cours
 
 | Besoin | Disponible dans Studio | À vérifier ou à compléter |
