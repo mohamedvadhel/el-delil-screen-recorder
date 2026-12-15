@@ -261,6 +261,39 @@ Un bloc `@onde` (ou `@optique`) enchaîne des schémas calculés, chacun suivi d
 - **Réfraction** : `refraction: n1=1 ; n2=1.5 ; i=30` trace les rayons incident, réfléchi et réfracté avec la normale et les angles ; au-delà de l'angle limite, le studio annonce la réflexion totale. `milieu1=` et `milieu2=` nomment les milieux.
 - **Lentille mince** : `lentille: f=10 cm ; objet=-30 cm ; h=2 cm` (distance focale f', positive pour une lentille convergente, négative pour une divergente ; position algébrique de l'objet, négative avant la lentille ; hauteur de l'objet). Le studio trace les trois rayons particuliers et l'image A'B' (prolongements en pointillés pour une image virtuelle), puis écrit la relation de conjugaison, le grandissement γ et la nature de l'image.
 
+## Schéma de SVT
+
+```
+@schema
+schema: sarcomère | contracté
+legende: strie Z
+legende: actine
+pause
+legende: toutes
+@fin
+```
+
+Un bloc `@schema` (ou `@schéma`) dessine un schéma de la bibliothèque, puis écrit ses légendes en français, chacune avec son trait de rappel, dans l'ordre des lignes `legende:` (arrêt à chaque `pause`). Les légendes se rangent d'elles-mêmes en colonnes à gauche et à droite du dessin, sans se chevaucher.
+
+- `schema: nom | variante` choisit le dessin : `cellule animale`, `cellule végétale`, `mitochondrie`, `sarcomère` (`relâché` ou `contracté`), `chromosome` (`1 chromatide` ou `2 chromatides`), `neurone`, `subduction`, `plante`, `cycle de l'eau`. Les accents, les majuscules et les espaces ne comptent pas.
+- `legende: noyau` écrit une légende, désignée par son nom ou par le début de son texte ; `legende: actine | filament d'actine` change le texte écrit ; `legende: toutes` écrit les légendes restantes. Sans aucune ligne `legende:`, toutes les légendes sont écrites.
+- `titre:` remplace le titre écrit sous le schéma.
+- Le sarcomère est calculé : la bande A garde sa longueur, la bande I raccourcit et la zone H disparaît quand il est contracté.
+
+Légendes disponibles :
+
+| Schéma | Légendes |
+| --- | --- |
+| cellule animale | membrane plasmique, cytoplasme, noyau, enveloppe nucléaire, nucléole, mitochondrie, réticulum endoplasmique, ribosomes, appareil de Golgi |
+| cellule végétale | paroi, membrane plasmique, cytoplasme, vacuole, noyau, chloroplaste, mitochondrie |
+| mitochondrie | membrane externe, membrane interne, espace intermembranaire, crête mitochondriale, matrice, ADN mitochondrial, ribosomes |
+| sarcomère | sarcomère, strie Z, filament fin d'actine, filament épais de myosine, ligne M, bande A, demi-bande I, zone H (relâché) |
+| chromosome | chromatide, centromère, bras court, bras long |
+| neurone | corps cellulaire, noyau, dendrite, axone, gaine de myéline, nœud de Ranvier, arborisation terminale |
+| subduction | océan, lithosphère océanique, fosse océanique, prisme d'accrétion, lithosphère continentale, volcan, magma, asthénosphère, sens du déplacement |
+| plante | fleur, feuille, tige, racines, sol |
+| cycle de l'eau | évaporation, condensation, précipitations, ruissellement, infiltration, nappe phréatique, mer |
+
 ## Génétique
 
 ```

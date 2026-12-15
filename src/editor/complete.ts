@@ -73,6 +73,11 @@ const commands: Completion[] = [
     detail: 'corde, cuve à ondes, diffraction, prisme, réfraction, lentille',
     type: 'keyword'
   }),
+  snippetCompletion('@schema\nschema: ${cellule animale}\nlegende: ${noyau}\n@fin', {
+    label: '@schema',
+    detail: 'schéma de SVT légendé : cellule, mitochondrie, sarcomère, neurone…',
+    type: 'keyword'
+  }),
   snippetCompletion('@fin', {
     label: '@fin',
     detail: 'fin du bloc (tableau, courbe, figure, circuit…)',

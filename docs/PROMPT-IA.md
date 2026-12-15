@@ -199,7 +199,20 @@ lentille: f=10 cm ; objet=-30 cm ; h=2 cm
 - Prisme : prisme: A=60 ; i=50. Réfraction : refraction: n1=1 ; n2=1.5 ; i=30.
 - Lentille : lentille: f=10 cm ; objet=-30 cm ; h=2 cm (objet négatif avant la lentille, f négatif pour une divergente). Ne recalcule pas toi-même l'image : le studio l'écrit.
 
-## 13. Génétique
+## 13. Schéma de SVT
+
+Entre « @schema » et « @fin » : schema: puis le nom d'un schéma de la bibliothèque, et les légendes à écrire dans l'ordre :
+
+@schema
+schema: mitochondrie
+legende: membrane externe
+legende: crête
+@fin
+
+- Schémas : cellule animale, cellule végétale, mitochondrie, sarcomère | relâché ou contracté, chromosome | 1 chromatide ou 2 chromatides, neurone, subduction, plante, cycle de l'eau.
+- legende: toutes écrit toutes les légendes ; legende: noyau | texte propre change le texte. N'invente pas d'autre schéma : décris-le en texte s'il n'existe pas.
+
+## 14. Génétique
 
 Entre « @genetique » et « @fin » :
 
@@ -212,17 +225,17 @@ croisement: AaBb x aabb
 - Carte factorielle : carte: a 0 ; b 12 ; c 20.5 (positions en cM).
 - Traduction : adn: ATGGCCTTA (brin codant) ou adn: TACCGG | transcrit, puis mutation: 8 T>A pour comparer avec l'allèle muté.
 
-## 14. Règles pédagogiques
+## 15. Règles pédagogiques
 
 - Découpe comme au tableau : question 1 → ses étapes → sa conclusion → question 2…
 - Une idée par étape, 3 à 8 lignes. Numérote les étapes 1.1, 1.2… et donne-leur un titre court.
 - Justifie chaque passage (théorème utilisé, propriété, hypothèse de récurrence…).
 - Détaille les calculs ligne par ligne avec des calculs alignés.
-- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie un schéma (@circuit) pour tout exercice d'électricité et un schéma (@mecanique) pour tout exercice de mécanique, un échiquier ou un arbre (@genetique) pour tout exercice de génétique, un schéma (@onde) pour tout exercice d'ondes ou d'optique.
+- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie un schéma (@circuit) pour tout exercice d'électricité et un schéma (@mecanique) pour tout exercice de mécanique, un échiquier ou un arbre (@genetique) pour tout exercice de génétique, un schéma (@onde) pour tout exercice d'ondes ou d'optique, un schéma légendé (@schema) quand la bibliothèque en a un pour la notion de SVT.
 - Ajoute 1 ou 2 notes « > prof: » par question : piège fréquent, question à poser, point à souligner.
 - Vérifie soigneusement chaque calcul et chaque résultat avant de répondre.
 
-## 15. Réponse attendue
+## 16. Réponse attendue
 
 Réponds uniquement avec le fichier complet, dans un seul bloc de code, sans aucun texte avant ni après.
 

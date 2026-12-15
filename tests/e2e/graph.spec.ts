@@ -309,3 +309,41 @@ test('optique : image par une lentille calculée et tracée', async ({ page }) =
   await expect(card.getByRole('img', { name: /Dispersion/ })).toBeVisible();
   await expect(card.locator('.h')).toHaveCount(0);
 });
+
+test('schéma de SVT : dessin puis légendes une à une', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: 'svt.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      [
+        '---',
+        'titre: Contraction musculaire',
+        '---',
+        '::: etape 1 Sarcomère',
+        '@schema',
+        'schema: sarcomère | relâché',
+        'legende: strie Z',
+        'pause',
+        'legende: bande A',
+        'legende: zone H',
+        '@fin',
+        ':::'
+      ].join('\n')
+    )
+  });
+  await page.keyboard.press('k');
+  const dialog = page.getByRole('dialog', { name: 'Rythme d’écriture et pauses' });
+  await dialog.getByRole('button', { name: 'Sans pause' }).click();
+  await dialog.getByRole('button', { name: 'Très rapide' }).click();
+  await page.keyboard.press('Escape');
+  await openStep(page, 0);
+  const card = page.locator('.card.live');
+  await expect(page.locator('.stat')).toContainText('arrêt marqué', { timeout: 20_000 });
+  const img = card.getByRole('img', { name: 'Schéma : Sarcomère relâché' });
+  await expect(img).toBeVisible();
+  await expect(img.locator('.sch-l')).toHaveCount(3);
+  await page.keyboard.press('f');
+  await expect(page.locator('.stat')).toContainText('terminée');
+  await expect(img.locator('.sch-l').nth(2)).toHaveText('zone H');
+  await expect(card.locator('.h')).toHaveCount(0);
+});
