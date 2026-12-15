@@ -63,10 +63,18 @@ function serve(req, res) {
       .on('error', () => res.destroy())
       .pipe(res);
 }
-const server = TLS_CERT ? https({ cert: readFileSync(TLS_CERT), key: readFileSync(TLS_KEY) }, serve) : http(serve);
+export const server = TLS_CERT
+  ? https({ cert: readFileSync(TLS_CERT), key: readFileSync(TLS_KEY) }, serve)
+  : http(serve);
 const ws = new WebSocketServer({ noServer: true, maxPayload: 524288 });
 server.on('upgrade', (req, socket, head) => {
-  if (req.url !== '/compagnon' || req.headers.origin !== origin.origin || ws.clients.size >= 100)
+  const desktop =
+    process.env.STUDIO_DESKTOP === '1' &&
+    HOST === '127.0.0.1' &&
+    req.headers.host === '127.0.0.1:' + PORT &&
+    !req.headers['x-forwarded-for'] &&
+    ['http://tauri.localhost', 'https://tauri.localhost'].includes(req.headers.origin);
+  if (req.url !== '/compagnon' || (!desktop && req.headers.origin !== origin.origin) || ws.clients.size >= 100)
     return socket.destroy();
   ws.handleUpgrade(req, socket, head, (c) => ws.emit('connection', c));
 });

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { DESKTOP } from '../platform';
   import { onDestroy, untrack } from 'svelte';
   import type { PresenterState } from '../presenter/channel';
   import { ink } from '../ui/ink-store.svelte';
@@ -154,7 +155,9 @@
       return;
     }
     if (!window.isSecureContext || !navigator.mediaDevices?.getDisplayMedia || !window.RTCPeerConnection) {
-      message = 'Utilise Chrome ou Edge sur ordinateur avec une adresse HTTPS.';
+      message = DESKTOP
+        ? 'Capture indisponible. Ouvre dans Edge l’adresse HTTPS affichée par le lanceur Compagnon.'
+        : 'Utilise Chrome ou Edge sur ordinateur avec une adresse HTTPS.';
       return;
     }
     link = new Link({
@@ -209,11 +212,13 @@
     if (!link || busy) return;
     busy = true;
     try {
-      onpaired(true);
       await link.accept();
+      if (link) onpaired(true);
     } catch {
       link?.close();
-      message = 'Partage annulé. Choisis uniquement cet onglet Studio lors du prochain essai.';
+      message = DESKTOP
+        ? 'Fenêtre non vérifiée. Passe en plein écran avec F11 et sélectionne la fenêtre Studio Tableau, ou ouvre le lien du lanceur dans Edge.'
+        : 'Partage annulé. Choisis uniquement cet onglet Studio lors du prochain essai.';
     } finally {
       busy = false;
     }
@@ -227,7 +232,7 @@
     <p role="status">{message}</p>
     {#if image}
       <img src={image} alt="QR code de connexion à Studio" />
-      <p>Scanne avec l’iPad sur le même réseau. Garde cette invitation privée.</p>
+      <p>Scanne avec ta tablette ou ton téléphone. Garde cette invitation privée.</p>
       {#if ['localhost', '127.0.0.1'].includes(location.hostname)}<p>
           Adresse locale à cet ordinateur. Pour un iPad, ouvre le serveur avec son adresse HTTPS réseau.
         </p>{/if}
@@ -235,11 +240,18 @@
     {:else if code && !paired}
       <strong>{code}</strong>
       <p>
-        Autorise uniquement ta tablette si elle affiche ce code. Elle recevra l’image de cet onglet sans audio, les
-        notes privées et les commandes du cours et de l’enregistrement. Si la liaison directe échoue, ces données
-        transitent par le serveur Studio.
+        Autorise uniquement ta tablette si elle affiche ce code. Elle recevra l’image de {DESKTOP
+          ? 'la fenêtre Studio'
+          : 'cet onglet'} sans audio, les notes privées et les commandes du cours et de l’enregistrement. Si la liaison directe
+        échoue, ces données transitent par le serveur Studio.
       </p>
-      <button class="yes" disabled={busy} onclick={allow}>Autoriser et partager cet onglet</button>
+      {#if DESKTOP}<p>
+          En plein écran (F11), sélectionne uniquement la fenêtre Studio Tableau. Un motif coloré permet de vérifier la
+          fenêtre.
+        </p>{/if}
+      <button class="yes" disabled={busy} onclick={allow}>
+        {DESKTOP ? 'Autoriser et partager Studio' : 'Autoriser et partager cet onglet'}
+      </button>
     {/if}
     {#if paired}
       <button

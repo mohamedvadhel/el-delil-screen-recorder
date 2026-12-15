@@ -212,6 +212,7 @@
         <span>Atelier 3D · Choisis les outils sur le tableau</span>
         <button aria-pressed={finger} onclick={() => (finger = !finger)}>Doigt</button>
       {:else}
+        <button aria-pressed={finger} onclick={() => (finger = !finger)}>Doigt</button>
         {#each tools as t (t[0])}
           <button aria-pressed={mirror.tool === names[t[0]]} onclick={() => tool(t[0])}>
             {t[0] === 'v' && mirror.state.anim ? 'Manipuler' : t[1]}
@@ -238,7 +239,6 @@
         <button onclick={() => tool('g')}>Trait {mirror.width}</button>
         <button onclick={() => tool('undo')}>Annuler</button>
         <button onclick={() => tool('redo')}>Rétablir</button>
-        <button aria-pressed={finger} onclick={() => (finger = !finger)}>Doigt</button>
       {/if}
     </nav>
   {/if}
@@ -338,5 +338,23 @@
   }
   nav {
     padding-bottom: max(9px, env(safe-area-inset-bottom));
+  }
+  @media (max-height: 500px), (max-width: 560px) {
+    header,
+    nav {
+      padding: 3px 6px;
+      gap: 4px;
+      font-size: 14px;
+    }
+    header b {
+      display: none;
+    }
+    button {
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
+    .waiting h1 {
+      font-size: 16px;
+    }
   }
 </style>

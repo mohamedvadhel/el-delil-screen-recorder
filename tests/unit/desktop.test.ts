@@ -12,9 +12,9 @@ const conf = JSON.parse(read('src-tauri/tauri.conf.json')) as {
 };
 
 describe('application de bureau (Tauri)', () => {
-  it('reprend la CSP de la version web, plus le seul canal IPC de Tauri', () => {
+  it('reprend la CSP de la version web, plus l’IPC et la liaison locale du Compagnon', () => {
     expect(conf.app.security.csp).toBe(
-      CSP.replace("connect-src 'self'", "connect-src 'self' ipc: http://ipc.localhost")
+      CSP.replace("connect-src 'self'", "connect-src 'self' ipc: http://ipc.localhost ws://127.0.0.1:4174/compagnon")
     );
     expect(conf.app.security.freezePrototype).toBe(true);
     expect(conf.app.withGlobalTauri).toBe(false);

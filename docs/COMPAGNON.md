@@ -1,5 +1,7 @@
 # Compagnon pour tablette
 
+Pour Windows, Samsung et iPad, voir le [guide pas à pas du kit](ESSAI-MOBILE.md).
+
 Le professeur enregistre dans Studio Web sur ordinateur et utilise la tablette comme surface d’écriture ou comme présentateur privé. Le tableau du PC reste la référence. Les annotations terminées rejoignent l’historique et la sauvegarde du cours sur le PC. Aucun compte élève ni lien avec l’application mobile El Delil.
 
 ## Préparer le cours
@@ -28,7 +30,7 @@ La tablette affiche l’onglet entier, avec des bandes éventuelles pour respect
 
 Dans [le cours d’essai](../lessons/essai-studio.tableau.md), glisser sur le cercle de la première expérience pour orienter le champ. À courant positif et champ positif, viser le haut pour obtenir une force sortante puis le bas pour une force entrante.
 
-Pour recadrer l’expérience sur le PC, choisir **Centrer la simulation** depuis **Manipuler** ou **Présentateur**. La fenêtre présentateur de Studio de bureau propose également cette commande sur le second écran. L’appairage réseau par QR code reste propre à Studio Web.
+Pour recadrer l’expérience sur le PC, choisir **Centrer la simulation** depuis **Manipuler** ou **Présentateur**. La fenêtre présentateur de Studio de bureau propose également cette commande sur le second écran. Sur Windows, lancer Compagnon-Windows.cmd pour activer le service de liaison local.
 
 Ouvrir une étape avec une animation, par exemple le premier exercice de `lessons/plans-inclines.tableau.md`. Choisir **Manipuler** sur la tablette ou appuyer sur **V** sur le PC. Utiliser **Retour à zéro** (ou **Début** si l’axe commence à une valeur négative) pour retrouver les poignées. Les anneaux bleus de la tablette indiquent les points que le stylet peut déplacer à l’arrêt en début de parcours. Ils restent hors de l’enregistrement.
 

@@ -1,4 +1,6 @@
 /** Connexion directe ou relais de même origine si le réseau bloque WebRTC. */
+import { DESKTOP } from '../platform';
+import { checkWindow } from './window';
 interface Events {
   status: (s: string) => void;
   invite?: (url: string, image: string) => void;
@@ -49,7 +51,7 @@ export class Link {
     this.host = invite === undefined;
     this.id = invite ?? '';
     const devices = navigator.mediaDevices as MediaDevices & { setCaptureHandleConfig?: (options: object) => void };
-    if (this.host && window.top === window)
+    if (!DESKTOP && this.host && window.top === window)
       devices.setCaptureHandleConfig?.({ handle: this.captureId, permittedOrigins: [location.origin] });
     window.addEventListener('offline', this.offline);
     this.connect();
@@ -59,7 +61,7 @@ export class Link {
     this.events.status('Connexion au serveur…');
     const url = new URL('/compagnon', location.href);
     url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const socket = (this.socket = new WebSocket(url));
+    const socket = (this.socket = new WebSocket(DESKTOP ? 'ws://127.0.0.1:4174/compagnon' : url));
     socket.onopen = () =>
       this.signal({ type: this.host ? (this.id ? 'host' : 'create') : 'guest', key: this.key, id: this.id });
     let pending = Promise.resolve();
@@ -76,7 +78,9 @@ export class Link {
       if (e.code === 4000 || !this.id || this.retry > 20) {
         this.events.status(
           !this.id
-            ? 'Serveur Compagnon indisponible. Ouvre Studio avec le serveur Compagnon.'
+            ? DESKTOP
+              ? 'Lance Compagnon-Windows.cmd sur le PC puis rouvre cette fenêtre.'
+              : 'Serveur Compagnon indisponible. Ouvre Studio avec le serveur Compagnon.'
             : 'Invitation expirée ou session terminée.'
         );
         this.close();
@@ -262,9 +266,9 @@ export class Link {
   }
   async accept() {
     const stream = await navigator.mediaDevices.getDisplayMedia({
-      video: { displaySurface: 'browser', frameRate: 24 },
+      video: { displaySurface: DESKTOP ? 'window' : 'browser', frameRate: 24 },
       audio: false,
-      preferCurrentTab: true,
+      preferCurrentTab: !DESKTOP,
       selfBrowserSurface: 'include',
       surfaceSwitching: 'exclude'
     } as DisplayMediaStreamOptions);
@@ -273,8 +277,12 @@ export class Link {
     if (
       this.stopped ||
       !track ||
-      track.getSettings().displaySurface !== 'browser' ||
-      (capture.getCaptureHandle && capture.getCaptureHandle()?.handle !== this.captureId)
+      (DESKTOP
+        ? track.getSettings().displaySurface !== 'window' ||
+          !(await checkWindow(stream).catch(() => false)) ||
+          this.stopped
+        : track.getSettings().displaySurface !== 'browser' ||
+          (capture.getCaptureHandle && capture.getCaptureHandle()?.handle !== this.captureId))
     ) {
       stream.getTracks().forEach((t) => t.stop());
       throw Error('Choisis l’onglet du tableau.');
@@ -314,7 +322,7 @@ export class Link {
     this.stopped = true;
     window.removeEventListener('offline', this.offline);
     this.signal({ type: 'end' });
-    if (this.host && window.top === window)
+    if (!DESKTOP && this.host && window.top === window)
       (
         navigator.mediaDevices as MediaDevices & { setCaptureHandleConfig?: (options: object) => void }
       ).setCaptureHandleConfig?.({});

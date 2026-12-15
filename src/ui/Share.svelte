@@ -66,7 +66,7 @@
       <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}><X size={18} /></button>
     </header>
     {#if notice}<p class="msg" role="status">{notice}</p>{/if}
-    {#if !DESKTOP}
+    {#if !DESKTOP || /Windows/.test(navigator.userAgent)}
       <button
         class="item"
         onclick={() => {
@@ -77,7 +77,7 @@
         <span class="ic" aria-hidden="true"><ChevronRight size={20} /></span>
         <span class="tx">
           <b>{paired ? 'Gérer la tablette' : 'Connecter une tablette'}</b>
-          <span>Compagnon · stylet, notes et commandes privées sur le même réseau.</span>
+          <span>Compagnon · téléphone ou tablette, stylet et commandes privées.</span>
         </span>
       </button>
     {/if}

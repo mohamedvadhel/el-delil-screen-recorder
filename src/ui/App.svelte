@@ -31,7 +31,7 @@
   import RhythmDialog from './RhythmDialog.svelte';
   import { SKINS, prefs, savePrefs } from './prefs.svelte';
   import type { Input } from '../companion/protocol';
-  import { desktop, DESKTOP } from '../platform';
+  import { desktop } from '../platform';
   import type { MenuCommand } from '../platform/menu';
   import { lessonFileName, saveBlob } from './files';
   import { setLucideProps } from '@lucide/svelte/context';
@@ -219,7 +219,6 @@
   let paired = $state(false);
   let showPair = $state(false);
   async function openPair() {
-    if (DESKTOP) return;
     Pair ??= (await import('../companion/Pair.svelte')).default;
     showPair = true;
   }
