@@ -71,7 +71,8 @@ export type CurveItem =
   | { t: 'pause' };
 
 /** Blocs de sciences à analyse et rendu différés. */
-export type SciKind = 'figure' | 'circuit' | 'mecanique' | 'animation' | 'chimie' | 'genetique' | 'onde' | 'schema';
+export type SciKind =
+  'figure' | 'circuit' | 'mecanique' | 'animation' | 'chimie' | 'genetique' | 'onde' | 'schema' | 'scene3d';
 
 /** Figure de géométrie calculée (bloc @figure, analysé à la demande par src/core/figure.ts). */
 export interface FigureData {

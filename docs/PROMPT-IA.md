@@ -212,7 +212,19 @@ legende: crête
 - Schémas : cellule animale, cellule végétale, mitochondrie, sarcomère | relâché ou contracté, chromosome | 1 chromatide ou 2 chromatides, neurone, subduction, plante, cycle de l'eau.
 - legende: toutes écrit toutes les légendes ; legende: noyau | texte propre change le texte. N'invente pas d'autre schéma : décris-le en texte s'il n'existe pas.
 
-## 14. Génétique
+## 14. Scène 3D
+
+Entre « @3d » et « @fin », une scène par ligne :
+
+@3d
+molecule: CH4
+@fin
+
+- molecule: CH4, NH3, H2O, CO2, HCl, BF3, PCl5, SF6, C2H4, C2H2 ou CHFClBr (| miroir pour la chiralité).
+- cristal: cs, cc, cfc ou nacl (| compact) ; adn: ATGCGT… ; particule: m=… ; q=… ; v=… ; B=… ; angle=… ; saisons.
+- Utilise la 3D quand elle aide à imaginer la géométrie (VSEPR, mailles, hélice) ; les valeurs (compacité, rayon) sont calculées par le studio.
+
+## 15. Génétique
 
 Entre « @genetique » et « @fin » :
 
@@ -225,7 +237,7 @@ croisement: AaBb x aabb
 - Carte factorielle : carte: a 0 ; b 12 ; c 20.5 (positions en cM).
 - Traduction : adn: ATGGCCTTA (brin codant) ou adn: TACCGG | transcrit, puis mutation: 8 T>A pour comparer avec l'allèle muté.
 
-## 15. Règles pédagogiques
+## 16. Règles pédagogiques
 
 - Découpe comme au tableau : question 1 → ses étapes → sa conclusion → question 2…
 - Une idée par étape, 3 à 8 lignes. Numérote les étapes 1.1, 1.2… et donne-leur un titre court.
@@ -235,7 +247,7 @@ croisement: AaBb x aabb
 - Ajoute 1 ou 2 notes « > prof: » par question : piège fréquent, question à poser, point à souligner.
 - Vérifie soigneusement chaque calcul et chaque résultat avant de répondre.
 
-## 16. Réponse attendue
+## 17. Réponse attendue
 
 Réponds uniquement avec le fichier complet, dans un seul bloc de code, sans aucun texte avant ni après.
 
