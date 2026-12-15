@@ -56,7 +56,9 @@ pub async fn start_companion<R: Runtime>(
 /// Une seule opération fixe sur la vue principale. Aucun accès au bureau Windows,
 /// à une autre fenêtre ou à une méthode choisie par le client.
 #[tauri::command]
-pub async fn companion_frame<R: Runtime>(window: tauri::WebviewWindow<R>) -> Result<String, String> {
+pub async fn companion_frame<R: Runtime>(
+    window: tauri::WebviewWindow<R>,
+) -> Result<String, String> {
     if window.label() != "main" {
         return Err("window".into());
     }
