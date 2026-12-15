@@ -95,9 +95,9 @@ n'a ni service worker ni balise CSP : c'est Tauri qui envoie la CSP.
 
 ## Sécurité
 
-- **CSP** : celle de `src-tauri/tauri.conf.json` est celle du web plus l'IPC de Tauri
-  (`connect-src ipc: http://ipc.localhost`) ; `tests/unit/desktop.test.ts` vérifie qu'elles
-  restent identiques. Prototypes figés (`freezePrototype`), pas d'API Tauri globale.
+- **CSP** : la version de bureau ajoute uniquement l’IPC de Tauri et le WebSocket local du Compagnon
+  (`ws://127.0.0.1:4174/compagnon`). Le test `tests/unit/desktop.test.ts` vérifie ces exceptions.
+  Prototypes figés (`freezePrototype`), pas d’API Tauri globale.
 - **Droits minimaux** (`capabilities/`) : la fenêtre principale lit et écrit seulement les
   fichiers choisis dans une boîte de dialogue ou reçus au lancement. Pas de shell, pas de lecture
   de dossiers. Les vidéos passent par des commandes de l'application qui ne reçoivent que des

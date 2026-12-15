@@ -13,7 +13,7 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
   const service = spawn(process.execPath, ['scripts/companion.mjs'], {
     env: { ...process.env, PORT: '4189', HOST: '127.0.0.1', PUBLIC_ORIGIN: origin, TLS_CERT: '', TLS_KEY: '' }
   });
-  const tablet = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  const tablet = await browser.newPage({ hasTouch: true, viewport: { width: 1024, height: 768 } });
   const errors: string[] = [];
   for (const p of [tablet, pc]) p.on('pageerror', (e) => errors.push(e.message));
   try {
@@ -89,6 +89,29 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await expect(strokes).toHaveAttribute('data-strokes', '0');
     await tablet.getByRole('button', { name: 'Rétablir' }).click();
     await expect(strokes).toHaveAttribute('data-strokes', '1');
+    // Le même tableau doit recevoir les traits du doigt dans les deux orientations du téléphone.
+    const finger = tablet.getByRole('button', { name: 'Doigt' });
+    await expect(finger).toHaveAttribute('aria-pressed', 'false');
+    await finger.tap();
+    for (const size of [
+      { width: 360, height: 800 },
+      { width: 800, height: 360 }
+    ]) {
+      await tablet.setViewportSize(size);
+      await expect.poll(() => tablet.evaluate(() => document.documentElement.scrollWidth)).toBe(size.width);
+      const surface = await tablet.locator('canvas').boundingBox();
+      if (!surface) throw Error('Tableau mobile absent');
+      const point = { x: surface.x + surface.width / 2, y: surface.y + surface.height / 2 };
+      await pen.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+      for (const dx of [22, 42])
+        await pen.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...point, x: point.x + dx }] });
+      await pen.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await expect(strokes).toHaveAttribute('data-strokes', '2');
+      await pc.keyboard.press('Control+z');
+      await expect(strokes).toHaveAttribute('data-strokes', '1');
+    }
+    await tablet.setViewportSize({ width: 1024, height: 768 });
+    await finger.tap();
     await tablet.getByRole('button', { name: 'Présentateur' }).click();
     await expect(tablet.getByLabel('Notes du professeur')).toBeVisible();
     await tablet.getByRole('button', { name: 'Arrêter', exact: true }).click();

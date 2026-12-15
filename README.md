@@ -24,6 +24,8 @@ Le plan complet est dans [docs/PLAN.md](docs/PLAN.md).
 
 ## Écrire depuis une tablette
 
+Pour écrire au doigt sur Samsung ou au stylet sur iPad depuis Studio Windows, suivre le [guide du kit Windows et mobile](docs/ESSAI-MOBILE.md).
+
 Dans Studio Web, **Partager → Connecter une tablette** permet de voir le tableau du PC, écrire au stylet, consulter ses notes privées et piloter les simulations. Cette option requiert le serveur Compagnon avec WebSocket sur la même origine. Pour relier deux appareils, prévoir HTTPS et un réseau de confiance. Voir le [guide de démarrage et d’installation](docs/COMPAGNON.md).
 
 ## Démarrer
