@@ -51,7 +51,7 @@ const headers = Object.fromEntries(
     .filter((l) => l.startsWith('  ') && l.includes(': '))
     .map((l) => {
       const i = l.indexOf(':');
-      return [l.slice(0, i).trim(), l.slice(i + 2)];
+      return [l.slice(0, i).trim(), l.slice(i + 2).trim()];
     })
 );
 // Certains navigateurs ne couvrent pas WebSocket avec 'self' seul.
