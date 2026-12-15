@@ -78,3 +78,24 @@ jobs:
           releaseDraft: true
           args: ${{ matrix.args }}
           uploadWorkflowArtifacts: ${{ !startsWith(github.ref, 'refs/tags/') }}
+      - name: Préparer le kit Windows et mobile
+        if: runner.os == 'Windows' && github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $kit = "$env:RUNNER_TEMP/Compagnon"
+          node scripts/kit-mobile.mjs "$kit"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $license = Join-Path (Split-Path (Get-Command node).Source) 'LICENSE'
+          if (Test-Path $license) { Copy-Item $license "$kit/runtime/LICENSE.txt" }
+          else { Invoke-WebRequest "https://raw.githubusercontent.com/nodejs/node/$(node -v)/LICENSE" -OutFile "$kit/runtime/LICENSE.txt" }
+          $exe = Get-ChildItem 'src-tauri/target/release/bundle/nsis/*setup.exe' | Select-Object -First 1
+          if (!$exe) { throw "Installateur Windows absent" }
+          Copy-Item $exe.FullName "$kit/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: runner.os == 'Windows' && github.event_name == 'workflow_dispatch'
+        with:
+          name: Studio-Windows-et-Compagnon
+          path: ${{ runner.temp }}/Compagnon/
+          if-no-files-found: error
