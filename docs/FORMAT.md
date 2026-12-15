@@ -239,6 +239,28 @@ Un bloc `@chimie` enchaîne des éléments, chacun tracé à son tour (arrêt à
 - **Formule semi-développée** : `formule: CH3-CH(OH)-CH3 | nom` ; `-`, `=` et `#` pour les liaisons simple, double et triple ; entre parenthèses après un groupe, une ramification (la première en dessous, la seconde au-dessus ; `(=O)` pour une double liaison). `groupe: C O | ester` entoure les groupes d'atomes nommés et écrit la famille.
 - **Montages** : `montage: dosage` (potence, burette graduée, bécher, agitateur magnétique, pH-mètre), `montage: pile` (deux demi-piles, pont salin, résistance, sens des électrons et du courant), `montage: reflux` (chauffe-ballon, ballon, réfrigérant à boules). Les lignes qui suivent changent les légendes : `burette`, `titrant`, `becher`, `agitateur`, `phmetre` ; `anode`, `cathode`, `solution1`, `solution2` (formules) ; `ballon`, `refrigerant`, `chauffe`, `eau`. Les formules d'une légende s'écrivent entre `$…$`.
 
+## Ondes et optique
+
+```
+@onde
+corde: lambda=0.4 m ; v=2 m/s ; t=0.5 s
+point: M 0.6 m
+pause
+diffraction: lambda=633 nm ; a=0.1 mm ; D=2 m
+pause
+lentille: f=10 cm ; objet=-30 cm ; h=2 cm
+@fin
+```
+
+Un bloc `@onde` (ou `@optique`) enchaîne des schémas calculés, chacun suivi de ses résultats et tracé à son tour (arrêt à chaque `pause`). Les paramètres s'écrivent `nom=valeur`, séparés par `;` ; les valeurs acceptent une unité (`nm`, `µm` ou `um`, `mm`, `cm`, `m`, `km`, `s`, `ms`, `m/s`, `Hz`, `kHz`, `°`), convertie dans le Système international.
+
+- **Corde** : `corde: lambda=… ; v=… ; t=…` dessine l'onde progressive à la date t (par défaut deux périodes), sa source S, le front et la célérité, et cote une longueur d'onde. `point: M 0.6 m` place un point à la distance SM de la source ; le studio écrit la période T = λ/v, le retard τ = SM/v et précise si M vibre en phase ou en opposition de phase avec S. `longueur=` fixe la longueur de corde dessinée.
+- **Cuve à ondes** : `cuve: lambda=1 cm ; n=5` (rides circulaires vues de dessus, de 1 à 12) ; `f=20 Hz` ajoute la célérité v = λf.
+- **Diffraction** : `diffraction: lambda=… ; a=… ; D=…` (ou `fente:`) dessine le laser, la fente, l'écart angulaire θ et la tache centrale ; le studio calcule θ = λ/a et la largeur L = 2λD/a.
+- **Prisme** : `prisme: A=60 ; i=50` (angles en degrés) trace la dispersion de la lumière blanche par un verre flint, rayon par rayon, du rouge au violet.
+- **Réfraction** : `refraction: n1=1 ; n2=1.5 ; i=30` trace les rayons incident, réfléchi et réfracté avec la normale et les angles ; au-delà de l'angle limite, le studio annonce la réflexion totale. `milieu1=` et `milieu2=` nomment les milieux.
+- **Lentille mince** : `lentille: f=10 cm ; objet=-30 cm ; h=2 cm` (distance focale f', positive pour une lentille convergente, négative pour une divergente ; position algébrique de l'objet, négative avant la lentille ; hauteur de l'objet). Le studio trace les trois rayons particuliers et l'image A'B' (prolongements en pointillés pour une image virtuelle), puis écrit la relation de conjugaison, le grandissement γ et la nature de l'image.
+
 ## Génétique
 
 ```

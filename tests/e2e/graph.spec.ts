@@ -274,3 +274,38 @@ test('génétique : échiquier calculé et arbre généalogique', async ({ page 
   await expect(card.getByRole('img', { name: 'Arbre généalogique' }).locator('.gen-sym')).toHaveCount(3);
   await expect(card.locator('.h')).toHaveCount(0);
 });
+
+test('optique : image par une lentille calculée et tracée', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: 'optique.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      [
+        '---',
+        'titre: Lentille convergente',
+        '---',
+        '::: etape 1 Construction',
+        '@onde',
+        'lentille: f=10 cm ; objet=-30 cm ; h=2 cm',
+        'pause',
+        'prisme: A=60 ; i=50',
+        '@fin',
+        ':::'
+      ].join('\n')
+    )
+  });
+  await page.keyboard.press('k');
+  const dialog = page.getByRole('dialog', { name: 'Rythme d’écriture et pauses' });
+  await dialog.getByRole('button', { name: 'Sans pause' }).click();
+  await dialog.getByRole('button', { name: 'Très rapide' }).click();
+  await page.keyboard.press('Escape');
+  await openStep(page, 0);
+  const card = page.locator('.card.live');
+  await expect(page.locator('.stat')).toContainText('arrêt marqué', { timeout: 20_000 });
+  await expect(card.getByRole('img', { name: 'Construction de l’image par une lentille mince' })).toBeVisible();
+  await expect(card.locator('.ond-n').first()).toContainText('15');
+  await page.keyboard.press('f');
+  await expect(page.locator('.stat')).toContainText('terminée');
+  await expect(card.getByRole('img', { name: /Dispersion/ })).toBeVisible();
+  await expect(card.locator('.h')).toHaveCount(0);
+});

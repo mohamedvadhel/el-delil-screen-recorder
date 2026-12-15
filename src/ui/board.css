@@ -890,6 +890,12 @@ body.cam .pause-badge {
   font-size: 0.85em;
 }
 
+/* ondes et optique : résultats sous le schéma */
+.ond-n {
+  text-align: center;
+  margin: 0.2em 0 0.8em;
+}
+
 /* génétique : échiquier, arbre généalogique, carte factorielle, traduction */
 .gen-e,
 .gen-t {

@@ -68,6 +68,11 @@ const commands: Completion[] = [
     detail: 'échiquier de croisement, arbre généalogique, carte, traduction',
     type: 'keyword'
   }),
+  snippetCompletion('@onde\n${lentille}: f=${10cm} ; objet=${-30cm}\n@fin', {
+    label: '@onde',
+    detail: 'corde, cuve à ondes, diffraction, prisme, réfraction, lentille',
+    type: 'keyword'
+  }),
   snippetCompletion('@fin', {
     label: '@fin',
     detail: 'fin du bloc (tableau, courbe, figure, circuit…)',
