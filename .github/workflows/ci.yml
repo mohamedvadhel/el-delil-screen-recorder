@@ -153,3 +153,12 @@ jobs:
           7z x $setup.FullName "-o$dir/extrait" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tests/desktop/wifi.mjs "$dir/extrait/mobile"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $runtime = "${env:ProgramFiles(x86)}/Microsoft/EdgeWebView/Application/*/msedgewebview2.exe"
+          if (!(Test-Path $runtime)) {
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile "$dir/webview.exe"
+            if ((Get-AuthenticodeSignature "$dir/webview.exe").Status -ne 'Valid') { throw "Signature WebView2 invalide" }
+            Start-Process "$dir/webview.exe" -ArgumentList '/silent','/install' -Wait
+          }
+          Get-ChildItem $runtime | Select-Object Name,VersionInfo
+          node tests/desktop/webview-wifi.mjs "$dir/extrait/studio-tableau.exe"

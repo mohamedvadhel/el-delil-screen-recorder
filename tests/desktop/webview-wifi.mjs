@@ -11,14 +11,24 @@ const app = spawn(resolve(process.argv[2]), [], {
     WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9338 --remote-debugging-address=127.0.0.1'
   }
 });
+app.on('exit', (code) => console.log('Studio terminé', code));
+app.stderr.on('data', (data) => console.log(String(data).slice(0, 300)));
 let browser, mobile;
 try {
   for (let i = 0; i < 40 && !browser; i++) {
     await delay(500);
-    browser = await chromium.connectOverCDP('http://127.0.0.1:9338', { timeout: 2000 }).catch(() => undefined);
+    if (app.exitCode !== null) break;
+    try {
+      const info = await (await fetch('http://127.0.0.1:9338/json/version')).json();
+      browser = await chromium.connectOverCDP(info.webSocketDebuggerUrl, { timeout: 5000, noDefaults: true });
+    } catch (e) {
+      if (i === 39 || i === 10) console.log(e.message.slice(0, 250));
+    }
   }
   assert.ok(browser, 'WebView2 indisponible');
-  const pc = browser.contexts()[0].pages()[0];
+  const ctx = browser.contexts()[0];
+  const pc = ctx.pages()[0] ?? (await ctx.waitForEvent('page', { timeout: 10000 }));
+  await ctx.grantPermissions(['local-network-access'], { origin: 'http://tauri.localhost' }).catch(() => {});
   pc.setDefaultTimeout(15000);
   await pc.getByRole('button', { name: 'Partager', exact: true }).waitFor();
   await pc.keyboard.press('Space');
@@ -32,7 +42,13 @@ try {
   const code = await phone.locator('strong').textContent();
   assert.ok(code && code === (await pc.locator('dialog[open] strong').textContent()), 'Codes différents');
   await pc.getByText('Autoriser et partager Studio').click();
-  await phone.locator('nav').waitFor();
+  await phone
+    .locator('nav')
+    .waitFor()
+    .catch(async (err) => {
+      console.log('État du PC', await pc.locator('dialog[open] [role=status]').allTextContents());
+      throw err;
+    });
   await phone.locator('.waiting').waitFor({ state: 'hidden' });
   await pc.keyboard.press('d');
   await phone.getByRole('button', { name: 'Doigt' }).tap();
