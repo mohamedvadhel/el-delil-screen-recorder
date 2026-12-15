@@ -25,7 +25,8 @@
 //   La sélection et la restitution des huit mesures portent ce total à environ 349,8 Ko gzip.
 //   Les cinq expériences de 7e et leurs commandes ajoutent environ 1,5 Ko gzip à la demande.
 //   Les six modèles de physique et le masquage de la courbe de force ajoutent environ 2,3 Ko gzip).
-// - Compagnon : 9 Ko distincts pour le client tablette, l’appairage et WebRTC,
+// - Compagnon : 12 Ko distincts pour le client tablette, l’appairage et WebRTC,
+//   dont 3 Ko pour le cadrage tactile, le pincement, les outils et le retour du PC.
 //   chargés uniquement à l’ouverture de cette fonction. Les budgets de Studio restent inchangés.
 // - CSS : 30 Ko.
 // « Au démarrage » = les fichiers cités par dist/index.html (script et modulepreload).
@@ -35,7 +36,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const KO = 1024;
-const BUDGETS = { app: 125 * KO, katex: 80 * KO, lazy: 355 * KO, companion: 9 * KO, css: 30 * KO };
+const BUDGETS = { app: 125 * KO, katex: 80 * KO, lazy: 355 * KO, companion: 12 * KO, css: 30 * KO };
 const LAZY_FILE = 130 * KO;
 const NAMES = {
   app: 'JS au démarrage (hors KaTeX)',

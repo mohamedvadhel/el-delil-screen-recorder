@@ -40,7 +40,7 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await pc.getByText('Autoriser et partager cet onglet').click();
     await expect(tablet.getByRole('button', { name: 'Présentateur' })).toBeVisible({ timeout: 20000 });
     await expect(tablet.locator('.waiting')).toHaveCount(0, { timeout: 12000 });
-    await pc.keyboard.press('d');
+    await tablet.getByRole('button', { name: 'Stylo', exact: true }).tap();
     await expect(tablet.getByRole('button', { name: 'Stylo' })).toHaveAttribute('aria-pressed', 'true');
     await tablet.getByRole('button', { name: 'Couleur 2' }).click();
     await expect(tablet.getByRole('button', { name: 'Couleur 2' })).toHaveAttribute('aria-pressed', 'true');
@@ -52,7 +52,7 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await tablet.bringToFront();
     const box = await tablet.locator('canvas').boundingBox();
     if (!box) throw Error('Tableau absent');
-    const x = box.width / 2,
+    const x = box.x + box.width / 2,
       y = box.y + box.height / 2;
     const pen = await tablet.context().newCDPSession(tablet);
     await pen.send('Input.dispatchMouseEvent', {
@@ -91,14 +91,14 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await expect(strokes).toHaveAttribute('data-strokes', '1');
     // Le même tableau doit recevoir les traits du doigt dans les deux orientations du téléphone.
     const finger = tablet.getByRole('button', { name: 'Doigt' });
-    await expect(finger).toHaveAttribute('aria-pressed', 'false');
-    await finger.tap();
+    await expect(finger).toHaveAttribute('aria-pressed', 'true');
     for (const size of [
       { width: 360, height: 800 },
       { width: 800, height: 360 }
     ]) {
       await tablet.setViewportSize(size);
       await expect.poll(() => tablet.evaluate(() => document.documentElement.scrollWidth)).toBe(size.width);
+      await expect(tablet.locator('.viewport')).toHaveAttribute('data-width', String(size.width));
       const surface = await tablet.locator('canvas').boundingBox();
       if (!surface) throw Error('Tableau mobile absent');
       const point = { x: surface.x + surface.width / 2, y: surface.y + surface.height / 2 };
@@ -331,6 +331,7 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await tablet.getByRole('slider', { name: /zoom/i }).fill('125');
     await expect(a.getByRole('slider', { name: /Paramètre zoom/ })).toHaveValue('125');
     await tablet.getByRole('button', { name: 'Tableau', exact: true }).click();
+    await expect(tablet.locator('canvas')).toBeVisible();
     const canvas = await tablet.locator('canvas').boundingBox();
     const scene = await a.locator('.orbit').boundingBox();
     if (!canvas || !scene) throw Error('Scène 3D absente');

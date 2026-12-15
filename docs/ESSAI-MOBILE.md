@@ -11,10 +11,16 @@
 1. Garder Studio visible. Avant de filmer, ouvrir **Partager → Connecter un appareil**. Si Windows demande un accès au réseau pour Studio ou Node.js, l’autoriser uniquement sur les réseaux privés.
 2. Scanner le QR code avec l’appareil photo. Ouvrir le lien dans Chrome sur Samsung ou Safari sur iPad. Il expire après deux minutes. Vérifier les six chiffres des deux écrans.
 3. S’ils correspondent, cliquer sur **Autoriser et partager Studio**. Le tableau apparaît sur le mobile sans sélecteur de fenêtre. Le plein écran est facultatif.
-4. Tourner le téléphone en paysage. Dans **Tableau**, activer **Doigt** pour écrire au doigt. Avec un Apple Pencil ou un S Pen compatible, laisser **Doigt** désactivé.
-5. Presser **D** sur le PC puis écrire dans l’image du cours sur le mobile. Essayer **Ctrl+Z** pour annuler le trait, puis **H** pour surligner.
+4. Tourner le téléphone en paysage. Dans **Tableau**, choisir **Stylo** en bas. **Doigt** est activé au départ. Le désactiver pour ne garder que le stylet si la paume gêne. Si le cours est encore vide, choisir **Commencer le cours** ou **Ouvrir une page blanche**.
+5. Écrire dans la zone du tableau. Le compteur **✓** indique le nombre de tracés confirmés sur le PC. Choisir **Surligneur** et tracer sous une phrase. Essayer **Ctrl+Z** sur le PC ou **••• → Annuler** sur le mobile.
 6. Sur le mobile, essayer **Manipuler → Centrer la simulation** puis déplacer la poignée du cercle pour modifier l’angle du champ. Faire défiler la barre du bas horizontalement pour voir les autres commandes. **Présentateur** permet de piloter l’animation et les étapes.
 7. Lancer l’enregistrement sur le PC après l’essai. À la fin, choisir **Quitter** sur le téléphone ou **Partager → Gérer la tablette → Déconnecter la tablette** sur le PC.
+
+## Agrandir ou déplacer le tableau
+
+- Écarter deux doigts ou toucher **+** pour agrandir sur le téléphone ou la tablette. Pincer ou toucher **−** pour réduire. Le grossissement va de 100 à 500 %. Faire glisser deux doigts pour déplacer la vue agrandie. Toucher le pourcentage pour revenir à 100 %.
+- Le cadrage mobile reste privé. Pour agrandir aussi sur le PC et dans la vidéo, utiliser **••• → Loupe PC** dans le cours. Toucher à nouveau pour revenir à la taille normale.
+- **•••** déplie les outils du bas, notamment **Flèche**, **Cercle**, **Cadre**, les couleurs, la largeur du trait, la page blanche et l’historique. Les menus généraux de Windows restent sur le PC.
 
 ## Si le téléphone ne charge pas la page
 

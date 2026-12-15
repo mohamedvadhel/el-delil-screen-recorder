@@ -73,7 +73,25 @@
     const geometry = scene ? JSON.stringify([view, scene.getBoundingClientRect()]) : '';
     const stable = geometry !== '' && geometry === layout;
     layout = geometry;
+    const sheet = atelier() ? null : stage?.getBoundingClientRect();
+    const bar = stage?.parentElement?.querySelector('.inkbar')?.getBoundingClientRect();
+    const area = sheet
+      ? {
+          x: sheet.left,
+          y: sheet.top,
+          width:
+            bar && bar.left > sheet.left + sheet.width / 2 ? Math.min(sheet.right, bar.left) - sheet.left : sheet.width,
+          height: sheet.height
+        }
+      : { x: 0, y: 0, width: innerWidth, height: innerHeight };
     const snapshot: Mirror = {
+      area,
+      strokes: ink.strokes,
+      page: ink.page,
+      zoom: ink.zoom,
+      canUndo: ink.canUndo,
+      canRedo: ink.canRedo,
+      empty: !ink.page && !atelier() && !stage?.querySelector('[data-anchor]'),
       workshop: !!atelier(),
       bounds: '0 0 ' + innerWidth + ' ' + innerHeight,
       handles:
@@ -117,7 +135,11 @@
           else gesture = beginGesture(target, x, y);
           return;
         }
-        if (target?.closest('.card.live .anim') && stage.contains(target)) gesture = beginGesture(target, x, y);
+        if (target?.closest('.card.live .anim') && stage.contains(target)) {
+          const button = target.closest<HTMLButtonElement>('.anim-ui button');
+          if (button) button.click();
+          else gesture = beginGesture(target, x, y);
+        }
       } else {
         gesture?.move(x, y);
         if (m.phase === 'up') cancel();
@@ -192,6 +214,7 @@
       message = 'Utilise Chrome ou Edge avec HTTPS.';
       return;
     }
+    let initial = true;
     link = new Link({
       status: (s) => (message = s),
       invite: (u, i, others) => {
@@ -210,6 +233,8 @@
         last = '';
         clearInterval(timer);
         if (v) {
+          if (initial && !atelier() && ink.tool === 'none' && !board.anim) control({ type: 'tool', key: 'd' });
+          initial = false;
           onshow(false);
           publish();
           timer = window.setInterval(publish, 80);

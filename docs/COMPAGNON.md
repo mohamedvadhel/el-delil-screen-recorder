@@ -9,7 +9,7 @@ Le professeur enregistre dans Studio Web sur ordinateur et utilise la tablette c
 1. Ouvrir l’adresse HTTPS du serveur Compagnon dans Chrome ou Edge sur l’ordinateur. Charger le cours et afficher la première étape.
 2. Avant d’enregistrer, choisir **Partager → Connecter une tablette**. Scanner le QR code avec l’appareil photo de l’iPad, puis ouvrir le lien dans Safari. Le lien temporaire peut aussi être copié sur un appareil de confiance.
 3. Vérifier que les six chiffres sont identiques. Sur le PC, choisir **Autoriser et partager cet onglet** puis sélectionner l’onglet Studio actuel. Seul l’onglet du tableau doit être partagé. Aucune piste audio n’est transmise à la tablette.
-4. Sur la tablette, choisir **Stylo**, puis écrire dans la zone du cours. Le tracé apparaît d’abord localement, puis dans l’image du PC. L’option **Doigt** est désactivée au départ pour éviter les traits de paume. La garder désactivée avec l’Apple Pencil.
+4. Sur la tablette, choisir **Stylo**, puis écrire dans la zone du cours. Le tracé apparaît d’abord localement, puis dans l’image du PC. L’option **Doigt** est activée au départ. La désactiver avec l’Apple Pencil pour éviter les traits de paume.
 5. Démarrer l’enregistrement sur le PC comme d’habitude. Le navigateur peut demander une seconde sélection d’onglet. Choisir à nouveau Studio. Le microphone se configure dans l’enregistreur du PC.
 6. Sur la tablette, ouvrir **Présentateur** pour voir les notes, terminer une étape, passer à la suivante, piloter l’animation active ou mettre la vidéo en pause. Revenir à **Tableau** pour annoter. Les notes et les commandes de la tablette restent hors du cadre filmé.
 7. Après la séance, choisir **Quitter** sur la tablette ou **Partager → Gérer la tablette → Déconnecter la tablette** sur le PC. L’arrêt du partage d’onglet du Compagnon ferme aussi la liaison.
@@ -24,7 +24,7 @@ Le professeur enregistre dans Studio Web sur ordinateur et utilise la tablette c
 | J, virgule, point, U, 0 | Lecture, pas à pas, ralenti, retour au début de l’animation |
 | Espace, F | Progresser ou terminer l’étape |
 
-La tablette affiche l’onglet entier, avec des bandes éventuelles pour respecter ses proportions. Les gestes sont convertis en fractions de l’image. Les boutons et les menus du PC ne sont pas cliquables à travers la vidéo. Les curseurs et boutons du présentateur sont accessibles sur la tablette. Les images de rappel y sont numérotées. Pour écrire sans décalage, laisser le tableau se stabiliser après un changement de page ou un défilement.
+La tablette cadre le tableau. Pincer à deux doigts ou utiliser **−** et **+** pour le zoom local. Toucher le pourcentage pour recentrer. **•••** affiche les outils supplémentaires. Les gestes sont convertis en fractions de l’image. Les boutons et les menus du PC ne sont pas cliquables à travers la vidéo. Les curseurs et boutons du présentateur sont accessibles sur la tablette. Les images de rappel y sont numérotées. Pour écrire sans décalage, laisser le tableau se stabiliser après un changement de page ou un défilement.
 
 ### Manipuler une simulation avec le stylet
 

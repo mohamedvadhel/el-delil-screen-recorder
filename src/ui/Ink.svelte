@@ -693,6 +693,11 @@
     if (editing) return;
     const tool = TOOLS.find((t) => t.key.toLowerCase() === k);
     if (tool) ink.tool = tool.id;
+    else if (k === 'z' && !ink.page) toggleZoom();
+    else if (k === 'w') void togglePage();
+    else if (k === 'new-page' && ink.page) newPage();
+    else if (k === 'prev-page' && ink.page > 1) void showPage(ink.page - 1);
+    else if (k === 'next-page' && ink.page && ink.page < ink.pages) void showPage(ink.page + 1);
     else if (k === 'undo') undo();
     else if (k === 'redo') redo();
     else if (k === 'g') cycleWidth();

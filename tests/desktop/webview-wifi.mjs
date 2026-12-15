@@ -1,3 +1,4 @@
+import { gestures } from './mobile-gestures.mjs';
 // Le PC pilote la vraie fenêtre de Studio via les contrôles d’accessibilité Windows.
 import { spawn, execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
@@ -21,25 +22,7 @@ try {
   ui('accept');
   await phone.locator('nav').waitFor();
   await phone.locator('.waiting').waitFor({ state: 'hidden' });
-  await phone.getByRole('button', { name: 'Stylo' }).tap();
-  await phone.getByRole('button', { name: 'Doigt' }).tap();
-  await phone.locator('button[aria-pressed="true"]').filter({ hasText: 'Stylo' }).waitFor();
-  const area = await phone.locator('canvas').boundingBox();
-  const touch = await phone.context().newCDPSession(phone);
-  for (const [type, dx] of [
-    ['touchStart', 0],
-    ['touchMove', 20],
-    ['touchMove', 70],
-    ['touchEnd', null]
-  ]) {
-    await touch.send('Input.dispatchTouchEvent', {
-      type,
-      touchPoints: dx === null ? [] : [{ x: area.x + area.width / 2 + dx, y: area.y + area.height / 2 }]
-    });
-  }
-  await phone.getByRole('button', { name: 'Annuler' }).tap();
-  await phone.getByRole('button', { name: 'Quitter' }).tap();
-  console.log('WebView2 vérifié sans plein écran : tableau, geste tactile et annulation.');
+  await gestures(phone);
 } finally {
   await mobile?.close();
 

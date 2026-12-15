@@ -3,6 +3,13 @@ import type { Tool, InkColor, WidthId } from '../ink/model';
 
 export interface Mirror {
   workshop?: boolean;
+  area: import('./zoom').Area;
+  strokes: number;
+  empty: boolean;
+  page: number;
+  zoom: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
   state: PresenterState;
   tool: Tool;
   color: InkColor;
@@ -40,7 +47,10 @@ export const tools = [
   ['h', 'Surligneur'],
   ['e', 'Gomme'],
   ['l', 'Laser'],
-  ['v', 'Pointeur']
+  ['v', 'Pointeur'],
+  ['a', 'Flèche'],
+  ['o', 'Cercle'],
+  ['q', 'Cadre']
 ] as const;
 const unit = (n: unknown) => typeof n === 'number' && n >= 0 && n <= 1;
 export function validInput(value: unknown): value is Input {
@@ -57,7 +67,20 @@ export function validInput(value: unknown): value is Input {
         typeof m.view === 'string'
       );
     case 'tool':
-      return [...tools.map((t) => t[0]), '1', '2', '3', 'g', 'undo', 'redo'].includes(m.key);
+      return [
+        ...tools.map((t) => t[0]),
+        '1',
+        '2',
+        '3',
+        'g',
+        'undo',
+        'redo',
+        'z',
+        'w',
+        'next-page',
+        'prev-page',
+        'new-page'
+      ].includes(m.key);
     case 'cmd':
       return commands.includes(m.cmd);
     case 'anim':
