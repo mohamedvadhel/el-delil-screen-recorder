@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      wifi_only:
+        description: Tester seulement le kit Windows
+        type: boolean
+        default: false
       windows_run:
         description: Compilation Windows de la même branche à vérifier (facultatif)
         required: false
@@ -15,11 +19,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ inputs.wifi_only || false }}
   cancel-in-progress: true
 
 jobs:
   quality:
+    if: inputs.wifi_only != true
     name: Qualité, tests et build
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -53,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: quality
-    if: ${{ !cancelled() && (needs.quality.result == 'success' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ inputs.wifi_only != true && !cancelled() && (needs.quality.result == 'success' || github.event_name == 'workflow_dispatch') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -78,7 +83,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     needs: quality
-    if: ${{ !cancelled() && (needs.quality.result == 'success' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ inputs.wifi_only != true && !cancelled() && (needs.quality.result == 'success' || github.event_name == 'workflow_dispatch') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

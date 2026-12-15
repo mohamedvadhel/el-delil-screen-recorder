@@ -1,6 +1,6 @@
 // Test isolé du binaire de production sur le runner Windows. Seule cette instance
 // de test active le débogage local de WebView2. Aucun lien ni code dans les logs.
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { resolve } from 'node:path';
@@ -8,7 +8,8 @@ import { strict as assert } from 'node:assert';
 const app = spawn(resolve(process.argv[2]), [], {
   env: {
     ...process.env,
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9338 --remote-debugging-address=127.0.0.1'
+    WEBVIEW2_USER_DATA_FOLDER: resolve(process.env.RUNNER_TEMP, 'StudioTest'),
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9338'
   }
 });
 app.on('exit', (code) => console.log('Studio terminé', code));
@@ -19,10 +20,23 @@ try {
     await delay(500);
     if (app.exitCode !== null) break;
     try {
-      const info = await (await fetch('http://127.0.0.1:9338/json/version')).json();
+      const info = await (await fetch('http://localhost:9338/json/version')).json();
       browser = await chromium.connectOverCDP(info.webSocketDebuggerUrl, { timeout: 5000, noDefaults: true });
     } catch (e) {
-      if (i === 39 || i === 10) console.log(e.message.slice(0, 250));
+      if (i === 39 || i === 10) {
+        console.log(e.message.slice(0, 250), e.cause?.code);
+        console.log(
+          execFileSync(
+            'powershell.exe',
+            [
+              '-NoProfile',
+              '-Command',
+              `Get-Process -Id ${app.pid} | Select-Object ProcessName, MainWindowTitle, Responding; Get-CimInstance Win32_Process -Filter "ParentProcessId=${app.pid}" |Select-Object Name,@{n='TestPort';e={$_.CommandLine -like '*9338*'}} | Format-List`
+            ],
+            { encoding: 'utf8' }
+          )
+        );
+      }
     }
   }
   assert.ok(browser, 'WebView2 indisponible');
