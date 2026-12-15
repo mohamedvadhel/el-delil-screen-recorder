@@ -49,18 +49,23 @@ export function renderScene(items: readonly SceneItem[], aria: string, cls: stri
       continue;
     }
     const s = layer(it.color);
+    if ((it.t === 'path' || it.t === 'vec') && it.rgb) {
+      s.style.color = it.rgb;
+      s.style.stroke = it.rgb;
+    }
     switch (it.t) {
-      case 'path':
+      case 'path': {
         // hachures : segments séparés, deux points par trait
-        s.append(
-          path(
-            it.style === 'hatch'
-              ? it.pts.map((p, i) => `${i % 2 ? 'L' : 'M'}${f(P(p)[0])} ${f(P(p)[1])}`).join('')
-              : poly(it.pts, it.closed),
-            it.style
-          )
+        const el = path(
+          it.style === 'hatch'
+            ? it.pts.map((p, i) => `${i % 2 ? 'L' : 'M'}${f(P(p)[0])} ${f(P(p)[1])}`).join('')
+            : poly(it.pts, it.closed),
+          it.style
         );
+        if (it.width) el.style.strokeWidth = String(it.width);
+        s.append(el);
         break;
+      }
       case 'circle': {
         const [cx, cy] = P(it.c);
         const r = it.r * k;

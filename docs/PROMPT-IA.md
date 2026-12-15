@@ -185,7 +185,21 @@ initial: 0.02 ; 0 ; 0
 - Formule semi-développée : formule: CH3-CH(OH)-CH3 | propan-2-ol, puis groupe: OH | hydroxyle.
 - Montages : montage: dosage, montage: pile ou montage: reflux, avec des légendes (burette: soude, $c_B = 0{,}10$ mol/L).
 
-## 12. Génétique
+## 12. Ondes et optique
+
+Entre « @onde » et « @fin », un élément par ligne, paramètres « nom=valeur » séparés par « ; », unités acceptées :
+
+@onde
+lentille: f=10 cm ; objet=-30 cm ; h=2 cm
+@fin
+
+- Corde : corde: lambda=0.4 m ; v=2 m/s ; t=0.5 s, puis point: M 0.6 m (le studio calcule T, les retards et les phases).
+- Cuve à ondes : cuve: lambda=1 cm ; n=5 ; f=20 Hz.
+- Diffraction : diffraction: lambda=633 nm ; a=0.1 mm ; D=2 m (θ et L calculés).
+- Prisme : prisme: A=60 ; i=50. Réfraction : refraction: n1=1 ; n2=1.5 ; i=30.
+- Lentille : lentille: f=10 cm ; objet=-30 cm ; h=2 cm (objet négatif avant la lentille, f négatif pour une divergente). Ne recalcule pas toi-même l'image : le studio l'écrit.
+
+## 13. Génétique
 
 Entre « @genetique » et « @fin » :
 
@@ -198,17 +212,17 @@ croisement: AaBb x aabb
 - Carte factorielle : carte: a 0 ; b 12 ; c 20.5 (positions en cM).
 - Traduction : adn: ATGGCCTTA (brin codant) ou adn: TACCGG | transcrit, puis mutation: 8 T>A pour comparer avec l'allèle muté.
 
-## 13. Règles pédagogiques
+## 14. Règles pédagogiques
 
 - Découpe comme au tableau : question 1 → ses étapes → sa conclusion → question 2…
 - Une idée par étape, 3 à 8 lignes. Numérote les étapes 1.1, 1.2… et donne-leur un titre court.
 - Justifie chaque passage (théorème utilisé, propriété, hypothèse de récurrence…).
 - Détaille les calculs ligne par ligne avec des calculs alignés.
-- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie un schéma (@circuit) pour tout exercice d'électricité et un schéma (@mecanique) pour tout exercice de mécanique, un échiquier ou un arbre (@genetique) pour tout exercice de génétique.
+- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie un schéma (@circuit) pour tout exercice d'électricité et un schéma (@mecanique) pour tout exercice de mécanique, un échiquier ou un arbre (@genetique) pour tout exercice de génétique, un schéma (@onde) pour tout exercice d'ondes ou d'optique.
 - Ajoute 1 ou 2 notes « > prof: » par question : piège fréquent, question à poser, point à souligner.
 - Vérifie soigneusement chaque calcul et chaque résultat avant de répondre.
 
-## 14. Réponse attendue
+## 15. Réponse attendue
 
 Réponds uniquement avec le fichier complet, dans un seul bloc de code, sans aucun texte avant ni après.
 

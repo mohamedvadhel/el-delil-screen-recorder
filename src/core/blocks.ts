@@ -10,7 +10,9 @@ const SCI: Readonly<Record<string, SciKind>> = {
   animation: 'animation',
   chimie: 'chimie',
   genetique: 'genetique',
-  génétique: 'genetique'
+  génétique: 'genetique',
+  onde: 'onde',
+  optique: 'onde'
 };
 import type { Block, CurveItem, Diagnostic, MathRow, SciKind, SignSlot, TableRow, VarPoint, VarValue } from './types';
 
@@ -362,7 +364,9 @@ export function parseBlocks(src: string[], first: number, diag: Diagnostic[]): B
       continue;
     }
     const g =
-      /^@(tableau|courbe|graphe|figure|circuit|mecanique|mécanique|animation|chimie|genetique|génétique)\b/i.exec(t);
+      /^@(tableau|courbe|graphe|figure|circuit|mecanique|mécanique|animation|chimie|genetique|génétique|onde|optique)\b/i.exec(
+        t
+      );
     if (g) {
       flushP();
       flushL();

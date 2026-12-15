@@ -12,7 +12,9 @@
 //   courbes de physique : le rendu des figures devient un fichier à part et l'analyse des cours,
 //   copiée dans le worker d'analyse, grandit avec chaque nouveau bloc ; 320 Ko pour les blocs de sciences :
 //   circuit, mécanique, puis chimie, génétique, ondes et schémas, 3 à 6 Ko chacun, chargés seulement par un
-//   cours qui les contient, plus leur moteur de scène commun) ;
+//   cours qui les contient, plus leur moteur de scène commun ; 360 Ko à partir des ondes et de l'optique,
+//   pour la fin du plan de sciences : schémas de SVT (~10 Ko), moteur 3D WebGL maison (~12 Ko) et blocs de
+//   prépa (~10 Ko), chacun chargé seulement par le cours qui l'utilise, rien au démarrage) ;
 // - CSS : 30 Ko.
 // « Au démarrage » = les fichiers cités par dist/index.html (script et modulepreload).
 // Le code de l'application de bureau (Tauri) ne doit pas se retrouver dans le paquet web.
@@ -21,7 +23,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const KO = 1024;
-const BUDGETS = { app: 125 * KO, katex: 80 * KO, lazy: 320 * KO, css: 30 * KO };
+const BUDGETS = { app: 125 * KO, katex: 80 * KO, lazy: 360 * KO, css: 30 * KO };
 const LAZY_FILE = 130 * KO;
 const NAMES = {
   app: 'JS au démarrage (hors KaTeX)',
