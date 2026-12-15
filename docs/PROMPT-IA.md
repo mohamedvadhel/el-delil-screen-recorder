@@ -185,17 +185,30 @@ initial: 0.02 ; 0 ; 0
 - Formule semi-développée : formule: CH3-CH(OH)-CH3 | propan-2-ol, puis groupe: OH | hydroxyle.
 - Montages : montage: dosage, montage: pile ou montage: reflux, avec des légendes (burette: soude, $c_B = 0{,}10$ mol/L).
 
-## 12. Règles pédagogiques
+## 12. Génétique
+
+Entre « @genetique » et « @fin » :
+
+@genetique
+croisement: AaBb x aabb
+@fin
+
+- Croisement : croisement: AaBb x aabb (deux lettres par gène, au plus trois gènes) ; gènes liés : croisement: AB/ab x ab/ab puis recombinaison: 20 (en %) ; lié à X : croisement: XAXa x XAY. Le studio calcule l'échiquier et les proportions : ne les écris pas toi-même.
+- Arbre généalogique : une ligne par individu, II-3: femme atteinte | parents: I-1 I-2 (homme ou femme, sain, atteint ou porteur).
+- Carte factorielle : carte: a 0 ; b 12 ; c 20.5 (positions en cM).
+- Traduction : adn: ATGGCCTTA (brin codant) ou adn: TACCGG | transcrit, puis mutation: 8 T>A pour comparer avec l'allèle muté.
+
+## 13. Règles pédagogiques
 
 - Découpe comme au tableau : question 1 → ses étapes → sa conclusion → question 2…
 - Une idée par étape, 3 à 8 lignes. Numérote les étapes 1.1, 1.2… et donne-leur un titre court.
 - Justifie chaque passage (théorème utilisé, propriété, hypothèse de récurrence…).
 - Détaille les calculs ligne par ligne avec des calculs alignés.
-- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie un schéma (@circuit) pour tout exercice d'électricité et un schéma (@mecanique) pour tout exercice de mécanique.
+- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie un schéma (@circuit) pour tout exercice d'électricité et un schéma (@mecanique) pour tout exercice de mécanique, un échiquier ou un arbre (@genetique) pour tout exercice de génétique.
 - Ajoute 1 ou 2 notes « > prof: » par question : piège fréquent, question à poser, point à souligner.
 - Vérifie soigneusement chaque calcul et chaque résultat avant de répondre.
 
-## 13. Réponse attendue
+## 14. Réponse attendue
 
 Réponds uniquement avec le fichier complet, dans un seul bloc de code, sans aucun texte avant ni après.
 

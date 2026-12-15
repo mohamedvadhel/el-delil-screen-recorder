@@ -63,6 +63,11 @@ const commands: Completion[] = [
     detail: 'tableau d’avancement, axe des pH, formule, montage',
     type: 'keyword'
   }),
+  snippetCompletion('@genetique\ncroisement: ${AaBb} x ${aabb}\n@fin', {
+    label: '@genetique',
+    detail: 'échiquier de croisement, arbre généalogique, carte, traduction',
+    type: 'keyword'
+  }),
   snippetCompletion('@fin', {
     label: '@fin',
     detail: 'fin du bloc (tableau, courbe, figure, circuit…)',

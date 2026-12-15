@@ -8,7 +8,9 @@ const SCI: Readonly<Record<string, SciKind>> = {
   mecanique: 'mecanique',
   mécanique: 'mecanique',
   animation: 'animation',
-  chimie: 'chimie'
+  chimie: 'chimie',
+  genetique: 'genetique',
+  génétique: 'genetique'
 };
 import type { Block, CurveItem, Diagnostic, MathRow, SciKind, SignSlot, TableRow, VarPoint, VarValue } from './types';
 
@@ -359,7 +361,8 @@ export function parseBlocks(src: string[], first: number, diag: Diagnostic[]): B
       if (d.rows.length) out.push({ t: 'math', line: ln, ...d });
       continue;
     }
-    const g = /^@(tableau|courbe|graphe|figure|circuit|mecanique|mécanique|animation|chimie)\b/i.exec(t);
+    const g =
+      /^@(tableau|courbe|graphe|figure|circuit|mecanique|mécanique|animation|chimie|genetique|génétique)\b/i.exec(t);
     if (g) {
       flushP();
       flushL();
