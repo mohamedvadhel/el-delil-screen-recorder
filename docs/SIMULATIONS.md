@@ -4,6 +4,23 @@ La priorité actuelle est la vidéo du professeur. L’élève suit la démonstr
 
 Voir les captures de Studio pour la [force de Laplace à 90°](captures/laplace.png) et la [tension de l’alternateur à 1 Hz](captures/alternateur.png).
 
+## Vérifier les commandes dans un cours
+
+Ouvrir [les six expériences](../lessons/essai-studio.tableau.md) avec **Ctrl+O**. Choisir la première étape, appuyer sur **F**, puis faire de même avec la deuxième. Faire défiler le tableau et survoler la première expérience. Sur écran tactile sans survol, les commandes restent visibles. Choisir **Champ perpendiculaire** sans changer d’étape dans le plan. La première expérience affiche 120 mN et le présentateur reste sur l’alternateur.
+
+![Les commandes de Laplace restent accessibles au-dessus de l’étape de l’alternateur](captures/etapes.png)
+
+## Quatre essais dans la fenêtre Simulations
+
+Ouvrir **Éditer → Simulations** et rechercher le titre indiqué. Les réglages de l’aperçu sont repris au moment d’insérer la simulation. Pour changer les conditions initiales par glissement, revenir au début de l’animation.
+
+| Modèle et capture | Manipulation | Résultat attendu |
+| --- | --- | --- |
+| [Mouvement parabolique](captures/catalogue-sommet.png) | Tirer la pointe de la vitesse pour modifier l’angle, puis choisir **Sommet**. | La vitesse verticale est nulle en S. Les pointillés donnent les projections du sommet. |
+| [Dosage de HCl par NaOH](captures/catalogue-dosage.png) | Choisir **Équivalence** avec les réglages initiaux. | À 20 mL de base versée, le pH est égal à 7. Les graduations de la burette sont schématiques. |
+| [Cycle du ventricule gauche](captures/catalogue-coeur.png) | Suivre au ralenti les ouvertures des valves entre l’oreillette gauche (OG), le ventricule gauche (VG) et l’aorte. | Le volume diminue pendant l’éjection. Le dessin simplifié représente uniquement le cœur gauche. |
+| [Rotation de centre O](captures/catalogue-rotation.png) | Choisir **Quart de tour** avec A de coordonnées (2, 1). | Le point A′ a pour coordonnées (−1, 2). La distance à O est conservée. |
+
 ## Point de départ pour préparer un cours
 
 | Besoin | Disponible dans Studio | À vérifier ou à compléter |
