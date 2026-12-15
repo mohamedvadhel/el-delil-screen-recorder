@@ -25,3 +25,13 @@ Si Windows refuse la capture, choisir **Essayer dans Edge ou Chrome**. Garder St
 ## Confidentialité
 
 Le QR est privé. L’invitation et le relais local utilisent HTTP et WebSocket sans chiffrement. La confirmation des chiffres ne protège pas contre l’interception du trafic sur un réseau hostile. Utiliser un réseau personnel de confiance. L’appareil associé reçoit le tableau, les notes du professeur et les commandes. Le micro reste sur le PC. Fermer Studio pour arrêter le service.
+
+## Repères visuels
+
+Dans le menu **Partager** sur Windows, choisir la première ligne.
+
+![Menu de Studio en mode bureau, testé dans Chromium](captures/pc-wifi.png)
+
+Sur le téléphone en paysage, les deux premiers boutons du bas sont **Doigt** et **Stylo**.
+
+![Écran de téléphone simulé avec la force de Laplace](captures/telephone.png)
