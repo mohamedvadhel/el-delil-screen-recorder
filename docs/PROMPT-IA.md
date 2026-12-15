@@ -237,17 +237,41 @@ croisement: AaBb x aabb
 - Carte factorielle : carte: a 0 ; b 12 ; c 20.5 (positions en cM).
 - Traduction : adn: ATGGCCTTA (brin codant) ou adn: TACCGG | transcrit, puis mutation: 8 T>A pour comparer avec l'allèle muté.
 
-## 16. Règles pédagogiques
+## 16. Diagrammes de prépa
+
+Entre « @diagramme » et « @fin », un diagramme par ligne (genre: cas | nom=valeur ; nom=valeur) :
+
+@diagramme
+bode: passe-bas2 | Q=3
+@fin
+
+- bode: passe-bas, passe-haut, passe-bas2, passe-haut2 ou passe-bande (| Q=…) ; phase: oscillateur | Q=… ou phase: pendule ; cycle: carnot | Tc=… ; Tf=…, cycle: beau-de-rochas | r=…, cycle: diesel | r=… ; rc=… ; eph: eau ou eph: fer | c=….
+- Le studio calcule les courbes, les asymptotes, la résonance, le rendement et les frontières : ne recopie pas ces valeurs dans le texte, commente-les.
+
+## 17. Carte de champ
+
+Entre « @champ » et « @fin » :
+
+@champ
+charge: q=1 ; x=-1 ; y=0
+charge: q=-1 ; x=1 ; y=0
+équipotentielles
+@fin
+
+- Soit des charges (charge: q=… ; x=… ; y=…), soit un aimant (aimant: L=… ; angle=…), soit des fils perpendiculaires au plan (fil: I=… ; x=… ; y=…, I > 0 sortant).
+- équipotentielles ajoute les équipotentielles ; pause fait apparaître sources, lignes puis équipotentielles l'une après l'autre.
+
+## 18. Règles pédagogiques
 
 - Découpe comme au tableau : question 1 → ses étapes → sa conclusion → question 2…
 - Une idée par étape, 3 à 8 lignes. Numérote les étapes 1.1, 1.2… et donne-leur un titre court.
 - Justifie chaque passage (théorème utilisé, propriété, hypothèse de récurrence…).
 - Détaille les calculs ligne par ligne avec des calculs alignés.
-- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie un schéma (@circuit) pour tout exercice d'électricité et un schéma (@mecanique) pour tout exercice de mécanique, un échiquier ou un arbre (@genetique) pour tout exercice de génétique, un schéma (@onde) pour tout exercice d'ondes ou d'optique, un schéma légendé (@schema) quand la bibliothèque en a un pour la notion de SVT.
+- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie un schéma (@circuit) pour tout exercice d'électricité et un schéma (@mecanique) pour tout exercice de mécanique, un échiquier ou un arbre (@genetique) pour tout exercice de génétique, un schéma (@onde) pour tout exercice d'ondes ou d'optique, un schéma légendé (@schema) quand la bibliothèque en a un pour la notion de SVT, un diagramme (@diagramme) ou une carte de champ (@champ) pour les filtres, oscillateurs, cycles, diagrammes potentiel-pH et champs de prépa.
 - Ajoute 1 ou 2 notes « > prof: » par question : piège fréquent, question à poser, point à souligner.
 - Vérifie soigneusement chaque calcul et chaque résultat avant de répondre.
 
-## 17. Réponse attendue
+## 19. Réponse attendue
 
 Réponds uniquement avec le fichier complet, dans un seul bloc de code, sans aucun texte avant ni après.
 

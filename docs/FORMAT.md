@@ -345,6 +345,45 @@ Un bloc `@genetique` (ou `@génétique`) enchaîne des éléments, chacun tracé
 - **Carte factorielle** : `carte: a 0 ; b 12 ; c 20.5`, positions en centimorgans (cM) ; les distances entre gènes voisins sont écrites sous le chromosome.
 - **Traduction** : `adn: ATGGCC… | codant` (par défaut) ou `| transcrit` ; le studio écrit l'ARNm, les codons et les acides aminés (code génétique, jusqu'au premier codon stop). `mutation: 8 T>A` (position dans la séquence, base remplacée) ajoute la traduction de l'allèle muté, le codon touché surligné, et nomme la mutation : silencieuse, faux-sens ou non-sens.
 
+## Diagrammes de prépa
+
+```
+@diagramme
+bode: passe-bas2 | Q=3
+pause
+phase: pendule
+pause
+cycle: carnot | Tc=600 ; Tf=300
+pause
+eph: fer | c=0.01
+@fin
+```
+
+Un bloc `@diagramme` enchaîne des diagrammes calculés par le studio, chacun tracé à son tour (arrêt à chaque `pause`) : le cadre et les graduations apparaissent d'un coup, puis les courbes se dessinent, avec leurs flèches de sens ; les résultats sont écrits dessous. Une ligne s'écrit `genre: cas | nom=valeur ; nom=valeur` (virgule ou point décimal).
+
+- **Bode** : `bode: passe-bas`, `passe-haut` (premier ordre), `passe-bas2`, `passe-haut2`, `passe-bande` (second ordre, `Q=` facteur de qualité, 0,707 par défaut). Gain en décibels et phase en degrés en fonction de x = ω/ω₀ sur quatre décades, asymptotes en pointillés ; le studio écrit les pentes, la résonance (x_r et G_max) ou la bande passante.
+- **Portrait de phase** : `phase: oscillateur | Q=2` (oscillateur amorti, spirales vers l'équilibre, régime nommé) ou `phase: pendule` (orbites fermées, séparatrice en pointillés, révolutions).
+- **Cycle dans le diagramme (P, V)** : `cycle: carnot | Tc=600 ; Tf=300`, `cycle: beau-de-rochas | r=8` (ou `otto`), `cycle: diesel | r=16 ; rc=2` ; `gamma=` (1,4 par défaut). Aire du cycle teintée, états A, B, C, D nommés, rendement calculé.
+- **Potentiel-pH** : `eph: eau` (domaine de stabilité de l'eau) ou `eph: fer | c=0.01` (concentration de tracé en mol/L ; frontières de Fe, Fe²⁺, Fe³⁺, Fe(OH)₂, Fe(OH)₃).
+
+## Carte de champ
+
+```
+@champ
+charge: q=1 ; x=-1 ; y=0
+charge: q=-1 ; x=1 ; y=0
+équipotentielles
+pause
+@fin
+```
+
+Un bloc `@champ` dessine une carte de champ à la même échelle sur les deux axes, sans repère. Les lignes de champ sont intégrées pas à pas par le studio et fléchées.
+
+- **Charges ponctuelles** : `charge: q=… ; x=… ; y=…` (une ligne par charge). Les lignes partent des charges positives (leur nombre est proportionnel à la charge) et aboutissent aux charges négatives ou sortent du cadre. `équipotentielles` ajoute les équipotentielles en pointillés.
+- **Aimant droit** : `aimant: L=2 ; x=0 ; y=0 ; angle=0` (angle en degrés) ; pôles nord et sud colorés, lignes du nord vers le sud à l'extérieur.
+- **Fils rectilignes perpendiculaires au plan** : `fil: I=1 ; x=… ; y=…` (I > 0 : courant sortant, ⊙ ; I < 0 : entrant, ⊗) ; lignes de champ orientées par la règle de la main droite.
+- Un bloc décrit soit des charges, soit des aimants, soit des fils. `lignes: n=12` règle la densité (de 2 à 24 par unité), `fenetre: x=3 ; y=2` les demi-largeurs du cadre, `titre:` la légende. Avec `pause`, la carte s'écrit en trois temps : sources, lignes de champ, équipotentielles.
+
 ## Archive `.tableau.zip`
 
 Pour transmettre un cours avec ses annotations (bouton **Partager**), l'application produit une archive zip ordinaire :

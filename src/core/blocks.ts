@@ -16,7 +16,9 @@ const SCI: Readonly<Record<string, SciKind>> = {
   schema: 'schema',
   schéma: 'schema',
   '3d': 'scene3d',
-  scene3d: 'scene3d'
+  scene3d: 'scene3d',
+  diagramme: 'diagramme',
+  champ: 'champ'
 };
 import type { Block, CurveItem, Diagnostic, MathRow, SciKind, SignSlot, TableRow, VarPoint, VarValue } from './types';
 
@@ -368,7 +370,7 @@ export function parseBlocks(src: string[], first: number, diag: Diagnostic[]): B
       continue;
     }
     const g =
-      /^@(tableau|courbe|graphe|figure|circuit|mecanique|mécanique|animation|chimie|genetique|génétique|onde|optique|schema|schéma|3d|scene3d)\b/i.exec(
+      /^@(tableau|courbe|graphe|figure|circuit|mecanique|mécanique|animation|chimie|genetique|génétique|onde|optique|schema|schéma|3d|scene3d|diagramme|champ)\b/i.exec(
         t
       );
     if (g) {

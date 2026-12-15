@@ -994,6 +994,77 @@ body.cam .pause-badge {
   margin: 0.2em 0 0.8em;
 }
 
+/* diagrammes de prépa (@diagramme, @champ) : axes d'un coup, courbes dessinées, textes en KaTeX */
+.dg {
+  max-width: 720px;
+  margin-inline: auto;
+}
+.dg .dg-frame,
+.dg .dg-tick {
+  stroke-width: 1.2;
+  fill: none;
+}
+.dg .dg-zero {
+  stroke-width: 0.8;
+  stroke-opacity: 0.45;
+}
+.dg .dg-line {
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.dg .dg-thin {
+  stroke-width: 1.3;
+}
+.dg .dg-tint {
+  fill: currentColor;
+  fill-opacity: 0.14;
+  stroke: none;
+}
+.dg .dg-pt,
+.dg .dg-arrow {
+  fill: currentColor;
+  stroke: none;
+}
+.dg-ax {
+  position: absolute;
+  inset: 0;
+}
+.dg .dg-tx,
+.dg .dg-ty {
+  font-size: 0.78em;
+}
+.dg .dg-ty {
+  transform: translate(-100%, -50%);
+}
+.dg .dg-nx {
+  transform: translate(-100%, -50%);
+}
+.dg .dg-l {
+  /* étiquette lisible par-dessus les lignes */
+  text-shadow:
+    0 0 3px var(--bg),
+    0 0 3px var(--bg),
+    0 0 6px var(--bg);
+}
+.dg .dgc1 {
+  color: var(--ink);
+}
+.dg .dgc2 {
+  color: var(--pen2);
+}
+.dg .dgc3 {
+  color: var(--pen3);
+}
+.dg-t {
+  text-align: center;
+  font-style: italic;
+  margin: 0.1em 0 0.6em;
+}
+.dg-n {
+  text-align: center;
+  margin: 0.2em 0 0.8em;
+}
+
 /* génétique : échiquier, arbre généalogique, carte factorielle, traduction */
 .gen-e,
 .gen-t {
