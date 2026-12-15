@@ -30,7 +30,7 @@ La tablette affiche l’onglet entier, avec des bandes éventuelles pour respect
 
 Dans [le cours d’essai](../lessons/essai-studio.tableau.md), glisser sur le cercle de la première expérience pour orienter le champ. À courant positif et champ positif, viser le haut pour obtenir une force sortante puis le bas pour une force entrante.
 
-Pour recadrer l’expérience sur le PC, choisir **Centrer la simulation** depuis **Manipuler** ou **Présentateur**. La fenêtre présentateur de Studio de bureau propose également cette commande sur le second écran. Sur Windows, lancer Compagnon-Windows.cmd pour activer le service de liaison local.
+Pour recadrer l’expérience sur le PC, choisir **Centrer la simulation** depuis **Manipuler** ou **Présentateur**. La fenêtre présentateur de Studio de bureau propose également cette commande sur le second écran. Sur Windows, **Partager → Connecter un appareil** lance le service Wi-Fi intégré.
 
 Ouvrir une étape avec une animation, par exemple le premier exercice de `lessons/plans-inclines.tableau.md`. Choisir **Manipuler** sur la tablette ou appuyer sur **V** sur le PC. Utiliser **Retour à zéro** (ou **Début** si l’axe commence à une valeur négative) pour retrouver les poignées. Les anneaux bleus de la tablette indiquent les points que le stylet peut déplacer à l’arrêt en début de parcours. Ils restent hors de l’enregistrement.
 
@@ -49,7 +49,7 @@ Ouvrir une étape avec une animation, par exemple le premier exercice de `lesson
 
 ## Installer le serveur web
 
-Le mode Compagnon requiert un processus Node.js (version du projet dans `.nvmrc`) qui sert le build et le point WebSocket `/compagnon` sur la même origine. Le build statique seul, `npm run preview` et l’application native Tauri ne fournissent pas ce service. Studio conserve son fonctionnement autonome sans Compagnon.
+Le mode Compagnon requiert un processus Node.js (version du projet dans `.nvmrc`) qui sert le build et le point WebSocket `/compagnon` sur la même origine. Le build statique et `npm run preview` ne le fournissent pas. L’installateur Windows embarque ce service. Studio conserve son fonctionnement autonome sans Compagnon.
 
 ### Essai sur un seul ordinateur
 

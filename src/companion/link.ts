@@ -3,7 +3,7 @@ import { DESKTOP } from '../platform';
 import { checkWindow } from './window';
 interface Events {
   status: (s: string) => void;
-  invite?: (url: string, image: string) => void;
+  invite?: (url: string, image: string, alternatives: { link: string; image: string }[]) => void;
   code: (s: string) => void;
   image?: (src: string) => void;
   video?: (stream: MediaStream | null) => void;
@@ -16,6 +16,7 @@ interface Signal {
   id: string;
   link: string;
   image: string;
+  alternatives: { link: string; image: string }[];
   code: string;
   description: RTCSessionDescriptionInit;
   candidate: RTCIceCandidateInit;
@@ -42,7 +43,7 @@ export class Link {
   private relay = false;
   private frameTimer = 0;
   private source?: HTMLVideoElement;
-  private captureId = crypto.randomUUID();
+  private captureId = crypto.randomUUID?.() ?? '';
 
   constructor(
     private events: Events,
@@ -79,7 +80,7 @@ export class Link {
         this.events.status(
           !this.id
             ? DESKTOP
-              ? 'Lance Compagnon-Windows.cmd sur le PC puis rouvre cette fenêtre.'
+              ? 'Autorise le réseau local, puis réessaie ou utilise Edge.'
               : 'Serveur Compagnon indisponible. Ouvre Studio avec le serveur Compagnon.'
             : 'Invitation expirée ou session terminée.'
         );
@@ -223,7 +224,7 @@ export class Link {
         break;
       case 'invite':
         this.id = msg.id;
-        this.events.invite?.(msg.link, msg.image);
+        this.events.invite?.(msg.link, msg.image, msg.alternatives);
         this.events.status('Invitation valable deux minutes.');
         break;
       case 'paired':
@@ -245,6 +246,7 @@ export class Link {
         break;
       case 'offer': {
         if (this.host) return;
+        if (!window.RTCPeerConnection) return this.signal({ type: 'restart' });
         const peer = this.start();
         await peer.setRemoteDescription(msg.description);
         await peer.setLocalDescription(await peer.createAnswer());

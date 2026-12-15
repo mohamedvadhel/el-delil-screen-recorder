@@ -1,0 +1,8 @@
+{
+  "build": {
+    "beforeBuildCommand": "npm run build && node scripts/kit-mobile.mjs src-tauri/mobile && npm run build:desktop"
+  },
+  "bundle": {
+    "resources": ["mobile/"]
+  }
+}

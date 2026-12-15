@@ -15,6 +15,7 @@
     "dialog:allow-message",
     "fs:allow-read-file",
     "fs:allow-write-file",
+    "allow-start-companion",
     "allow-take-opened-files",
     "allow-videos-open-folder",
     "allow-video-open",

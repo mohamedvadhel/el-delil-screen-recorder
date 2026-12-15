@@ -68,6 +68,12 @@ jobs:
         with:
           workspaces: src-tauri
       - run: npm ci --ignore-scripts
+      - name: Vérifier la licence du moteur intégré
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $license = Join-Path (Split-Path (Get-Command node).Source) 'LICENSE'
+          if (!(Test-Path $license)) { Invoke-WebRequest "https://raw.githubusercontent.com/nodejs/node/$(node -v)/LICENSE" -OutFile $license }
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -82,14 +88,10 @@ jobs:
         if: runner.os == 'Windows' && github.event_name == 'workflow_dispatch'
         shell: pwsh
         run: |
-          npm run build
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $kit = "$env:RUNNER_TEMP/Compagnon"
-          node scripts/kit-mobile.mjs "$kit"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $license = Join-Path (Split-Path (Get-Command node).Source) 'LICENSE'
-          if (Test-Path $license) { Copy-Item $license "$kit/runtime/LICENSE.txt" }
-          else { Invoke-WebRequest "https://raw.githubusercontent.com/nodejs/node/$(node -v)/LICENSE" -OutFile "$kit/runtime/LICENSE.txt" }
+          New-Item -Type Directory -Path $kit | Out-Null
+          Copy-Item lessons "$kit/lessons" -Recurse
+          Copy-Item docs/ESSAI-MOBILE.md "$kit/LISEZ-MOI.md"
           $exe = Get-ChildItem 'src-tauri/target/release/bundle/nsis/*setup.exe' | Select-Object -First 1
           if (!$exe) { throw "Installateur Windows absent" }
           Copy-Item $exe.FullName "$kit/"

@@ -1,6 +1,7 @@
 /// Commandes de l'application : déclarées ici, elles ne sont permises qu'aux fenêtres dont la
 /// capacité les cite (capabilities/default.json) ; la fenêtre présentateur n'en a aucune.
 const COMMANDS: &[&str] = &[
+    "start_companion",
     "take_opened_files",
     "videos_open_folder",
     "video_open",

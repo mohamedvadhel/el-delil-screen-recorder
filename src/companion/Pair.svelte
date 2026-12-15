@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DESKTOP } from '../platform';
+  import { DESKTOP, desktop } from '../platform';
   import { onDestroy, untrack } from 'svelte';
   import type { PresenterState } from '../presenter/channel';
   import { ink } from '../ui/ink-store.svelte';
@@ -27,7 +27,7 @@
     control: (m: Input) => void;
   } = $props();
   let dialog: HTMLDialogElement;
-  let link: Link | null = null;
+  let link = $state.raw<Link | null>(null);
   let url = $state(''),
     image = $state(''),
     code = $state(''),
@@ -145,7 +145,13 @@
     if (m.type === 'ink') return;
     publish();
   }
-  function begin() {
+  let choices = $state<{ link: string; image: string }[]>([]);
+  let attempt = 0;
+  let fallback = $state(false);
+  async function begin(browser = false) {
+    const current = ++attempt;
+    if (DESKTOP) fallback = false;
+    if (DESKTOP) choices = [];
     url = '';
     image = '';
     code = '';
@@ -154,15 +160,37 @@
       message = 'Mets la vidéo en pause pour que le QR code reste privé.';
       return;
     }
+    if (DESKTOP) {
+      message = 'Préparation du Wi-Fi local…';
+      try {
+        await (await desktop())?.startCompanion();
+      } catch (error) {
+        message =
+          error === 'network'
+            ? 'Connecte le PC à un Wi-Fi privé puis réessaie.'
+            : error === 'port'
+              ? 'Port 4174 occupé. Ferme l’ancien Compagnon puis réessaie.'
+              : 'Service local indisponible. Vérifie l’installation de Studio.';
+        return;
+      }
+      if (current !== attempt || !show) return;
+      if (browser || !navigator.mediaDevices?.getDisplayMedia) {
+        fallback = true;
+        message =
+          'Sur ce PC, ouvre http://127.0.0.1:4174 dans Edge ou Chrome avant deux minutes. Charge ton cours puis choisis Partager → Connecter une tablette. Garde Studio ouvert.';
+        return;
+      }
+    }
     if (!window.isSecureContext || !navigator.mediaDevices?.getDisplayMedia || !window.RTCPeerConnection) {
       message = DESKTOP
-        ? 'Capture indisponible. Ouvre dans Edge l’adresse HTTPS affichée par le lanceur Compagnon.'
+        ? 'Capture indisponible. Essaie dans Edge.'
         : 'Utilise Chrome ou Edge sur ordinateur avec une adresse HTTPS.';
       return;
     }
     link = new Link({
       status: (s) => (message = s),
-      invite: (u, i) => {
+      invite: (u, i, others) => {
+        if (DESKTOP) choices = [{ link: u, image: i }, ...others];
         url = u;
         image = i;
       },
@@ -205,6 +233,7 @@
     } else dialog.close();
   });
   function dismiss() {
+    attempt++;
     onshow(false);
     if (!paired) link?.close();
   }
@@ -217,8 +246,8 @@
     } catch {
       link?.close();
       message = DESKTOP
-        ? 'Fenêtre non vérifiée. Passe en plein écran avec F11 et sélectionne la fenêtre Studio Tableau, ou ouvre le lien du lanceur dans Edge.'
-        : 'Partage annulé. Choisis uniquement cet onglet Studio lors du prochain essai.';
+        ? 'Fenêtre non vérifiée. Passe en plein écran avec F11 et sélectionne la fenêtre Studio Tableau, ou essaie dans Edge.'
+        : 'Choisis uniquement cet onglet Studio.';
     } finally {
       busy = false;
     }
@@ -228,13 +257,33 @@
 
 <dialog class="dlg" bind:this={dialog} oncancel={dismiss} aria-labelledby="pair-title">
   <div class="box">
-    <h2 id="pair-title">Tablette du professeur</h2>
+    <h2 id="pair-title">Appareil du professeur</h2>
     <p role="status">{message}</p>
     {#if image}
+      {#if DESKTOP}
+        <p>Sur le même Wi-Fi privé, ouvre le QR dans Chrome ou Safari. Connexion locale HTTP non chiffrée.</p>
+        {#if choices.length > 1}
+          <label>
+            Réseau du PC
+            <select
+              value={url}
+              onchange={(e) => {
+                const choice = choices.find((item) => item.link === e.currentTarget.value);
+                if (choice) {
+                  url = choice.link;
+                  image = choice.image;
+                }
+              }}
+            >
+              {#each choices as item (item.link)}<option value={item.link}>{new URL(item.link).hostname}</option>{/each}
+            </select>
+          </label>
+        {/if}
+      {/if}
       <img src={image} alt="QR code de connexion à Studio" />
-      <p>Scanne avec ta tablette ou ton téléphone. Garde cette invitation privée.</p>
-      {#if ['localhost', '127.0.0.1'].includes(location.hostname)}<p>
-          Adresse locale à cet ordinateur. Pour un iPad, ouvre le serveur avec son adresse HTTPS réseau.
+      <p>Scanne ce QR privé.</p>
+      {#if url.startsWith('http://127.0.0.1:') || url.startsWith('http://localhost:')}<p>
+          Adresse réservée au PC.
         </p>{/if}
       <label>Lien temporaire<input readonly value={url} onfocus={(e) => e.currentTarget.select()} /></label>
     {:else if code && !paired}
@@ -262,6 +311,9 @@
       >
         Déconnecter la tablette
       </button>
+    {/if}
+    {#if DESKTOP && !paired && !link && !fallback && message && message !== 'Préparation du Wi-Fi local…' && board.recording === null}
+      <button onclick={() => void begin(true)}>Essayer dans Edge ou Chrome</button>
     {/if}
     <button onclick={dismiss}>{paired ? 'Fermer' : 'Annuler'}</button>
   </div>

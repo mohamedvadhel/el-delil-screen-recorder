@@ -23,7 +23,7 @@
     document.title = 'Compagnon · El Delil';
     const id = location.hash.slice(1);
     history.replaceState(null, '', location.pathname + location.search);
-    if (!/^[a-f0-9]{48}$/.test(id) || !window.RTCPeerConnection) {
+    if (!/^[a-f0-9]{48}$/.test(id)) {
       message = 'Scanne une nouvelle invitation depuis Studio.';
       return;
     }

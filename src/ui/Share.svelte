@@ -76,7 +76,7 @@
       >
         <span class="ic" aria-hidden="true"><ChevronRight size={20} /></span>
         <span class="tx">
-          <b>{paired ? 'Gérer la tablette' : 'Connecter une tablette'}</b>
+          <b>{paired ? 'Gérer la tablette' : DESKTOP ? 'Connecter un appareil' : 'Connecter une tablette'}</b>
           <span>Compagnon · téléphone ou tablette, stylet et commandes privées.</span>
         </span>
       </button>
