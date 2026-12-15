@@ -10,6 +10,7 @@ import { parseAnimation } from './anim';
 import { parseChimie } from './chimie';
 import { parseGenetique } from './genetique';
 import { parseOnde } from './onde';
+import { parseSchema } from './schema';
 import type { Block, Diagnostic, Lesson } from './types';
 
 type Sci = Extract<Block, { t: 'sci' }>;
@@ -22,7 +23,8 @@ const PARSERS: Record<Sci['kind'], Parser> = {
   animation: parseAnimation,
   chimie: parseChimie,
   genetique: parseGenetique,
-  onde: parseOnde
+  onde: parseOnde,
+  schema: parseSchema
 };
 
 /** Erreurs d'un bloc de sciences. */

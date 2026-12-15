@@ -896,6 +896,53 @@ body.cam .pause-badge {
   margin: 0.2em 0 0.8em;
 }
 
+/* schémas de SVT : dessin, traits de rappel, légendes en colonnes */
+.sch-d {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.sch-d .sch-tint {
+  fill: currentColor;
+  fill-opacity: 0.14;
+  stroke: none;
+}
+.sch-d .sch-fill {
+  fill: currentColor;
+  stroke: none;
+}
+.sch-d .sch-line {
+  stroke-width: 1.6;
+}
+.sch-d .sch-thin,
+.sch-d .sch-dash {
+  stroke-width: 0.9;
+}
+.sch-d .sch-lead {
+  stroke-width: 0.6;
+}
+.sch-l {
+  font-size: 0.82em;
+  line-height: 1.1;
+  /* une légende longue passe sur deux lignes plutôt que de sortir du cadre */
+  white-space: normal;
+  width: max-content;
+  max-width: 9em;
+}
+.sch-lg {
+  text-align: right;
+}
+.sch-lg {
+  transform: translate(-100%, -50%);
+}
+.sch-ld {
+  transform: translate(0, -50%);
+}
+.sch-t {
+  text-align: center;
+  font-style: italic;
+  margin: 0.1em 0 0.8em;
+}
+
 /* génétique : échiquier, arbre généalogique, carte factorielle, traduction */
 .gen-e,
 .gen-t {
