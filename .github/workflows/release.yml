@@ -105,3 +105,9 @@ jobs:
           name: Studio-Windows-et-Compagnon
           path: ${{ runner.temp }}/Compagnon/
           if-no-files-found: error
+      - name: Vérifier le partage du tableau dans WebView2
+        if: runner.os == 'Windows' && github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        timeout-minutes: 4
+        run: |
+          node tests/desktop/webview-wifi.mjs "$env:RUNNER_TEMP/extrait/studio-tableau.exe"

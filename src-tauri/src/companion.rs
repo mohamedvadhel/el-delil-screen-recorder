@@ -52,3 +52,61 @@ pub async fn start_companion<R: Runtime>(
     *slot = Some(child);
     Ok(())
 }
+
+/// Une seule opération fixe sur la vue principale. Aucun accès au bureau Windows,
+/// à une autre fenêtre ou à une méthode choisie par le client.
+#[tauri::command]
+pub async fn companion_frame<R: Runtime>(window: tauri::WebviewWindow<R>) -> Result<String, String> {
+    if window.label() != "main" {
+        return Err("window".into());
+    }
+    #[cfg(not(windows))]
+    return Err("platform".into());
+    #[cfg(windows)]
+    {
+        use std::sync::mpsc;
+        use std::time::Duration;
+        use webview2_com::CallDevToolsProtocolMethodCompletedHandler;
+        use windows_core::w;
+
+        let (tx, rx) = mpsc::channel();
+        window
+            .with_webview(move |view| {
+                let handler = CallDevToolsProtocolMethodCompletedHandler::create(Box::new(
+                    move |status, json| {
+                        if status.is_ok() {
+                            let _ = tx.send(json);
+                        }
+                        Ok(())
+                    },
+                ));
+                // SAFETY: le contrôleur COM reste sur le thread de la vue. Seule
+                // la réponse texte est transmise à la tâche de lecture.
+                unsafe {
+                    if let Ok(core) = view.controller().CoreWebView2() {
+                        let _ = core.CallDevToolsProtocolMethod(
+                            w!("Page.captureScreenshot"),
+                            w!(r#"{"format":"jpeg","quality":78,"captureBeyondViewport":false}"#),
+                            &handler,
+                        );
+                    }
+                }
+            })
+            .map_err(|_| "webview")?;
+        tauri::async_runtime::spawn_blocking(move || {
+            let json = rx
+                .recv_timeout(Duration::from_secs(4))
+                .map_err(|_| "timeout")?;
+            #[derive(serde::Deserialize)]
+            struct Frame {
+                data: String,
+            }
+            serde_json::from_str::<Frame>(&json)
+                .map(|frame| frame.data)
+                .map_err(|_| "image")
+        })
+        .await
+        .map_err(|_| "worker")?
+        .map_err(String::from)
+    }
+}

@@ -169,6 +169,7 @@ ws.on('connection', (c, guestOnly) => {
     }
     if (room[role] !== c || !rooms.has(room.id)) return;
     if (m?.type === 'end') return end(room);
+    if (role === 'host' && m?.type === 'retry' && !room.accepted) return send(room.guest, { type: 'retry' });
     if (role === 'host' && m?.type === 'accept' && room.guest && !room.accepted) {
       room.accepted = true;
       clearTimeout(room.expiry);

@@ -147,10 +147,14 @@
   }
   let choices = $state<{ link: string; image: string }[]>([]);
   let attempt = 0;
-  let fallback = $state(false);
+  let retry = $state(false);
+  let external = $state(false);
   async function begin(browser = false) {
     const current = ++attempt;
-    if (DESKTOP) fallback = false;
+    if (DESKTOP) {
+      retry = false;
+      external = false;
+    }
     if (DESKTOP) choices = [];
     url = '';
     image = '';
@@ -174,17 +178,18 @@
         return;
       }
       if (current !== attempt || !show) return;
-      if (browser || !navigator.mediaDevices?.getDisplayMedia) {
-        fallback = true;
+      if (browser) {
+        external = true;
         message =
           'Sur ce PC, ouvre http://127.0.0.1:4174 dans Edge ou Chrome avant deux minutes. Charge ton cours puis choisis Partager → Connecter une tablette. Garde Studio ouvert.';
         return;
       }
     }
-    if (!window.isSecureContext || !navigator.mediaDevices?.getDisplayMedia || !window.RTCPeerConnection) {
-      message = DESKTOP
-        ? 'Capture indisponible. Essaie dans Edge.'
-        : 'Utilise Chrome ou Edge sur ordinateur avec une adresse HTTPS.';
+    if (
+      !DESKTOP &&
+      (!window.isSecureContext || !navigator.mediaDevices?.getDisplayMedia || !window.RTCPeerConnection)
+    ) {
+      message = 'Utilise Chrome ou Edge avec HTTPS.';
       return;
     }
     link = new Link({
@@ -241,13 +246,20 @@
     if (!link || busy) return;
     busy = true;
     try {
-      await link.accept();
-      if (link) onpaired(true);
+      const current = link;
+      await current.accept();
+      if (current === link) onpaired(true);
     } catch {
-      link?.close();
-      message = DESKTOP
-        ? 'Fenêtre non vérifiée. Passe en plein écran avec F11 et sélectionne la fenêtre Studio Tableau, ou essaie dans Edge.'
-        : 'Choisis uniquement cet onglet Studio.';
+      if (!link) return;
+      if (DESKTOP) {
+        message =
+          'Capture du tableau indisponible. Garde Studio visible et réessaie avec le même code, ou utilise Edge.';
+        retry = true;
+        link.retryCapture();
+      } else {
+        link.close();
+        message = 'Choisis uniquement cet onglet Studio.';
+      }
     } finally {
       busy = false;
     }
@@ -294,10 +306,7 @@
           : 'cet onglet'} sans audio, les notes privées et les commandes du cours et de l’enregistrement. Si la liaison directe
         échoue, ces données transitent par le serveur Studio.
       </p>
-      {#if DESKTOP}<p>
-          En plein écran (F11), sélectionne uniquement la fenêtre Studio Tableau. Un motif coloré permet de vérifier la
-          fenêtre.
-        </p>{/if}
+      {#if DESKTOP}<p>Seul le contenu de Studio est partagé. Garde la fenêtre visible.</p>{/if}
       <button class="yes" disabled={busy} onclick={allow}>
         {DESKTOP ? 'Autoriser et partager Studio' : 'Autoriser et partager cet onglet'}
       </button>
@@ -312,8 +321,15 @@
         Déconnecter la tablette
       </button>
     {/if}
-    {#if DESKTOP && !paired && !link && !fallback && message && message !== 'Préparation du Wi-Fi local…' && board.recording === null}
-      <button onclick={() => void begin(true)}>Essayer dans Edge ou Chrome</button>
+    {#if DESKTOP && !paired && !external && (!link || (code && retry)) && message && message !== 'Préparation du Wi-Fi local…' && board.recording === null}
+      <button
+        onclick={() => {
+          link?.close();
+          void begin(true);
+        }}
+      >
+        Essayer dans Edge ou Chrome
+      </button>
     {/if}
     <button onclick={dismiss}>{paired ? 'Fermer' : 'Annuler'}</button>
   </div>

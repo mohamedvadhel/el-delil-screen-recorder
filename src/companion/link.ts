@@ -1,6 +1,6 @@
 /** Connexion directe ou relais de même origine si le réseau bloque WebRTC. */
 import { DESKTOP } from '../platform';
-import { checkWindow } from './window';
+import { studioStream } from './window';
 interface Events {
   status: (s: string) => void;
   invite?: (url: string, image: string, alternatives: { link: string; image: string }[]) => void;
@@ -59,7 +59,7 @@ export class Link {
   }
   private connect() {
     if (this.stopped) return;
-    this.events.status('Connexion au serveur…');
+    this.events.status('Connexion…');
     const url = new URL('/compagnon', location.href);
     url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
     const socket = (this.socket = new WebSocket(DESKTOP ? 'ws://127.0.0.1:4174/compagnon' : url));
@@ -237,6 +237,9 @@ export class Link {
           await this.offer();
         }
         break;
+      case 'retry':
+        this.events.status('Capture interrompue. Réessaie sur le PC.');
+        break;
       case 'offline':
         this.reset();
         this.events.status('Appareil hors ligne · attente de reconnexion…');
@@ -266,28 +269,30 @@ export class Link {
         break;
     }
   }
+  retryCapture() {
+    this.signal({ type: 'retry' });
+  }
   async accept() {
-    const stream = await navigator.mediaDevices.getDisplayMedia({
-      video: { displaySurface: DESKTOP ? 'window' : 'browser', frameRate: 24 },
-      audio: false,
-      preferCurrentTab: !DESKTOP,
-      selfBrowserSurface: 'include',
-      surfaceSwitching: 'exclude'
-    } as DisplayMediaStreamOptions);
+    const stream = DESKTOP
+      ? await studioStream()
+      : await navigator.mediaDevices.getDisplayMedia({
+          video: { displaySurface: 'browser', frameRate: 24 },
+          audio: false,
+          preferCurrentTab: true,
+          selfBrowserSurface: 'include',
+          surfaceSwitching: 'exclude'
+        } as DisplayMediaStreamOptions);
     const track = stream.getVideoTracks()[0];
     const capture = track as MediaStreamTrack & { getCaptureHandle?: () => { handle?: string } | null };
     if (
       this.stopped ||
       !track ||
-      (DESKTOP
-        ? track.getSettings().displaySurface !== 'window' ||
-          !(await checkWindow(stream).catch(() => false)) ||
-          this.stopped
-        : track.getSettings().displaySurface !== 'browser' ||
-          (capture.getCaptureHandle && capture.getCaptureHandle()?.handle !== this.captureId))
+      (!DESKTOP &&
+        (track.getSettings().displaySurface !== 'browser' ||
+          (capture.getCaptureHandle && capture.getCaptureHandle()?.handle !== this.captureId)))
     ) {
       stream.getTracks().forEach((t) => t.stop());
-      throw Error('Choisis l’onglet du tableau.');
+      throw Error('Capture indisponible');
     }
     track.contentHint = 'detail';
     track.onended = () => this.close();

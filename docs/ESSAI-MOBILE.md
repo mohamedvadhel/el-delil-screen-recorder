@@ -8,9 +8,9 @@
 
 ## Relier le téléphone
 
-1. Passer en plein écran avec **F11**. Avant de filmer, ouvrir **Partager → Connecter un appareil**. Si Windows demande un accès au réseau pour Studio ou Node.js, l’autoriser uniquement sur les réseaux privés.
+1. Garder Studio visible. Avant de filmer, ouvrir **Partager → Connecter un appareil**. Si Windows demande un accès au réseau pour Studio ou Node.js, l’autoriser uniquement sur les réseaux privés.
 2. Scanner le QR code avec l’appareil photo. Ouvrir le lien dans Chrome sur Samsung ou Safari sur iPad. Il expire après deux minutes. Vérifier les six chiffres des deux écrans.
-3. S’ils correspondent, cliquer sur **Autoriser et partager Studio**. Choisir uniquement la **fenêtre Studio Tableau**. Un motif coloré apparaît un instant. Rester en plein écran.
+3. S’ils correspondent, cliquer sur **Autoriser et partager Studio**. Le tableau apparaît sur le mobile sans sélecteur de fenêtre. Le plein écran est facultatif.
 4. Tourner le téléphone en paysage. Dans **Tableau**, activer **Doigt** pour écrire au doigt. Avec un Apple Pencil ou un S Pen compatible, laisser **Doigt** désactivé.
 5. Presser **D** sur le PC puis écrire dans l’image du cours sur le mobile. Essayer **Ctrl+Z** pour annuler le trait, puis **H** pour surligner.
 6. Sur le mobile, essayer **Manipuler → Centrer la simulation** puis déplacer la poignée du cercle pour modifier l’angle du champ. Faire défiler la barre du bas horizontalement pour voir les autres commandes. **Présentateur** permet de piloter l’animation et les étapes.
@@ -20,7 +20,7 @@
 
 Vérifier que les appareils peuvent communiquer entre eux. Éviter les réseaux invités, les VPN et les Wi-Fi publics. S’il y a plusieurs cartes réseau, changer **Réseau du PC** au-dessus du QR et scanner de nouveau. Le téléphone doit ouvrir l’adresse HTTP locale exacte, port 4174 compris. Ne jamais ouvrir ce port sur Internet.
 
-Si Windows refuse la capture, choisir **Essayer dans Edge ou Chrome**. Garder Studio ouvert, ouvrir **http://127.0.0.1:4174** sur le PC dans les deux minutes, charger le cours dans le navigateur et choisir **Partager → Connecter une tablette**. Scanner le nouveau QR, comparer les chiffres puis cliquer sur **Autoriser et partager cet onglet** et sélectionner uniquement l’onglet Studio. Les sauvegardes locales du navigateur et de l’application Windows sont séparées.
+Si la capture échoue, garder la même page sur le téléphone et cliquer de nouveau sur **Autoriser et partager Studio** avant expiration. Si nécessaire, choisir **Essayer dans Edge ou Chrome**. Garder Studio ouvert, ouvrir **http://127.0.0.1:4174** sur le PC dans les deux minutes, charger le cours dans le navigateur et choisir **Partager → Connecter une tablette**. Scanner le nouveau QR, comparer les chiffres puis cliquer sur **Autoriser et partager cet onglet** et sélectionner uniquement l’onglet Studio. Les sauvegardes locales du navigateur et de l’application Windows sont séparées.
 
 ## Confidentialité
 

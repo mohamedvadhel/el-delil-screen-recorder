@@ -122,6 +122,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             companion::start_companion,
+            companion::companion_frame,
             take_opened_files,
             videos::videos_open_folder,
             videos::video_open,

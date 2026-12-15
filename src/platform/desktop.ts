@@ -123,3 +123,4 @@ export async function connect(h: Handlers): Promise<() => void> {
 }
 
 export const startCompanion = () => invoke<null>('start_companion');
+export const companionFrame = () => invoke<string>('companion_frame');
