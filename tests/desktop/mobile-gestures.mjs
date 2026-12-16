@@ -54,6 +54,56 @@ export async function gestures(phone) {
   await select('Gomme');
   await draw();
   await count(start);
+  await select('Stylo');
+  await button('Repose-main').tap();
+  const band = await phone.locator('.rest').boundingBox();
+  const tip = await center();
+  const hand = { id: 1, x: tip.x, y: band.y + 10 };
+  await points('touchStart', [hand]);
+  await points('touchMove', [{ ...hand, y: tip.y }]);
+  await points('touchEnd', []);
+  await points('touchStart', [hand]);
+  for (const dx of [-40, -10, 30]) {
+    await points(dx === -40 ? 'touchStart' : 'touchMove', [hand, { id: 2, x: tip.x + dx, y: tip.y }]);
+  }
+  await points('touchEnd', []);
+  await count(start + 1);
+  await button('Repose-main 25 %').tap();
+  await button('Repose-main 40 %').tap();
+  await button('Repose-main 55 %').tap();
+  await points('touchStart', [{ x, y, radiusX: 36, radiusY: 36 }]);
+  await points('touchMove', [{ x: x + 60, y, radiusX: 36, radiusY: 36 }]);
+  await points('touchEnd', []);
+  await points('touchStart', [{ x, y: y + 24 }]);
+  for (const [type, dx] of [
+    ['mousePressed', -45],
+    ['mouseMoved', 10],
+    ['mouseReleased', 40]
+  ]) {
+    await touch.send('Input.dispatchMouseEvent', {
+      type,
+      pointerType: 'pen',
+      x: x + dx,
+      y,
+      button: 'left',
+      buttons: type === 'mouseReleased' ? 0 : 1,
+      clickCount: 1,
+      force: 0.5
+    });
+  }
+  await points('touchEnd', []);
+  await count(start + 2);
+  assert.equal(await button('Stylet seul').getAttribute('aria-pressed'), 'true');
+  await draw();
+  await points('touchStart', pair(35));
+  await points('touchMove', pair(70));
+  await points('touchEnd', []);
+  await select('Surligneur');
+  assert.equal(Number(await phone.locator('output').textContent()), start + 2);
+  await button('Recentrer le tableau').filter({ hasText: '100%' }).waitFor({ timeout: 4000 });
+  await button('Doigt').tap();
+  await draw();
+  await count(start + 3);
   await button('Quitter').tap();
-  console.log('PC vérifié : stylo, surligneur, zoom, pincement sans trait, annulation et gomme.');
+  console.log('PC vérifié : stylo, surligneur, zoom, pincement sans trait, annulation, gomme, repose-main et stylet seul.');
 }

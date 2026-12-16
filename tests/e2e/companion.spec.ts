@@ -55,6 +55,7 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     const x = box.x + box.width / 2,
       y = box.y + box.height / 2;
     const pen = await tablet.context().newCDPSession(tablet);
+    await pen.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x - 20, y: y + 30 }] });
     await pen.send('Input.dispatchMouseEvent', {
       type: 'mousePressed',
       pointerType: 'pen',
@@ -83,6 +84,7 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
       buttons: 0,
       clickCount: 1
     });
+    await pen.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     const strokes = pc.locator('.inkbar');
     await expect(strokes).toHaveAttribute('data-strokes', '1');
     await pc.keyboard.press('Control+z');
@@ -91,6 +93,9 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
     await expect(strokes).toHaveAttribute('data-strokes', '1');
     // Le même tableau doit recevoir les traits du doigt dans les deux orientations du téléphone.
     const finger = tablet.getByRole('button', { name: 'Doigt' });
+    await expect(finger).toHaveAttribute('aria-pressed', 'false');
+    await expect(tablet.getByRole('button', { name: 'Stylet seul' })).toHaveAttribute('aria-pressed', 'true');
+    await finger.tap();
     await expect(finger).toHaveAttribute('aria-pressed', 'true');
     for (const size of [
       { width: 360, height: 800 },
@@ -111,7 +116,7 @@ test('compagnon : invitation privée, stylet, commandes, reconnexion et arrêt',
       await expect(strokes).toHaveAttribute('data-strokes', '1');
     }
     await tablet.setViewportSize({ width: 1024, height: 768 });
-    await finger.tap();
+    await tablet.getByRole('button', { name: 'Stylet seul' }).tap();
     await tablet.getByRole('button', { name: 'Présentateur' }).click();
     await expect(tablet.getByLabel('Notes du professeur')).toBeVisible();
     await tablet.getByRole('button', { name: 'Arrêter', exact: true }).click();

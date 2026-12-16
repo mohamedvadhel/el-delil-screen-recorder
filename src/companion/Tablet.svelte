@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { broadTouch } from './palm';
   import { taps } from './taps';
   import { onMount } from 'svelte';
   import Presenter from '../presenter/Presenter.svelte';
@@ -53,6 +54,19 @@
     pen = false;
     canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
   }
+  let rest = $state(0);
+  let toolsAbove = $state(false);
+  const visible = $derived(Math.min(height, area.height * placement.k));
+  const boundary = $derived((height + visible) / 2 - (visible * rest) / 100);
+  function protection(allowTouch: boolean, percent = 0, automatic = false) {
+    // Conserver le repère du trait quand le stylet est détecté en cours de geste.
+    if (!automatic) toolsAbove = !!percent || !allowTouch;
+    cancel();
+    finger = allowTouch;
+    rest = percent;
+    touches.clear();
+    previous = undefined;
+  }
   function reset() {
     cancel();
     camera = fit;
@@ -69,18 +83,24 @@
   }
   function handle(e: PointerEvent, phase: PenPoint['phase']) {
     if (!mirror || !ready || notes || (e.target instanceof Element && e.target.closest('button'))) return;
+    if (e.pointerType === 'touch') {
+      if (pen || !finger) return;
+      if (broadTouch(e)) {
+        if (touches.delete(e.pointerId)) previous = undefined;
+        if (pointer === e.pointerId) cancel();
+        return;
+      }
+      // Un contact ignoré au départ reste exclu même en quittant la bande.
+      if (phase === 'down' && rest && (touches.size || e.clientY - viewport.getBoundingClientRect().top >= boundary))
+        return;
+    }
     if (phase === 'down') {
       if (pen) return;
-      if (e.pointerType === 'pen' && pointer !== null) {
-        cancel();
-        touches.clear();
-        previous = undefined;
-      }
+      if (e.pointerType === 'pen') protection(false, 0, true);
       if (pointer !== null && e.pointerType !== 'touch') return;
       viewport.setPointerCapture(e.pointerId);
     }
     if (e.pointerType === 'touch') {
-      if (pen) return;
       if (phase === 'up' || phase === 'cancel') {
         touches.delete(e.pointerId);
         if (touches.size < 2) previous = undefined;
@@ -167,8 +187,7 @@
         x * sw < area.x ||
         x * sw > area.x + area.width ||
         y * sh < area.y ||
-        y * sh > area.y + area.height ||
-        (e.pointerType === 'touch' && !finger)
+        y * sh > area.y + area.height
       )
         return;
       mode = mirror.tool === 'none' ? 'drag' : 'ink';
@@ -219,7 +238,7 @@
   }
 </script>
 
-<main class="tablet" use:taps>
+<main class="tablet" use:taps={() => pen}>
   <header>
     <b>El Delil</b>
     {#if mirror}
@@ -264,6 +283,7 @@
   </header>
   <div
     class="viewport"
+    class:protectedArea={toolsAbove}
     data-width={width}
     role="application"
     aria-label="Tableau tactile"
@@ -319,6 +339,9 @@
             : 'Écrire sur le tableau'}
       ></canvas>
     </div>
+    {#if rest && mirror && ready && !mirror.empty}
+      <div class="rest" style:top={boundary + 'px'}>Pose la main ici</div>
+    {/if}
     {#if mirror && ready && mirror.empty}
       <div class="empty">
         <button onclick={() => send({ type: 'cmd', cmd: 'primary' })}>Commencer le cours</button>
@@ -338,11 +361,17 @@
   {:else if mirror}
     <div class="tray">
       <nav class:expanded aria-label="Outils du tableau">
+        <button aria-pressed={finger && !rest} onclick={() => protection(true)}>Doigt</button>
+        <button
+          aria-pressed={!!rest}
+          onclick={() => protection(true, rest === 0 ? 25 : rest === 25 ? 40 : rest === 40 ? 55 : 0)}
+        >
+          Repose-main{rest ? ' ' + rest + ' %' : ''}
+        </button>
+        <button aria-pressed={!finger} onclick={() => protection(false)}>Stylet seul</button>
         {#if mirror.workshop}
           <span>Atelier 3D · Choisis les outils sur le tableau</span>
-          <button aria-pressed={finger} onclick={() => (finger = !finger)}>Doigt</button>
         {:else}
-          <button aria-pressed={finger} onclick={() => (finger = !finger)}>Doigt</button>
           <output aria-label="Tracés sur le PC">{mirror.strokes}</output>
           {#each tools as t (t[0])}
             <button aria-pressed={mirror.tool === names[t[0]]} onclick={() => tool(t[0])}>
@@ -457,6 +486,19 @@
     overflow: hidden;
     touch-action: none;
     -webkit-touch-callout: none;
+  }
+  .protectedArea {
+    order: 1;
+  }
+  .rest {
+    position: absolute;
+    inset: auto 0 0;
+    background: #132621aa;
+    border-top: 2px dashed var(--acc);
+    color: white;
+    text-align: center;
+    padding-top: 6px;
+    pointer-events: none;
   }
   .empty {
     position: absolute;

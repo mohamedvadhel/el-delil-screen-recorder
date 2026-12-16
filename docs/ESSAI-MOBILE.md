@@ -11,10 +11,17 @@
 1. Garder Studio visible. Avant de filmer, ouvrir **Partager → Connecter un appareil**. Si Windows demande un accès au réseau pour Studio ou Node.js, l’autoriser uniquement sur les réseaux privés.
 2. Scanner le QR code avec l’appareil photo. Ouvrir le lien dans Chrome sur Samsung ou Safari sur iPad. Il expire après deux minutes. Vérifier les six chiffres des deux écrans.
 3. S’ils correspondent, cliquer sur **Autoriser et partager Studio**. Le tableau apparaît sur le mobile sans sélecteur de fenêtre. Le plein écran est facultatif.
-4. Tourner le téléphone en paysage. Dans **Tableau**, choisir **Stylo** en bas. **Doigt** est activé au départ. Le désactiver pour ne garder que le stylet si la paume gêne. Si le cours est encore vide, choisir **Commencer le cours** ou **Ouvrir une page blanche**.
+4. Tourner le téléphone en paysage. Dans **Tableau**, choisir **Stylo** en bas. **Doigt** est activé au départ. Si le cours est encore vide, choisir **Commencer le cours** ou **Ouvrir une page blanche**.
 5. Écrire dans la zone du tableau. Le compteur **✓** indique le nombre de tracés confirmés sur le PC. Choisir **Surligneur** et tracer sous une phrase. Essayer **Ctrl+Z** sur le PC ou **••• → Annuler** sur le mobile.
 6. Sur le mobile, essayer **Manipuler → Centrer la simulation** puis déplacer la poignée du cercle pour modifier l’angle du champ. Faire défiler la barre du bas horizontalement pour voir les autres commandes. **Présentateur** permet de piloter l’animation et les étapes.
 7. Lancer l’enregistrement sur le PC après l’essai. À la fin, choisir **Quitter** sur le téléphone ou **Partager → Gérer la tablette → Déconnecter la tablette** sur le PC.
+
+## Poser la main pour écrire
+
+- **Stylet universel ou doigt** — Choisir **Repose-main** avant de poser la paume. Les outils passent en haut. Poser la main sous les pointillés et écrire au-dessus. Des appuis successifs réservent 25 %, 40 %, puis 55 % de la hauteur visible. La bande reste sur le mobile, hors de la vidéo. Un contact commencé dans la bande reste ignoré jusqu’au relâchement.
+- **Apple Pencil, S Pen ou autre stylet reconnu** — Choisir **Stylet seul** avant de poser la main. Ce mode s’active aussi automatiquement au premier trait reconnu. Les contacts tactiles sur le tableau sont ignorés, même entre deux lettres.
+- Dans ces deux modes, utiliser **+** et **−** pour zoomer. Choisir **Doigt** pour retrouver le pincement et toute la surface tactile.
+- Les contacts très larges sont filtrés si le navigateur fournit leur taille. Un stylet universel et la paume peuvent être signalés comme deux doigts identiques. Dans ce cas, garder la paume dans la bande dès le premier contact.
 
 ## Agrandir ou déplacer le tableau
 
@@ -38,7 +45,7 @@ Dans le menu **Partager** sur Windows, choisir la première ligne.
 
 ![Menu de Studio en mode bureau, testé dans Chromium](captures/pc-wifi.png)
 
-Sur le téléphone en paysage, les deux premiers boutons du bas sont **Doigt** et **Stylo**.
+Sur le téléphone en paysage, la barre commence désormais par **Doigt**, **Repose-main** et **Stylet seul**. Les captures ci-dessous précèdent cet ajout.
 
 ![Écran de téléphone simulé avec la force de Laplace](captures/telephone.png)
 
