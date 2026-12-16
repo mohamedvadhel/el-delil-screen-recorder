@@ -23,6 +23,8 @@
 - Dans ces deux modes, utiliser **+** et **−** pour zoomer. Choisir **Doigt** pour retrouver le pincement et toute la surface tactile.
 - Les contacts très larges sont filtrés si le navigateur fournit leur taille. Un stylet universel et la paume peuvent être signalés comme deux doigts identiques. Dans ce cas, garder la paume dans la bande dès le premier contact.
 
+![Repose-main à 25 % sur un iPad simulé, avec la zone réservée sous la ligne verte](captures/repose-main.png)
+
 ## Agrandir ou déplacer le tableau
 
 - Écarter deux doigts ou toucher **+** pour agrandir sur le téléphone ou la tablette. Pincer ou toucher **−** pour réduire. Le grossissement va de 100 à 500 %. Faire glisser deux doigts pour déplacer la vue agrandie. Toucher le pourcentage pour revenir à 100 %.
