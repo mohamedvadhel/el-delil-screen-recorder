@@ -95,7 +95,7 @@ it('place les repères des animations sur les valeurs annoncées aux professeurs
     'Centre de symétrie': 0,
     'Asymptote oblique': 0.25,
     'Valeurs intermédiaires': -1,
-    'Sécante et tangente': 2.55,
+    'Sécante et tangente': 2.3,
     "Point d'inflexion": 0,
     'Courbe réciproque': 0.5
   };
