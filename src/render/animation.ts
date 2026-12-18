@@ -316,7 +316,7 @@ class Player {
       case 'energy':
         if (!this.energyBtn || !this.a.model.energies) return;
         this.energyIndex = (this.energyIndex + 1) % (1 + this.a.model.energies.length);
-        this.energyBtn.textContent = 'Courbe · ' + this.graphLabel + ' ↻';
+        this.energyLabel();
         this.rebuild();
         break;
       case 'forces': {
@@ -529,16 +529,17 @@ class Player {
       bar.append(this.forcesBtn);
     }
     if (this.a.model.components) {
-      this.componentsBtn = btn(this.a.model.componentLabel ?? 'Décomposer la force', 'Projections', 'components');
+      this.componentsBtn = btn(
+        'Projections : ' + (this.a.model.componentLabel ?? 'Décomposer la force'),
+        'Projections',
+        'components'
+      );
       this.componentsBtn.setAttribute('aria-pressed', 'false');
       bar.append(this.componentsBtn);
     }
     if (this.a.courbe && this.a.model.energies) {
-      this.energyBtn = btn(
-        'Changer de courbe de position ou d’énergie',
-        'Courbe · ' + this.graphLabel + ' ↻',
-        'energy'
-      );
+      this.energyBtn = btn('Changer de courbe de position ou d’énergie', '', 'energy');
+      this.energyLabel();
       bar.append(this.energyBtn);
     }
     const download = h('button', 'anim-b', 'Exporter') as HTMLButtonElement;
@@ -560,6 +561,14 @@ class Player {
   /* ---------- dessin ---------- */
 
   /** Cadre fixe pour toute la durée (la scène ne « saute » pas), courbe complète et repères. */
+  // Le nom accessible commence par le texte visible (règle axe label-content-name-mismatch).
+  private energyLabel(): void {
+    const b = this.energyBtn,
+      text = 'Courbe · ' + this.graphLabel;
+    b?.setAttribute('aria-label', text + ' : changer de courbe');
+    if (b) b.textContent = text + ' ↻';
+  }
+
   private rebuild(): void {
     const m = this.a.model;
     const tmax = m.tmax(this.p);
