@@ -11,6 +11,7 @@ import { electricity } from './electricity';
 import { statics } from './statics';
 import { inclines } from './incline';
 import { kinematics } from './kinematics';
+import { dynamics } from './dynamics';
 /**
  * Animations pilotées (bloc @animation) : modèles physiques calculés à chaque instant t.
  * Chaque modèle donne la scène à l'instant t (src/core/scene.ts), la grandeur suivie sur sa courbe
@@ -577,6 +578,7 @@ export const MODELS: Readonly<Record<string, AnimModel>> = {
   ...electricity,
   ...kinematics,
   ...inclines,
+  ...dynamics,
   ...statics,
   ...advanced,
   ...oscillations(springScene),
