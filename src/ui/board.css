@@ -839,7 +839,9 @@ body.cam .pause-badge {
   }
 }
 .anim:hover .anim-ui,
-.anim:focus-within .anim-ui {
+.anim:focus-within .anim-ui,
+.s3:hover .anim-ui,
+.s3:focus-within .anim-ui {
   opacity: 1;
   pointer-events: auto;
 }
@@ -906,6 +908,220 @@ body.cam .pause-badge {
 }
 .chm-g {
   font-size: 0.85em;
+}
+
+/* ondes et optique : résultats sous le schéma */
+.ond-n {
+  text-align: center;
+  margin: 0.2em 0 0.8em;
+}
+
+/* schémas de SVT : dessin, traits de rappel, légendes en colonnes */
+.sch-d {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.sch-d .sch-tint {
+  fill: currentColor;
+  fill-opacity: 0.14;
+  stroke: none;
+}
+.sch-d .sch-fill {
+  fill: currentColor;
+  stroke: none;
+}
+.sch-d .sch-line {
+  stroke-width: 1.6;
+}
+.sch-d .sch-thin,
+.sch-d .sch-dash {
+  stroke-width: 0.9;
+}
+.sch-d .sch-lead {
+  stroke-width: 0.6;
+}
+.sch-l {
+  font-size: 0.82em;
+  line-height: 1.1;
+  /* une légende longue passe sur deux lignes plutôt que de sortir du cadre */
+  white-space: normal;
+  width: max-content;
+  max-width: 9em;
+}
+.sch-lg {
+  text-align: right;
+}
+.sch-lg {
+  transform: translate(-100%, -50%);
+}
+.sch-ld {
+  transform: translate(0, -50%);
+}
+.sch-t {
+  text-align: center;
+  font-style: italic;
+  margin: 0.1em 0 0.8em;
+}
+
+/* scènes 3D : canevas WebGL, étiquettes projetées, vues au survol */
+.s3 {
+  max-width: 640px;
+  margin: 0.4em auto 0.6em;
+}
+.s3-stage {
+  position: relative;
+}
+.s3-c {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  touch-action: none;
+  cursor: grab;
+}
+.s3-c:active {
+  cursor: grabbing;
+}
+.s3-lab {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.s3-t {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 0.8em;
+  font-weight: 700;
+  color: #111;
+  white-space: nowrap;
+}
+.s3-saisons .s3-t,
+.s3-t.s3-tip,
+.s3-particule .s3-t {
+  color: var(--ink);
+  font-weight: 400;
+  transform: translate(-50%, -130%);
+}
+.s3-off {
+  padding: 2em 1em;
+  text-align: center;
+  color: var(--mute);
+}
+.s3-n {
+  text-align: center;
+  margin: 0.2em 0 0.8em;
+}
+
+/* diagrammes de prépa (@diagramme, @champ) : axes d'un coup, courbes dessinées, textes en KaTeX */
+.dg {
+  max-width: 720px;
+  margin-inline: auto;
+}
+.dg .dg-frame,
+.dg .dg-tick {
+  stroke-width: 1.2;
+  fill: none;
+}
+.dg .dg-zero {
+  stroke-width: 0.8;
+  stroke-opacity: 0.45;
+}
+.dg .dg-line {
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.dg .dg-thin {
+  stroke-width: 1.3;
+}
+.dg .dg-tint {
+  fill: currentColor;
+  fill-opacity: 0.14;
+  stroke: none;
+}
+.dg .dg-pt,
+.dg .dg-arrow {
+  fill: currentColor;
+  stroke: none;
+}
+.dg-ax {
+  position: absolute;
+  inset: 0;
+}
+.dg .dg-tx,
+.dg .dg-ty {
+  font-size: 0.78em;
+}
+.dg .dg-ty {
+  transform: translate(-100%, -50%);
+}
+.dg .dg-nx {
+  transform: translate(-100%, -50%);
+}
+.dg .dg-l {
+  /* étiquette lisible par-dessus les lignes */
+  text-shadow:
+    0 0 3px var(--bg),
+    0 0 3px var(--bg),
+    0 0 6px var(--bg);
+}
+.dg .dgc1 {
+  color: var(--ink);
+}
+.dg .dgc2 {
+  color: var(--pen2);
+}
+.dg .dgc3 {
+  color: var(--pen3);
+}
+.dg-t {
+  text-align: center;
+  font-style: italic;
+  margin: 0.1em 0 0.6em;
+}
+.dg-n {
+  text-align: center;
+  margin: 0.2em 0 0.8em;
+}
+
+/* génétique : échiquier, arbre généalogique, carte factorielle, traduction */
+.gen-e,
+.gen-t {
+  min-width: 0;
+  font-size: 0.9em;
+}
+.gen-e .tvc,
+.gen-t .tvc {
+  white-space: nowrap;
+  padding: 0.15em 0.6em;
+}
+.gen-g {
+  color: var(--pen2);
+}
+.gen-p {
+  text-align: center;
+  margin: 0.2em 0 0.8em;
+}
+.gen-cod {
+  font-family: var(--mono, ui-monospace, monospace);
+  letter-spacing: 0.08em;
+}
+.gen-t .gen-mut {
+  color: var(--pen3);
+  font-weight: 700;
+}
+.gen-a .gen-fill {
+  fill: currentColor;
+  stroke: none;
+}
+.gen-a .gen-sym {
+  stroke-width: 2;
+}
+.gen-rk,
+.gen-d {
+  font-size: 0.8em;
+}
+.gen-gn {
+  font-weight: 700;
 }
 
 /* fiche imprimable : toute la correction, sur fond blanc, sans l'interface ni les annotations */

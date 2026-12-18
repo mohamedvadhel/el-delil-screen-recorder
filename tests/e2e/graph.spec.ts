@@ -773,3 +773,188 @@ test('le geste sur le cercle de Laplace oriente directement le champ', async ({ 
   await page.mouse.up();
   await expect(scene.locator('.anim-v').last()).toHaveText('−120');
 });
+
+test('génétique : échiquier calculé et arbre généalogique', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: 'genetique.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      [
+        '---',
+        'titre: Dihybridisme',
+        '---',
+        '::: etape 1 Croisement test',
+        '@genetique',
+        'croisement: AaBb x aabb',
+        'pause',
+        'I-1: homme atteint',
+        'I-2: femme saine',
+        'II-1: fille porteuse | parents: I-1 I-2',
+        '@fin',
+        ':::'
+      ].join('\n')
+    )
+  });
+  await page.keyboard.press('k');
+  const dialog = page.getByRole('dialog', { name: 'Rythme d’écriture et pauses' });
+  await dialog.getByRole('button', { name: 'Sans pause' }).click();
+  await dialog.getByRole('button', { name: 'Très rapide' }).click();
+  await page.keyboard.press('Escape');
+  await openStep(page, 0);
+  const card = page.locator('.card.live');
+  await expect(page.locator('.stat')).toContainText('arrêt marqué', { timeout: 20_000 });
+  await expect(card.getByRole('table', { name: 'Échiquier de croisement' }).getByRole('row')).toHaveCount(5);
+  await expect(card.locator('.gen-p')).toContainText('Phénotypes');
+  await page.keyboard.press('f');
+  await expect(page.locator('.stat')).toContainText('terminée');
+  await expect(card.getByRole('img', { name: 'Arbre généalogique' }).locator('.gen-sym')).toHaveCount(3);
+  await expect(card.locator('.h')).toHaveCount(0);
+});
+
+test('optique : image par une lentille calculée et tracée', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: 'optique.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      [
+        '---',
+        'titre: Lentille convergente',
+        '---',
+        '::: etape 1 Construction',
+        '@onde',
+        'lentille: f=10 cm ; objet=-30 cm ; h=2 cm',
+        'pause',
+        'prisme: A=60 ; i=50',
+        '@fin',
+        ':::'
+      ].join('\n')
+    )
+  });
+  await page.keyboard.press('k');
+  const dialog = page.getByRole('dialog', { name: 'Rythme d’écriture et pauses' });
+  await dialog.getByRole('button', { name: 'Sans pause' }).click();
+  await dialog.getByRole('button', { name: 'Très rapide' }).click();
+  await page.keyboard.press('Escape');
+  await openStep(page, 0);
+  const card = page.locator('.card.live');
+  await expect(page.locator('.stat')).toContainText('arrêt marqué', { timeout: 20_000 });
+  await expect(card.getByRole('img', { name: 'Construction de l’image par une lentille mince' })).toBeVisible();
+  await expect(card.locator('.ond-n').first()).toContainText('15');
+  await page.keyboard.press('f');
+  await expect(page.locator('.stat')).toContainText('terminée');
+  await expect(card.getByRole('img', { name: /Dispersion/ })).toBeVisible();
+  await expect(card.locator('.h')).toHaveCount(0);
+});
+
+test('schéma de SVT : dessin puis légendes une à une', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: 'svt.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      [
+        '---',
+        'titre: Contraction musculaire',
+        '---',
+        '::: etape 1 Sarcomère',
+        '@schema',
+        'schema: sarcomère | relâché',
+        'legende: strie Z',
+        'pause',
+        'legende: bande A',
+        'legende: zone H',
+        '@fin',
+        ':::'
+      ].join('\n')
+    )
+  });
+  await page.keyboard.press('k');
+  const dialog = page.getByRole('dialog', { name: 'Rythme d’écriture et pauses' });
+  await dialog.getByRole('button', { name: 'Sans pause' }).click();
+  await dialog.getByRole('button', { name: 'Très rapide' }).click();
+  await page.keyboard.press('Escape');
+  await openStep(page, 0);
+  const card = page.locator('.card.live');
+  await expect(page.locator('.stat')).toContainText('arrêt marqué', { timeout: 20_000 });
+  const img = card.getByRole('img', { name: 'Schéma : Sarcomère relâché' });
+  await expect(img).toBeVisible();
+  await expect(img.locator('.sch-l')).toHaveCount(3);
+  await page.keyboard.press('f');
+  await expect(page.locator('.stat')).toContainText('terminée');
+  await expect(img.locator('.sch-l').nth(2)).toHaveText('zone H');
+  await expect(card.locator('.h')).toHaveCount(0);
+});
+
+test('scène 3D : molécule tournée à la main et vues préréglées', async ({ page, browserName }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: '3d.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      ['---', 'titre: VSEPR', '---', '::: etape 1 Méthane', '@3d', 'molecule: CH4', '@fin', ':::'].join('\n')
+    )
+  });
+  await openStep(page, 0);
+  await page.keyboard.press('f');
+  const card = page.locator('.card.live');
+  const scene = card.getByRole('img', { name: 'Scène 3D : Molécule méthane' });
+  await expect(scene).toBeVisible();
+  await expect(card.locator('.s3-n')).toContainText('tétraédrique');
+  const canvas = scene.locator('canvas');
+  // les étiquettes suivent la rotation : glisser fait bouger l'étiquette du premier hydrogène
+  const label = scene.locator('.s3-t').nth(1);
+  await expect(label).toBeVisible();
+  const before = await label.evaluate((e) => (e as HTMLElement).style.left);
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('canevas invisible');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 120, box.y + box.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect.poll(() => label.evaluate((e) => (e as HTMLElement).style.left)).not.toBe(before);
+  // barre au survol : pas de survol sur la tablette tactile émulée
+  if (browserName === 'webkit') return;
+  await scene.hover();
+  await expect(scene.locator('.anim-ui')).toHaveCSS('opacity', '1');
+  // vue de dessus : l'étiquette change encore de place ; la rotation lente reste arrêtée
+  const turned = await label.evaluate((e) => (e as HTMLElement).style.top);
+  await scene.getByRole('button', { name: 'Dessus' }).dispatchEvent('click');
+  await expect.poll(() => label.evaluate((e) => (e as HTMLElement).style.top)).not.toBe(turned);
+  await expect(scene.getByRole('button', { name: 'Rotation' })).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('prépa : diagramme de Bode et carte de champ dessinés étape par étape', async ({ page }) => {
+  await page.locator('header input[type=file]').setInputFiles({
+    name: 'prepa.tableau.md',
+    mimeType: 'text/markdown',
+    buffer: Buffer.from(
+      [
+        '---',
+        'titre: Prépa',
+        '---',
+        '::: etape 1 Filtre',
+        '@diagramme',
+        'bode: passe-bas2 | Q=3',
+        '@fin',
+        '@champ',
+        'charge: q=1 ; x=-1',
+        'charge: q=-1 ; x=1',
+        'équipotentielles',
+        '@fin',
+        ':::'
+      ].join('\n')
+    )
+  });
+  await openStep(page, 0);
+  await page.keyboard.press('f');
+  const card = page.locator('.card.live');
+  const gain = card.getByRole('img', { name: 'Gain du filtre passe-bas du second ordre' });
+  await expect(gain).toBeVisible();
+  await expect(gain.locator('.dg-tx')).toHaveCount(5);
+  await expect(card.locator('.dg-n').nth(1)).toContainText('Résonance');
+  const champ = card.getByRole('img', { name: 'Champ électrique de charges ponctuelles' });
+  await expect(champ).toBeVisible();
+  // courbes dessinées dans le cadre : chaque calque a la taille de la figure
+  const box = await champ.boundingBox();
+  const layer = await champ.locator('svg.fg-c').first().boundingBox();
+  expect(Math.round(layer?.width ?? 0)).toBe(Math.round(box?.width ?? 1));
+  await expect(champ.locator('.dg-arrow').first()).toBeVisible();
+});

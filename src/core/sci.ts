@@ -8,6 +8,12 @@ import { parseFigure } from './figure';
 import { parseMecanique } from './mecanique';
 import { parseAnimation } from './anim';
 import { parseChimie } from './chimie';
+import { parseGenetique } from './genetique';
+import { parseOnde } from './onde';
+import { parseScene3d } from './scene3d';
+import { parseDiagramme } from './diagramme';
+import { parseChamp } from './champ';
+import { parseSchema } from './schema';
 import type { Block, Diagnostic, Lesson } from './types';
 
 type Sci = Extract<Block, { t: 'sci' }>;
@@ -18,7 +24,13 @@ const PARSERS: Record<Sci['kind'], Parser> = {
   circuit: parseCircuit,
   mecanique: parseMecanique,
   animation: parseAnimation,
-  chimie: parseChimie
+  chimie: parseChimie,
+  genetique: parseGenetique,
+  onde: parseOnde,
+  schema: parseSchema,
+  scene3d: parseScene3d,
+  diagramme: parseDiagramme,
+  champ: parseChamp
 };
 
 /** Erreurs d'un bloc de sciences. */

@@ -526,6 +526,151 @@ Un bloc `@chimie` enchaîne des éléments, chacun tracé à son tour (arrêt à
 - **Formule semi-développée** : `formule: CH3-CH(OH)-CH3 | nom` ; `-`, `=` et `#` pour les liaisons simple, double et triple ; entre parenthèses après un groupe, une ramification (la première en dessous, la seconde au-dessus ; `(=O)` pour une double liaison). `groupe: C O | ester` entoure les groupes d'atomes nommés et écrit la famille.
 - **Montages** : `montage: dosage` (potence, burette graduée, bécher, agitateur magnétique, pH-mètre), `montage: pile` (deux demi-piles, pont salin, résistance, sens des électrons et du courant), `montage: reflux` (chauffe-ballon, ballon, réfrigérant à boules). Les lignes qui suivent changent les légendes : `burette`, `titrant`, `becher`, `agitateur`, `phmetre` ; `anode`, `cathode`, `solution1`, `solution2` (formules) ; `ballon`, `refrigerant`, `chauffe`, `eau`. Les formules d'une légende s'écrivent entre `$…$`.
 
+## Ondes et optique
+
+```
+@onde
+corde: lambda=0.4 m ; v=2 m/s ; t=0.5 s
+point: M 0.6 m
+pause
+diffraction: lambda=633 nm ; a=0.1 mm ; D=2 m
+pause
+lentille: f=10 cm ; objet=-30 cm ; h=2 cm
+@fin
+```
+
+Un bloc `@onde` (ou `@optique`) enchaîne des schémas calculés, chacun suivi de ses résultats et tracé à son tour (arrêt à chaque `pause`). Les paramètres s'écrivent `nom=valeur`, séparés par `;` ; les valeurs acceptent une unité (`nm`, `µm` ou `um`, `mm`, `cm`, `m`, `km`, `s`, `ms`, `m/s`, `Hz`, `kHz`, `°`), convertie dans le Système international.
+
+- **Corde** : `corde: lambda=… ; v=… ; t=…` dessine l'onde progressive à la date t (par défaut deux périodes), sa source S, le front et la célérité, et cote une longueur d'onde. `point: M 0.6 m` place un point à la distance SM de la source ; le studio écrit la période T = λ/v, le retard τ = SM/v et précise si M vibre en phase ou en opposition de phase avec S. `longueur=` fixe la longueur de corde dessinée.
+- **Cuve à ondes** : `cuve: lambda=1 cm ; n=5` (rides circulaires vues de dessus, de 1 à 12) ; `f=20 Hz` ajoute la célérité v = λf.
+- **Diffraction** : `diffraction: lambda=… ; a=… ; D=…` (ou `fente:`) dessine le laser, la fente, l'écart angulaire θ et la tache centrale ; le studio calcule θ = λ/a et la largeur L = 2λD/a.
+- **Prisme** : `prisme: A=60 ; i=50` (angles en degrés) trace la dispersion de la lumière blanche par un verre flint, rayon par rayon, du rouge au violet.
+- **Réfraction** : `refraction: n1=1 ; n2=1.5 ; i=30` trace les rayons incident, réfléchi et réfracté avec la normale et les angles ; au-delà de l'angle limite, le studio annonce la réflexion totale. `milieu1=` et `milieu2=` nomment les milieux.
+- **Lentille mince** : `lentille: f=10 cm ; objet=-30 cm ; h=2 cm` (distance focale f', positive pour une lentille convergente, négative pour une divergente ; position algébrique de l'objet, négative avant la lentille ; hauteur de l'objet). Le studio trace les trois rayons particuliers et l'image A'B' (prolongements en pointillés pour une image virtuelle), puis écrit la relation de conjugaison, le grandissement γ et la nature de l'image.
+
+## Schéma de SVT
+
+```
+@schema
+schema: sarcomère | contracté
+legende: strie Z
+legende: actine
+pause
+legende: toutes
+@fin
+```
+
+Un bloc `@schema` (ou `@schéma`) dessine un schéma de la bibliothèque, puis écrit ses légendes en français, chacune avec son trait de rappel, dans l'ordre des lignes `legende:` (arrêt à chaque `pause`). Les légendes se rangent d'elles-mêmes en colonnes à gauche et à droite du dessin, sans se chevaucher.
+
+- `schema: nom | variante` choisit le dessin : `cellule animale`, `cellule végétale`, `mitochondrie`, `sarcomère` (`relâché` ou `contracté`), `chromosome` (`1 chromatide` ou `2 chromatides`), `neurone`, `subduction`, `plante`, `cycle de l'eau`. Les accents, les majuscules et les espaces ne comptent pas.
+- `legende: noyau` écrit une légende, désignée par son nom ou par le début de son texte ; `legende: actine | filament d'actine` change le texte écrit ; `legende: toutes` écrit les légendes restantes. Sans aucune ligne `legende:`, toutes les légendes sont écrites.
+- `titre:` remplace le titre écrit sous le schéma.
+- Le sarcomère est calculé : la bande A garde sa longueur, la bande I raccourcit et la zone H disparaît quand il est contracté.
+
+Légendes disponibles :
+
+| Schéma | Légendes |
+| --- | --- |
+| cellule animale | membrane plasmique, cytoplasme, noyau, enveloppe nucléaire, nucléole, mitochondrie, réticulum endoplasmique, ribosomes, appareil de Golgi |
+| cellule végétale | paroi, membrane plasmique, cytoplasme, vacuole, noyau, chloroplaste, mitochondrie |
+| mitochondrie | membrane externe, membrane interne, espace intermembranaire, crête mitochondriale, matrice, ADN mitochondrial, ribosomes |
+| sarcomère | sarcomère, strie Z, filament fin d'actine, filament épais de myosine, ligne M, bande A, demi-bande I, zone H (relâché) |
+| chromosome | chromatide, centromère, bras court, bras long |
+| neurone | corps cellulaire, noyau, dendrite, axone, gaine de myéline, nœud de Ranvier, arborisation terminale |
+| subduction | océan, lithosphère océanique, fosse océanique, prisme d'accrétion, lithosphère continentale, volcan, magma, asthénosphère, sens du déplacement |
+| plante | fleur, feuille, tige, racines, sol |
+| cycle de l'eau | évaporation, condensation, précipitations, ruissellement, infiltration, nappe phréatique, mer |
+
+## Scène 3D
+
+```
+@3d
+molecule: CH4
+pause
+cristal: cfc | compact
+vue: dessus
+pause
+adn: ATGCGTACGTTAGC
+@fin
+```
+
+Un bloc `@3d` (ou `@scene3d`) affiche des scènes en trois dimensions, dessinées par un petit moteur WebGL intégré à l'application (aucune ressource distante), chargé seulement par un cours qui en contient. Rien ne bouge seul : on fait tourner la scène en la glissant à la souris ou au doigt ; au survol, une barre propose les vues préréglées (face, dessus, profil, perspective) et une rotation lente qu'on démarre et arrête à la main. Les résultats calculés sont écrits sous la scène. Sans WebGL, un message remplace la scène et les résultats restent.
+
+- **Molécule** : `molecule: CH4` parmi CH4, NH3, H2O, CO2, HCl, BF3, PCl5, SF6, C2H4, C2H2 et CHFClBr ; géométrie VSEPR exacte, liaisons multiples, couleurs usuelles des éléments, symboles sur les atomes. `molecule: CHFClBr | miroir` montre les deux énantiomères de part et d'autre d'un miroir.
+- **Cristal** : `cristal: cs`, `cc`, `cfc` (ou `cubique`, `cubique centré`, `cubique à faces centrées`) ou `nacl` ; `| compact` dessine les atomes tangents. Le studio écrit le nombre d'atomes par maille, la coordinence et la compacité.
+- **ADN** : `adn: ATGC…` (de 4 à 40 bases) ou `adn: 20` (nombre de paires) ; double hélice avec ses deux brins, paires A–T et G–C colorées, 10 paires par tour.
+- **Particule dans un champ magnétique** : `particule: m=1.67e-27 ; q=1.6e-19 ; v=1e6 ; B=0.1 ; angle=60` (unités SI, angle entre v⃗ et B⃗ en degrés) ; trajectoire circulaire ou en hélice, avec le rayon R, la période T et le pas calculés.
+- **Saisons** : `saisons` montre l'orbite de la Terre et son axe incliné de 23,4° aux solstices et aux équinoxes.
+- Après une scène : `vue: face`, `dessus`, `profil` ou `perspective` (vue de départ), `etiquettes: non`, `titre:`.
+
+## Génétique
+
+```
+@genetique
+croisement: AaBb x aabb
+pause
+croisement: AB/ab x ab/ab
+recombinaison: 20
+pause
+I-1: homme atteint
+I-2: femme saine
+II-1: femme porteuse | parents: I-1 I-2
+II-2: homme sain
+III-1: garçon atteint | parents: II-1 II-2
+pause
+carte: a 0 ; b 12 ; c 20.5
+pause
+adn: TACCGGAATCCT | transcrit
+mutation: 8 A>T
+@fin
+```
+
+Un bloc `@genetique` (ou `@génétique`) enchaîne des éléments, chacun tracé à son tour (arrêt à chaque `pause`) :
+
+- **Échiquier de croisement** : `croisement: P1 x P2` avec des génotypes écrits deux lettres par gène (`AaBb`, au plus trois gènes) ; `AB/ab` pour des gènes liés (allèles de chaque chromosome de part et d'autre de `/`), suivi de `recombinaison: 20` (pourcentage de gamètes recombinés, de 0 à 50) ; `XAXa` et `XAY` pour un gène porté par le chromosome X. `codominance: oui` donne aux hétérozygotes un phénotype propre. Le studio calcule les gamètes et leurs fréquences, remplit l'échiquier et écrit les proportions phénotypiques (phénotypes entre crochets, dominants en majuscules ; mâles et femelles séparés pour X).
+- **Arbre généalogique** : une ligne par individu, `II-3: femme atteinte | parents: I-1 I-2` (génération en chiffres romains, rang dans la génération). Les mots `homme`, `garçon`, `fils`, `père` ou `femme`, `fille`, `mère` donnent le sexe (losange sinon) ; `atteint` remplit le symbole, `porteur` ou `porteuse` y met un point. Les conjoints venus d'ailleurs n'ont pas de parents. Les fratries sont centrées sous leurs parents.
+- **Carte factorielle** : `carte: a 0 ; b 12 ; c 20.5`, positions en centimorgans (cM) ; les distances entre gènes voisins sont écrites sous le chromosome.
+- **Traduction** : `adn: ATGGCC… | codant` (par défaut) ou `| transcrit` ; le studio écrit l'ARNm, les codons et les acides aminés (code génétique, jusqu'au premier codon stop). `mutation: 8 T>A` (position dans la séquence, base remplacée) ajoute la traduction de l'allèle muté, le codon touché surligné, et nomme la mutation : silencieuse, faux-sens ou non-sens.
+
+## Diagrammes de prépa
+
+```
+@diagramme
+bode: passe-bas2 | Q=3
+pause
+phase: pendule
+pause
+cycle: carnot | Tc=600 ; Tf=300
+pause
+eph: fer | c=0.01
+@fin
+```
+
+Un bloc `@diagramme` enchaîne des diagrammes calculés par le studio, chacun tracé à son tour (arrêt à chaque `pause`) : le cadre et les graduations apparaissent d'un coup, puis les courbes se dessinent, avec leurs flèches de sens ; les résultats sont écrits dessous. Une ligne s'écrit `genre: cas | nom=valeur ; nom=valeur` (virgule ou point décimal).
+
+- **Bode** : `bode: passe-bas`, `passe-haut` (premier ordre), `passe-bas2`, `passe-haut2`, `passe-bande` (second ordre, `Q=` facteur de qualité, 0,707 par défaut). Gain en décibels et phase en degrés en fonction de x = ω/ω₀ sur quatre décades, asymptotes en pointillés ; le studio écrit les pentes, la résonance (x_r et G_max) ou la bande passante.
+- **Portrait de phase** : `phase: oscillateur | Q=2` (oscillateur amorti, spirales vers l'équilibre, régime nommé) ou `phase: pendule` (orbites fermées, séparatrice en pointillés, révolutions).
+- **Cycle dans le diagramme (P, V)** : `cycle: carnot | Tc=600 ; Tf=300`, `cycle: beau-de-rochas | r=8` (ou `otto`), `cycle: diesel | r=16 ; rc=2` ; `gamma=` (1,4 par défaut). Aire du cycle teintée, états A, B, C, D nommés, rendement calculé.
+- **Potentiel-pH** : `eph: eau` (domaine de stabilité de l'eau) ou `eph: fer | c=0.01` (concentration de tracé en mol/L ; frontières de Fe, Fe²⁺, Fe³⁺, Fe(OH)₂, Fe(OH)₃).
+
+## Carte de champ
+
+```
+@champ
+charge: q=1 ; x=-1 ; y=0
+charge: q=-1 ; x=1 ; y=0
+équipotentielles
+pause
+@fin
+```
+
+Un bloc `@champ` dessine une carte de champ à la même échelle sur les deux axes, sans repère. Les lignes de champ sont intégrées pas à pas par le studio et fléchées.
+
+- **Charges ponctuelles** : `charge: q=… ; x=… ; y=…` (une ligne par charge). Les lignes partent des charges positives (leur nombre est proportionnel à la charge) et aboutissent aux charges négatives ou sortent du cadre. `équipotentielles` ajoute les équipotentielles en pointillés.
+- **Aimant droit** : `aimant: L=2 ; x=0 ; y=0 ; angle=0` (angle en degrés) ; pôles nord et sud colorés, lignes du nord vers le sud à l'extérieur.
+- **Fils rectilignes perpendiculaires au plan** : `fil: I=1 ; x=… ; y=…` (I > 0 : courant sortant, ⊙ ; I < 0 : entrant, ⊗) ; lignes de champ orientées par la règle de la main droite.
+- Un bloc décrit soit des charges, soit des aimants, soit des fils. `lignes: n=12` règle la densité (de 2 à 24 par unité), `fenetre: x=3 ; y=2` les demi-largeurs du cadre, `titre:` la légende. Avec `pause`, la carte s'écrit en trois temps : sources, lignes de champ, équipotentielles.
+
 ## Archive `.tableau.zip`
 
 Pour transmettre un cours avec ses annotations (bouton **Partager**), l'application produit une archive zip ordinaire :

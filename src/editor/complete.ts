@@ -64,6 +64,36 @@ const commands: Completion[] = [
     detail: 'tableau d’avancement, axe des pH, formule, montage',
     type: 'keyword'
   }),
+  snippetCompletion('@genetique\ncroisement: ${AaBb} x ${aabb}\n@fin', {
+    label: '@genetique',
+    detail: 'échiquier de croisement, arbre généalogique, carte, traduction',
+    type: 'keyword'
+  }),
+  snippetCompletion('@onde\n${lentille}: f=${10cm} ; objet=${-30cm}\n@fin', {
+    label: '@onde',
+    detail: 'corde, cuve à ondes, diffraction, prisme, réfraction, lentille',
+    type: 'keyword'
+  }),
+  snippetCompletion('@schema\nschema: ${cellule animale}\nlegende: ${noyau}\n@fin', {
+    label: '@schema',
+    detail: 'schéma de SVT légendé : cellule, mitochondrie, sarcomère, neurone…',
+    type: 'keyword'
+  }),
+  snippetCompletion('@3d\nmolecule: ${CH4}\n@fin', {
+    label: '@3d',
+    detail: 'scène 3D : molécule, cristal, ADN, particule dans un champ, saisons',
+    type: 'keyword'
+  }),
+  snippetCompletion('@diagramme\nbode: ${passe-bas2} | Q=${2}\n@fin', {
+    label: '@diagramme',
+    detail: 'prépa : diagramme de Bode, portrait de phase, cycle P-V, diagramme E-pH',
+    type: 'keyword'
+  }),
+  snippetCompletion('@champ\ncharge: q=${1} ; x=${-1} ; y=0\ncharge: q=${-1} ; x=${1} ; y=0\néquipotentielles\n@fin', {
+    label: '@champ',
+    detail: 'lignes de champ : charges, aimant droit, fils ; équipotentielles',
+    type: 'keyword'
+  }),
   snippetCompletion('@fin', {
     label: '@fin',
     detail: 'fin du bloc (tableau, courbe, figure, circuit…)',
