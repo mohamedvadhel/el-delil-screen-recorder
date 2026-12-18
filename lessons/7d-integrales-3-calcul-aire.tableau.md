@@ -50,18 +50,18 @@ On met toujours la fonction **du dessus** en premier. Si les courbes se croisent
 On trace $y = x$ et $y = x^2$ sur $[0 ; 1]$. La droite est au-dessus de la parabole. Le segment vertical balaie le domaine de gauche à droite.
 @pause
 La mesure donne l'aire déjà balayée : $\mathcal{A}(x) = \displaystyle\int_0^x (t - t^2)\,dt = \frac{x^2}{2} - \frac{x^3}{3}$.
-> prof: La pause est à la fin du balayage : l'aire totale vaut 1/2 − 1/3 = 1/6 ≈ 0,167 u.a. Faire remarquer que l'aire augmente vite au milieu, là où le segment est le plus long.
+> prof: Le dessin est agrandi quatre fois. La pause est à la fin du balayage : l'aire totale vaut 1/2 − 1/3 = 1/6 ≈ 0,167 u.a. Faire remarquer que l'aire augmente vite au milieu, là où le segment est le plus long.
 @animation
 modele: libre
 titre: Aire entre deux courbes
 duree: 4
-ligne: -0.1 ; 0 ; 1.15 ; 0
-ligne: 0 ; -0.1 ; 0 ; 1.15
-ligne: 0 ; 0 ; 1 ; 1
-ligne: 0 ; 0 ; 0.1 ; 0.01 ; 0.2 ; 0.04 ; 0.3 ; 0.09 ; 0.4 ; 0.16 ; 0.5 ; 0.25 ; 0.6 ; 0.36 ; 0.7 ; 0.49 ; 0.8 ; 0.64 ; 0.9 ; 0.81 ; 1 ; 1
+ligne: -0.4 ; 0 ; 4.6 ; 0
+ligne: 0 ; -0.4 ; 0 ; 4.6
+ligne: 0 ; 0 ; 4 ; 4
+ligne: 0 ; 0 ; 0.4 ; 0.04 ; 0.8 ; 0.16 ; 1.2 ; 0.36 ; 1.6 ; 0.64 ; 2 ; 1 ; 2.4 ; 1.44 ; 2.8 ; 1.96 ; 3.2 ; 2.56 ; 3.6 ; 3.24 ; 4 ; 4
 relation: x ; t/4
-point: P ; x ; x
-point: Q ; x ; x^2
+point: P ; 4*x ; 4*x
+point: Q ; 4*x ; 4*x^2
 segment: Q ; P
 mesure: aire ; x^2/2-x^3/3
 repere: 4

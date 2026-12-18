@@ -12,13 +12,13 @@ On découpe $[0 ; 1]$ en $n$ bandes de même largeur $\dfrac{1}{n}$ et on constr
 $$ S_n = \frac{1}{n}\left[\left(\frac{1}{n}\right)^2 + \left(\frac{2}{n}\right)^2 + \dots + \left(\frac{n}{n}\right)^2\right] = \frac{(n + 1)(2n + 1)}{6n^2} $$
 @pause
 Quand $n$ augmente, $S_n$ diminue vers $\dfrac{1}{3}$ : l'aire cherchée vaut $\dfrac{1}{3}$ unité d'aire.
-> prof: n augmente d'une unité par seconde jusqu'à 10. La pause tombe sur n = 5, où S₅ = 0,44. La formule de S_n vient de la somme des carrés démontrée par récurrence au chapitre des suites.
+> prof: Le dessin est agrandi quatre fois (le carré unité a 4 carreaux de côté). n augmente d'une unité par seconde jusqu'à 10. La pause tombe sur n = 5, où S₅ = 0,44. La formule de S_n vient de la somme des carrés démontrée par récurrence au chapitre des suites.
 @animation
 modele: libre
 titre: Somme de rectangles
 duree: 9.9
-ligne: -0.1 ; 0 ; 1.15 ; 0
-ligne: 0 ; -0.1 ; 0 ; 1.15
+ligne: -0.4 ; 0 ; 4.6 ; 0
+ligne: 0 ; -0.4 ; 0 ; 4.6
 relation: n ; 1+ent(t)
 relation: va ; (abs(n-1)-abs(n-1-1)+1)/2
 relation: vb ; (abs(n-2)-abs(n-2-1)+1)/2
@@ -29,18 +29,18 @@ relation: vf ; (abs(n-6)-abs(n-6-1)+1)/2
 relation: vg ; (abs(n-7)-abs(n-7-1)+1)/2
 relation: vh ; (abs(n-8)-abs(n-8-1)+1)/2
 relation: vi ; (abs(n-9)-abs(n-9-1)+1)/2
-ligne: 0 ; 0 ; 0 ; (1/n)^2 ; 1/n ; (1/n)^2 ; 1/n ; 0
-ligne: 1*va/n ; 0 ; 1*va/n ; va*(2/n)^2 ; 2*va/n ; va*(2/n)^2 ; 2*va/n ; 0
-ligne: 2*vb/n ; 0 ; 2*vb/n ; vb*(3/n)^2 ; 3*vb/n ; vb*(3/n)^2 ; 3*vb/n ; 0
-ligne: 3*vc/n ; 0 ; 3*vc/n ; vc*(4/n)^2 ; 4*vc/n ; vc*(4/n)^2 ; 4*vc/n ; 0
-ligne: 4*vd/n ; 0 ; 4*vd/n ; vd*(5/n)^2 ; 5*vd/n ; vd*(5/n)^2 ; 5*vd/n ; 0
-ligne: 5*ve/n ; 0 ; 5*ve/n ; ve*(6/n)^2 ; 6*ve/n ; ve*(6/n)^2 ; 6*ve/n ; 0
-ligne: 6*vf/n ; 0 ; 6*vf/n ; vf*(7/n)^2 ; 7*vf/n ; vf*(7/n)^2 ; 7*vf/n ; 0
-ligne: 7*vg/n ; 0 ; 7*vg/n ; vg*(8/n)^2 ; 8*vg/n ; vg*(8/n)^2 ; 8*vg/n ; 0
-ligne: 8*vh/n ; 0 ; 8*vh/n ; vh*(9/n)^2 ; 9*vh/n ; vh*(9/n)^2 ; 9*vh/n ; 0
-ligne: 9*vi/n ; 0 ; 9*vi/n ; vi*(10/n)^2 ; 10*vi/n ; vi*(10/n)^2 ; 10*vi/n ; 0
-ligne: 0 ; 0 ; 0.1 ; 0.01 ; 0.2 ; 0.04 ; 0.3 ; 0.09 ; 0.4 ; 0.16 ; 0.5 ; 0.25 ; 0.6 ; 0.36 ; 0.7 ; 0.49 ; 0.8 ; 0.64 ; 0.9 ; 0.81 ; 1 ; 1
-point: A ; 1 ; 1
+ligne: 0 ; 0 ; 0 ; 4*(1/n)^2 ; 4/n ; 4*(1/n)^2 ; 4/n ; 0
+ligne: 4*va/n ; 0 ; 4*va/n ; 4*va*(2/n)^2 ; 8*va/n ; 4*va*(2/n)^2 ; 8*va/n ; 0
+ligne: 8*vb/n ; 0 ; 8*vb/n ; 4*vb*(3/n)^2 ; 12*vb/n ; 4*vb*(3/n)^2 ; 12*vb/n ; 0
+ligne: 12*vc/n ; 0 ; 12*vc/n ; 4*vc*(4/n)^2 ; 16*vc/n ; 4*vc*(4/n)^2 ; 16*vc/n ; 0
+ligne: 16*vd/n ; 0 ; 16*vd/n ; 4*vd*(5/n)^2 ; 20*vd/n ; 4*vd*(5/n)^2 ; 20*vd/n ; 0
+ligne: 20*ve/n ; 0 ; 20*ve/n ; 4*ve*(6/n)^2 ; 24*ve/n ; 4*ve*(6/n)^2 ; 24*ve/n ; 0
+ligne: 24*vf/n ; 0 ; 24*vf/n ; 4*vf*(7/n)^2 ; 28*vf/n ; 4*vf*(7/n)^2 ; 28*vf/n ; 0
+ligne: 28*vg/n ; 0 ; 28*vg/n ; 4*vg*(8/n)^2 ; 32*vg/n ; 4*vg*(8/n)^2 ; 32*vg/n ; 0
+ligne: 32*vh/n ; 0 ; 32*vh/n ; 4*vh*(9/n)^2 ; 36*vh/n ; 4*vh*(9/n)^2 ; 36*vh/n ; 0
+ligne: 36*vi/n ; 0 ; 36*vi/n ; 4*vi*(10/n)^2 ; 40*vi/n ; 4*vi*(10/n)^2 ; 40*vi/n ; 0
+ligne: 0 ; 0 ; 0.4 ; 0.04 ; 0.8 ; 0.16 ; 1.2 ; 0.36 ; 1.6 ; 0.64 ; 2 ; 1 ; 2.4 ; 1.44 ; 2.8 ; 1.96 ; 3.2 ; 2.56 ; 3.6 ; 3.24 ; 4 ; 4
+point: A ; 4 ; 4
 mesure: somme ; (n+1)*(2*n+1)/(6*n^2)
 repere: 4
 @fin
