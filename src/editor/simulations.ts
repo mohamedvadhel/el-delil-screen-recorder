@@ -48,7 +48,12 @@ const keywords: Record<string, string> = {
   mcu: 'cinématique',
   plan: 'mécanique frottement',
   poulie: 'mécanique frottement',
-  planressort: 'mécanique frottement'
+  planressort: 'mécanique frottement',
+  atwood: 'mécanique poulie fil tension deux masses dynamique',
+  glissement: 'mécanique frottement statique angle limite plan incliné adhérence',
+  demisphere: 'mécanique demi-cercle sphère réaction décollage énergie',
+  deuxmasses: 'mécanique ressort oscillations centre d’inertie quantité de mouvement',
+  travail: 'mécanique énergie cinétique théorème frottement puissance'
 };
 const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('œ', 'oe');
 export const catalog = Object.values(MODELS)

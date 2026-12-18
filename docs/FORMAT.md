@@ -248,6 +248,11 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 | `plan` | solide sur plan incliné | `angle` 30°, `m` 1 kg, `mu` 0, `s0` 3 m, `g` 9,8 m/s² | s(t) |
 | `poulie` | plan et contrepoids | comme `plan`, avec `m2` 1 kg | s(t) |
 | `planressort` | ressort idéal sur plan sans frottement | `angle` 30°, `m` 1 kg, `k` 40 N/m, `s0` 4 m, `g` 9,8 m/s² | s(t) |
+| `atwood` | machine d’Atwood, fil idéal, poulie en disque homogène de masse `M` | `m1` 1 kg, `m2` 1,5 kg, `M` 0 kg, `g` 9,8 m/s² | descente x₂(t) de m₂ |
+| `glissement` | plan qu’on incline lentement, frottements statique et de glissement | `m` 1 kg, `mus` 0,5, `muk` 0,4, `g` 9,8 m/s² | frottement f selon l’angle, angle limite tan α = μs |
+| `demisphere` | solide lâché près du sommet d’une demi-sphère sans frottement | `R` 1,5 m, `theta0` 5°, `m` 0,5 kg, `g` 9,8 m/s² | réaction N(t), décollage pour cos θ = (2/3) cos θ₀ |
+| `deuxmasses` | deux masses sur un rail sans frottement, ressort comprimé de `c` | `m1` 1 kg, `m2` 2 kg, `k` 20 N/m, `c` 1 m | allongement Δℓ(t) |
+| `travail` | solide tiré par une force constante inclinée de β, de A à B (5 m) | `F` 10 N, `beta` 30°, `m` 2 kg, `mu` 0,2, `g` 9,8 m/s² | énergie cinétique, travaux de F et du frottement |
 | `mru` | mouvement rectiligne uniforme | `x0` 0 m, `v0` 2 m/s, `duree` 6 s | x(t) |
 | `mruv` | accélération constante | comme `mru`, avec `a` 1 m/s² | x(t) |
 | `mcu` | deux tours à vitesse angulaire constante | `r` 2 m, `periode` 4 s | y(t) |

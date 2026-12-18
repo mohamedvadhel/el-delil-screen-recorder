@@ -187,6 +187,7 @@ k: 20 ; m: 0.5
 - levier (d 0,2–1 m, f1 1–10 N, f2 5–15 N), barre horizontale, charge droite mobile à 0,5 m/s.
 - archimede (rho 500–1500 kg/m³, volume 0,5–3 L, m 0,2–3 kg, g 1–10 m/s²), immersion imposée d’un cube, hors chute libre.
 - Départ au repos, axe montant, s0 depuis le pied. plan (angle 5–70°, m 0,5–2 kg, mu 0–1, s0 1–5 m, g 1–10 m/s²), poulie (idem avec m2 suspendue 0,2–2 kg), planressort (mêmes angle, m et g, s0 2–4,5 m, k 30–80 N/m, sans frottement, longueur naturelle 2,5 m, attache à 6 m).
+- atwood (m1 et m2 0,1–3 kg, M masse de la poulie 0–2 kg, g), fil idéal sans glissement, m2 descend si m2 > m1. glissement (m 0,2–5 kg, mus 0,1–1,2, muk 0,05–1,2, g), l’angle du plan est balayé de 0 à 60°. demisphere (R 0,5–3 m, theta0 1–30° depuis le sommet, m 0,1–2 kg, g), sans frottement. deuxmasses (m1 et m2 0,2–3 kg, k 5–100 N/m, c 0,2–1,5 m de compression initiale), lâchées au repos. travail (F 0–30 N, beta 0–80° au-dessus de l’horizontale, m 0,5–5 kg, mu 0–0,8, g), course de 5 m.
 - En unités SI, mru (x0, v0, duree), mruv (ajoute a), mcu (r, periode), chutelibre (h, g, départ au repos), parabole (h, g, v0, angle en degrés au-dessus de l’horizontale). Pour ces deux derniers, verticale ascendante, g positif, sans frottement. chute inclut les frottements.
 - Si aucun modèle ne convient et que tu connais les équations explicites en 2D ou 3D, propose une animation libre. Précise les hypothèses et vérifie les unités. Aucun script. Ne suppose pas de résolution automatique des forces ou des collisions.
 

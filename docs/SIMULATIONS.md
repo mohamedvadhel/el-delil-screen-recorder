@@ -52,10 +52,11 @@ Pour chaque classe et série, relever le chapitre, la référence du programme o
 
 ## Physique-chimie et sciences naturelles à filmer
 
-Les liens ci-dessous mènent à des séances de démonstration. Les classes et séries restent à rattacher aux programmes officiels de ces matières. Le test `tests/unit/programme.test.ts` vérifie que chacun des 56 modèles, mathématiques comprises, apparaît au moins une fois dans les cours d’exemple.
+Les liens ci-dessous mènent à des séances de démonstration. Les classes et séries restent à rattacher aux programmes officiels de ces matières. Le test `tests/unit/programme.test.ts` vérifie que chacun des 61 modèles, mathématiques comprises, apparaît au moins une fois dans les cours d’exemple.
 
 | Séance | Expériences | Geste et observation à filmer |
 | --- | --- | --- |
+| [Cas classiques de dynamique](../lessons/mecanique-classique.tableau.md) | Machine d’Atwood, angle de glissement, solide sur une demi-sphère, deux masses et un ressort, travail et énergie cinétique | Arrêter au décollage et lire cos θ. Comparer ΔEc à la somme des travaux. |
 | [Cinématique](../lessons/cinematique.tableau.md) | MRU, MRUV, MCU, chute libre et trajectoire parabolique | Arrêter la balle au sommet et distinguer les composantes de sa vitesse. |
 | [Plans inclinés](../lessons/plans-inclines.tableau.md) | Plan simple, poulie et ressort | Modifier la pente et comparer deux essais. Le modèle avec ressort néglige le frottement. |
 | [Forces et énergie](../lessons/forces-energie.tableau.md) | Trois forces, levier, poussée d’Archimède et énergie sur un plan | Immerger le cube et repérer le plateau de poussée. La descente est imposée. |
