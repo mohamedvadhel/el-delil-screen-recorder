@@ -31,7 +31,7 @@ Pour être **deux fois plus précis**, il faut un échantillon **quatre fois plu
 :::
 
 ::: etape A1 Le prix de la précision
-La courbe donne l'amplitude $\dfrac{2}{\sqrt{n}}$ de l'intervalle de confiance selon la taille $n$ de l'échantillon, lue en centaines d'individus.
+La courbe donne l'amplitude $\dfrac{2}{\sqrt{n}}$ de l'intervalle de confiance selon la taille $n$ de l'échantillon, lue en centaines d'individus (le dessin est agrandi deux fois en hauteur).
 @pause
 L'amplitude diminue vite au début, puis de plus en plus lentement : chaque gain de précision coûte de plus en plus cher.
 > prof: La pause tombe sur n = 400, où l'amplitude vaut 0,1, soit une précision de ± 5 points. Pour ± 2 points, il faut aller jusqu'à n = 2 500.
@@ -40,10 +40,10 @@ modele: libre
 titre: Précision d'un sondage
 duree: 15.75
 ligne: -0.3 ; 0 ; 16.5 ; 0
-ligne: 0 ; -0.2 ; 0 ; 4.3
-ligne: 0.25 ; 4 ; 0.5 ; 2.83 ; 1 ; 2 ; 2 ; 1.41 ; 3 ; 1.15 ; 4 ; 1 ; 6 ; 0.816 ; 8 ; 0.707 ; 10 ; 0.632 ; 12 ; 0.577 ; 14 ; 0.535 ; 16 ; 0.5
+ligne: 0 ; -0.4 ; 0 ; 8.6
+ligne: 0.25 ; 8 ; 0.5 ; 5.66 ; 1 ; 4 ; 2 ; 2.82 ; 3 ; 2.3 ; 4 ; 2 ; 6 ; 1.632 ; 8 ; 1.414 ; 10 ; 1.264 ; 12 ; 1.154 ; 14 ; 1.07 ; 16 ; 1
 relation: x ; t+0.25
-point: M ; x ; 2/sqrt(x)
+point: M ; x ; 4/sqrt(x)
 point: H ; x ; 0
 segment: H ; M
 mesure: amplitude ; 2/sqrt(100*x)

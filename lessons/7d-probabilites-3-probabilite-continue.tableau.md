@@ -56,12 +56,13 @@ modele: libre
 titre: Loi exponentielle
 duree: 4
 param: l ; 0.5 ; 2 ; 0.25 ; 1
-ligne: -0.1 ; 0 ; 4.3 ; 0
-ligne: 0 ; -0.1 ; 0 ; 2.2
-ligne: 0 ; l*exp(-0*l) ; 0.25 ; l*exp(-0.25*l) ; 0.5 ; l*exp(-0.5*l) ; 0.75 ; l*exp(-0.75*l) ; 1 ; l*exp(-1*l) ; 1.25 ; l*exp(-1.25*l) ; 1.5 ; l*exp(-1.5*l) ; 1.75 ; l*exp(-1.75*l) ; 2 ; l*exp(-2*l)
-ligne: 2 ; l*exp(-2*l) ; 2.5 ; l*exp(-2.5*l) ; 3 ; l*exp(-3*l) ; 3.5 ; l*exp(-3.5*l) ; 4 ; l*exp(-4*l)
-point: M ; t ; l*exp(-l*t)
-point: H ; t ; 0
+ligne: -0.15 ; 0 ; 6.45 ; 0
+ligne: 0 ; -0.15 ; 0 ; 3.3
+relation: g ; 1.5*l
+ligne: 0 ; g*exp(-0*l) ; 0.375 ; g*exp(-0.25*l) ; 0.75 ; g*exp(-0.5*l) ; 1.125 ; g*exp(-0.75*l) ; 1.5 ; g*exp(-1*l) ; 1.875 ; g*exp(-1.25*l) ; 2.25 ; g*exp(-1.5*l) ; 2.625 ; g*exp(-1.75*l) ; 3 ; g*exp(-2*l)
+ligne: 3 ; g*exp(-2*l) ; 3.75 ; g*exp(-2.5*l) ; 4.5 ; g*exp(-3*l) ; 5.25 ; g*exp(-3.5*l) ; 6 ; g*exp(-4*l)
+point: M ; 1.5*t ; 1.5*l*exp(-l*t)
+point: H ; 1.5*t ; 0
 segment: H ; M
 mesure: proba ; 1-exp(-l*t)
 repere: 1/l
