@@ -52,13 +52,22 @@ Les exercices se répondent d’un cours à l’autre : la conjecture du cours 1
 | 5 · Points particuliers et étude complète | [7d-fonctions-5](../lessons/7d-fonctions-5-points-particuliers.tableau.md) | Point d’inflexion, dérivée d’une cubique (`tangente`), courbe d’une fonction homographique |
 | 6 · Bijection et fonction réciproque | [7d-fonctions-6](../lessons/7d-fonctions-6-fonction-reciproque.tableau.md) | Courbes de f et de sa réciproque symétriques par rapport à y = x |
 
+## Chapitre 4 · Primitives et calcul intégral (3 semaines)
+
+| Cours | Fichier | Animations et figures |
+| --- | --- | --- |
+| 1 · Primitives (2 séances) | [7d-integrales-1](../lessons/7d-integrales-1-primitives.tableau.md) | Famille de primitives aux tangentes parallèles |
+| 2 · Intégrale et propriétés | [7d-integrales-2](../lessons/7d-integrales-2-integrale-proprietes.tableau.md) | Somme de rectangles sous une parabole, intégrale algébrique (`integrale`) |
+| 3 · Calcul d’aires | [7d-integrales-3](../lessons/7d-integrales-3-calcul-aire.tableau.md) | Balayage de l’aire entre deux courbes |
+| 4 · Fonction définie par une intégrale et valeur moyenne | [7d-integrales-4](../lessons/7d-integrales-4-fonction-integrale-valeur-moyenne.tableau.md) | Valeur moyenne de sinus sur une arche |
+| 5 · Intégration par parties | [7d-integrales-5](../lessons/7d-integrales-5-integration-par-parties.tableau.md) | Rectangle partagé par une parabole |
+
 ## Chapitres suivants
 
 À venir, dans l’ordre du programme :
 
 | Chapitre | Durée | Séances officielles |
 | --- | --- | --- |
-| 4 · Primitives et calcul intégral | 3 semaines | Primitives (2) ; intégrale et propriétés ; calcul d’aire ; fonction définie par une intégrale et valeur moyenne ; intégration par parties |
 | 5 · Fonctions logarithmes | 4 semaines | Logarithme népérien ; limites, dérivées et primitives (2) ; logarithme de base a |
 | 6 · Fonctions exponentielles | 3 semaines | Exponentielle ; limites, dérivées et primitives (2) ; exponentielle de base a |
 | 7 · Équations différentielles | 2 semaines | Équations homogènes du premier et du second ordre ; équations avec second membre |
