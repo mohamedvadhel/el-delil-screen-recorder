@@ -661,7 +661,9 @@ test('7e : déplacer le complexe et retrouver les cinq repères du cours', async
   }
 });
 
-test('Laplace, résonances et superposition au tableau', async ({ page }) => {
+// Le cours de physique avancée compte sept étapes : le parcourir en un seul test
+// dépassait le délai de 30 s sur l’iPad émulé (WebKit). Il est vérifié en deux temps.
+async function avancee(page: Page) {
   await page.locator('header input[type=file]').setInputFiles('lessons/physique-avancee.tableau.md');
   const a = page.locator('.card.live .anim');
   const values = a.locator('.anim-v');
@@ -677,6 +679,11 @@ test('Laplace, résonances et superposition au tableau', async ({ page }) => {
     await click(name);
     await expect(a.locator('.katex-error')).toHaveCount(0);
   };
+  return { a, values, click, show };
+}
+
+test('Laplace : force et rails au tableau', async ({ page }) => {
+  const { a, values, click, show } = await avancee(page);
   await show(0, 'Champ perpendiculaire');
   await expect(values.last()).toHaveText('120');
   await click('Masquer les forces');
@@ -691,6 +698,10 @@ test('Laplace, résonances et superposition au tableau', async ({ page }) => {
   await expect(values.last()).toHaveText('0');
   await show(1, 'Bout des rails');
   await expect(values.nth(1)).toHaveText('0,45');
+});
+
+test('Résonances et superposition au tableau', async ({ page }) => {
+  const { a, values, show } = await avancee(page);
   await show(3, 'Une période');
   await expect(values.nth(2)).toHaveText('6,36');
   await show(4, 'Amplitude maximale');
