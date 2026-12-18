@@ -9,7 +9,8 @@ const chapters: Record<string, { titre: string; cours: number }> = {
   complexes: { titre: 'Nombres complexes', cours: 8 },
   suites: { titre: 'Suites numériques', cours: 6 },
   fonctions: { titre: 'Généralités sur les fonctions', cours: 6 },
-  integrales: { titre: 'Primitives et calcul intégral', cours: 5 }
+  integrales: { titre: 'Primitives et calcul intégral', cours: 5 },
+  logarithmes: { titre: 'Fonctions logarithmes', cours: 3 }
 };
 
 const files = readdirSync('lessons').filter((f) => /^7d-[a-z]+-\d+-.*\.tableau\.md$/.test(f));
@@ -65,6 +66,15 @@ describe.each(files)('%s', (file) => {
     for (const s of lesson.steps) expect(['activite', 'bilan', 'remarque', 'exercice']).not.toContain(s.raw);
   });
 
+  it('n’écrit dans les tableaux que des signes, des zéros et des valeurs interdites', () => {
+    for (const step of lesson.steps)
+      for (const b of step.blocks) {
+        if (b.t !== 'tableau') continue;
+        for (const row of b.rows)
+          if (row.t === 'signe') for (const slot of row.slots) expect(['', '+', '-', '0', '||']).toContain(slot);
+      }
+  });
+
   it('garde des animations définies sur toute la plage des réglages', () => {
     for (const { model, params } of animations(file))
       for (const p of model.params)
@@ -103,7 +113,10 @@ it('place les repères des animations sur les valeurs annoncées aux professeurs
     'Somme de rectangles': 0.44,
     'Aire entre deux courbes': 1 / 6,
     'Valeur moyenne': (1 - Math.cos(3.14)) / 3.14,
-    'Rectangle partagé': 1 / 3
+    'Rectangle partagé': 1 / 3,
+    'Le logarithme comme une aire': Math.log(2.71828),
+    'La courbe du logarithme': 1,
+    'Logarithmes de base a': 1
   };
   const seen: string[] = [];
   for (const file of files)
