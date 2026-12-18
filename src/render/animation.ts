@@ -516,7 +516,7 @@ class Player {
       const jump = h('button', 'anim-b', checkpoint(this.p).label) as HTMLButtonElement;
       jump.type = 'button';
       jump.addEventListener('click', () => this.cmd({ action: 'checkpoint' }));
-      this.autoBtn = btn('Pause automatique au repère', 'Pause auto', 'auto');
+      this.autoBtn = btn('Pause auto au repère', 'Pause auto', 'auto');
       this.autoBtn.setAttribute('aria-pressed', 'false');
       bar.append(jump, this.autoBtn);
     }
