@@ -92,41 +92,62 @@ const laplace: AnimModel = {
 };
 
 // Barre de 20 cm et 200 g, courant imposé vers +y, champ suivant +z.
+// Dessin à l’échelle : une unité vaut 5 cm, les rails mesurent 1 m et la barre
+// part de leur milieu. L’animation s’arrête quand elle atteint une butée.
 const accel = ({ I = 2, B = 0.3 }: Params) => I * B;
 const displacement = (t: number, p: Params) => 0.5 * accel(p) * t * t;
+const RAIL_SCALE = 20,
+  RAIL_TRAVEL = 0.45;
+const railsEnd = (p: Params) => {
+  const a = Math.abs(accel(p));
+  return a ? Math.min(5, Math.sqrt((2 * RAIL_TRAVEL) / a)) : 5;
+};
 const rails: AnimModel = {
   id: 'rails',
   title: 'Rails de Laplace',
   params: [current, { ...field, label: 'B_z' }],
-  tmax: () => 2,
+  tmax: railsEnd,
   handles: [{ id: 'I', point: ({ I = 2 }) => [0, I / 2], value: ([, y]) => 2 * y }],
   forceReadoutStart: 3,
-  checkpoint: () => ({ t: 1, label: 'Une seconde' }),
-  curve: { label: 'x', unit: 'm', y: displacement, range: () => [-4.3, 4.3], marks: noMarks },
+  checkpoint: (p) => (accel(p) ? { t: railsEnd(p), label: 'Bout des rails' } : { t: 1, label: 'Une seconde' }),
+  curve: { label: 'x', unit: 'm', y: displacement, range: () => [-0.5, 0.5], marks: noMarks },
   scene(t, p) {
     const { B = 0.3, I = 2 } = p;
-    const x = displacement(t, p);
+    const x = RAIL_SCALE * displacement(Math.min(t, railsEnd(p)), p);
     const out: SceneItem[] = [
       line([
-        [-5.5, 0.65],
-        [-5.5, 2],
-        [4.5, 2]
+        [-11.5, 0.65],
+        [-11.5, 2],
+        [10, 2]
       ]),
       line([
-        [-5.5, -0.65],
-        [-5.5, -2],
-        [4.5, -2]
+        [-11.5, -0.65],
+        [-11.5, -2],
+        [10, -2]
       ])
     ];
+    for (const end of [-RAIL_SCALE * RAIL_TRAVEL - 0.35, RAIL_SCALE * RAIL_TRAVEL + 0.35])
+      for (const y of [-2, 2])
+        out.push({
+          t: 'path',
+          pts: [
+            [end, y - 0.35],
+            [end, y + 0.35]
+          ],
+          color: 1,
+          style: 'thin'
+        });
     out.push(
-      { t: 'circle', c: [-5.5, 0], r: 0.65, style: 'line', color: 1 },
+      { t: 'circle', c: [-11.5, 0], r: 0.65, style: 'line', color: 1 },
       label([x, 2.75], 'M'),
-      label([x, -2.75], 'N')
+      label([x, -2.75], 'N'),
+      label([0, -3.4], '0'),
+      label([RAIL_SCALE * RAIL_TRAVEL, -3.4], '45\\,\\text{cm}')
     );
-    if (I) out.push(arrow([-5.5, 0.43 * Math.sign(I)], [-5.5, -0.43 * Math.sign(I)], '', 2));
+    if (I) out.push(arrow([-11.5, 0.43 * Math.sign(I)], [-11.5, -0.43 * Math.sign(I)], '', 2));
     if (B)
-      for (let i = -4; i <= 4; i += 2)
-        if (Math.abs(i - x) > 0.7) for (const y of [-1.2, 1.2]) out.push(label([i, y], B > 0 ? '\\odot' : '\\otimes'));
+      for (let i = -9; i <= 9; i += 3)
+        if (Math.abs(i - x) > 0.9) for (const y of [-1.2, 1.2]) out.push(label([i, y], B > 0 ? '\\odot' : '\\otimes'));
     out.push(
       line(
         [

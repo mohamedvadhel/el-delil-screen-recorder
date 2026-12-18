@@ -105,5 +105,7 @@ export async function gestures(phone) {
   await draw();
   await count(start + 3);
   await button('Quitter').tap();
-  console.log('PC vérifié : stylo, surligneur, zoom, pincement sans trait, annulation, gomme, repose-main et stylet seul.');
+  console.log(
+    'PC vérifié : stylo, surligneur, zoom, pincement sans trait, annulation, gomme, repose-main et stylet seul.'
+  );
 }

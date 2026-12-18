@@ -227,8 +227,66 @@ const nerve: AnimModel = {
   ]
 };
 
+// Fraction du volume d’éjection systolique déjà sortie ou rentrée. L’éjection suit un
+// débit nul au début et à la fin, maximal vers le premier tiers. Le remplissage est
+// rapide au début de la diastole (environ 65 %), presque nul pendant la diastasis,
+// puis la contraction de l’oreillette apporte le dernier quart.
+const ejected = (u: number) => 6 * u * u - 8 * u ** 3 + 3 * u ** 4;
+const filled = (s: number) => {
+  const fast = ramp((s - 50) / 18),
+    slow = ramp((s - 68) / 17),
+    atrial = ramp((s - 85) / 15);
+  return 0.65 * (1 - (1 - fast) ** 2) + 0.1 * slow + 0.25 * atrial * atrial * (3 - 2 * atrial);
+};
 const volume = (s: number, { vtd = 120, vts = 50 }: Params) =>
-  vtd - (vtd - vts) * (ramp((s - 8) / 32) - ramp((s - 50) / 50));
+  s < 8 ? vtd : s < 40 ? vtd - (vtd - vts) * ejected((s - 8) / 32) : s < 50 ? vts : vts + (vtd - vts) * filled(s);
+const phase = (s: number) =>
+  s < 8
+    ? 'Contraction isovolumique'
+    : s < 40
+      ? 'Éjection'
+      : s < 50
+        ? 'Relaxation isovolumique'
+        : s < 68
+          ? 'Remplissage rapide'
+          : s < 85
+            ? 'Remplissage lent'
+            : s < 100
+              ? 'Contraction de l’oreillette'
+              : 'Fin de diastole';
+
+// Ventricule en demi-ellipsoïde allongé, une unité du dessin vaut 1 cm : 5 cm de
+// diamètre et 9 mm de paroi pour 120 mL. Le petit axe varie plus que le grand axe,
+// comme dans un vrai ventricule, et le muscle garde un volume constant : la paroi
+// s’épaissit quand la cavité se vide.
+const BASE = 1.95,
+  CENTER = 1.3;
+const cavity = (v: number) => {
+  const r = Math.max(0.05, v / 120);
+  return { a: 2.5 * r ** 0.4, l: 4.2 * r ** 0.2 };
+};
+const MUSCLE = 3.4 * 3.4 * 5.1 - 2.5 * 2.5 * 4.2;
+export function wall(v: number) {
+  const { a, l } = cavity(v);
+  let lo = 0,
+    hi = 4;
+  for (let i = 0; i < 40; i++) {
+    const w = (lo + hi) / 2;
+    if ((a + w) ** 2 * (l + w) - a * a * l > MUSCLE) hi = w;
+    else lo = w;
+  }
+  return { a, l, w: (lo + hi) / 2 };
+}
+const arc = (a: number, l: number, from: number, to: number): Pt[] =>
+  Array.from({ length: 41 }, (_, i) => {
+    const t = from + ((to - from) * i) / 40;
+    return [a * Math.cos(t), CENTER + l * Math.sin(t)];
+  });
+// Angles où l’ellipse rejoint la base du ventricule, côté gauche et côté droit.
+const baseAngles = (l: number) => {
+  const t = Math.asin(Math.min(1, (BASE - CENTER) / l));
+  return [Math.PI - t, 2 * Math.PI + t] as const;
+};
 const heart: AnimModel = {
   id: 'coeur',
   title: 'Cycle du ventricule gauche',
@@ -240,25 +298,36 @@ const heart: AnimModel = {
     param('vts', 'V_{TS}', 'mL', 30, 80, 5, 50)
   ],
   checkpoint: () => ({ label: 'Fin de l’éjection', t: 40 }),
+  presets: [
+    { t: 8, label: 'Ouverture aortique' },
+    { t: 50, label: 'Ouverture mitrale' },
+    { t: 85, label: 'Systole auriculaire' }
+  ],
   curve: { label: 'V', unit: 'mL', range: () => [0, 160], marks, y: volume },
   scene(s, p) {
-    const r = Math.sqrt(volume(s, p) / 120);
+    const { a, l, w } = wall(volume(s, p));
+    const [inL, inR] = baseAngles(l),
+      [outL, outR] = baseAngles(l + w);
+    const inner = arc(a, l, inL, inR),
+      outer = arc(a + w, l + w, outL, outR);
+    // L’oreillette se contracte légèrement à la fin de la diastole.
+    const squeeze = 1 - 0.12 * Math.sin(Math.PI * ramp((s - 85) / 15));
+    const atrium = (
+      [
+        [-1.75, 1.95],
+        [-2.65, 2.2],
+        [-3.05, 3],
+        [-2.8, 3.85],
+        [-2.2, 4.2],
+        [-1.4, 4.25],
+        [-0.8, 3.8],
+        [-0.55, 3],
+        [-0.75, 1.95]
+      ] as Pt[]
+    ).map(([x, y]): Pt => [-1.25 + (x + 1.25) * squeeze, 1.95 + (y - 1.95) * squeeze]);
     const out: SceneItem[] = [
       // Coupe schématique du cœur gauche, de l’oreillette à la crosse aortique.
-      path(
-        [
-          [-1.75, 1.95],
-          [-2.65, 2.2],
-          [-3.05, 3],
-          [-2.8, 3.85],
-          [-2.2, 4.2],
-          [-1.4, 4.25],
-          [-0.8, 3.8],
-          [-0.55, 3],
-          [-0.75, 1.95]
-        ],
-        3
-      ),
+      path(atrium, 3),
       text(-1.95, 3.25, 'OG'),
       path(
         [
@@ -287,22 +356,12 @@ const heart: AnimModel = {
         ],
         3
       ),
-      path(
-        [
-          [-1.75, 1.95],
-          [-2.35 * r, 0.6],
-          [-2 * r, -1],
-          [-1.1 * r, -2.1],
-          [0.7 * r, -3 * r],
-          [1.35 * r, -2.7 * r],
-          [2 * r, -1],
-          [2.2 * r, 0.6],
-          [1.75, 1.95]
-        ],
-        3
-      ),
-      text(0, -0.65, 'VG'),
-      text(0, -4.1, s < 8 ? 'Contraction' : s < 40 ? 'Éjection' : s < 50 ? 'Relaxation' : 'Remplissage')
+      // Myocarde : anneau entre la cavité et la surface externe.
+      path([...outer, ...inner.slice().reverse()], 3, true),
+      path([[-1.75, BASE], inner[0] ?? [-a, BASE]], 3),
+      path([inner.at(-1) ?? [a, BASE], [1.75, BASE]], 3),
+      text(0, CENTER - 0.4 * l, 'VG'),
+      text(0, CENTER - 6.4, phase(s))
     ];
     for (const side of [-1, 1]) {
       const x = side * 1.25;
@@ -328,7 +387,8 @@ const heart: AnimModel = {
       ['t', (0.6 * s) / f, 's'],
       ['V', volume(s, p), 'mL'],
       ['VES', ves, 'mL'],
-      ['Q', (ves * f) / 1000, 'L/min']
+      ['Q', (ves * f) / 1000, 'L/min'],
+      ['e', 10 * wall(volume(s, p)).w, 'mm']
     ];
   }
 };

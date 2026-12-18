@@ -95,6 +95,27 @@ function field(magnetic: boolean): AnimModel {
                 out.push(line([add(c, [-0.7 * r, s * 0.7 * r]), add(c, [0.7 * r, -s * 0.7 * r])]));
           }
         }
+      if (!magnetic) {
+        // Armatures du condensateur plan : E va de la plaque positive vers la négative.
+        const gap = 0.08 * span;
+        for (const [y, sign] of [
+          [base - gap, value > 0 ? '+' : value < 0 ? '-' : ''],
+          [base + h + gap, value > 0 ? '-' : value < 0 ? '+' : '']
+        ] as const) {
+          out.push({
+            t: 'path',
+            pts: [
+              [left, y],
+              [width, y]
+            ],
+            style: 'line',
+            color: 1
+          });
+          if (sign)
+            for (let i = 1; i < 6; i++)
+              out.push(label([left + ((width - left) * i) / 6, y + (y > base ? 1 : -1) * 0.45 * gap], sign));
+        }
+      }
       out.push(
         { t: 'path', pts: path, style: 'line', color: 3 },
         dot(pos, span * 0.018, 3),

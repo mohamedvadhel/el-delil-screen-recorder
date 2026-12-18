@@ -23,8 +23,9 @@ const axes = (lo: number, hi: number, complex = false): SceneItem[] => {
       line([xy(lo, 0), xy(hi, 0), xy(hi - 2 * u, u), xy(hi, 0), xy(hi - 2 * u, -u)]),
       label(xy(hi + 2 * u, 0), vertical ? (complex ? '\\Im' : 'y') : complex ? '\\Re' : 'x')
     );
-    if (hi - lo <= 14)
-      for (let i = Math.ceil(lo); i < hi; i++)
+    const step = hi - lo <= 14 ? 1 : 2;
+    if (hi - lo <= 28)
+      for (let i = step * Math.ceil(lo / step); i < hi; i += step)
         if (i && i > lo && i < hi - 2 * u) items.push(line([xy(i, -u / 2), xy(i, u / 2)]));
   }
   return items;
@@ -47,6 +48,53 @@ export function polynomial(x: number, { a = 0, b = 1, c = 0, d = -1 }: Params) {
   };
 }
 const area = (x: number, p: Params) => polynomial(x, p).primitive - polynomial(p.base ?? 0, p).primitive;
+// Repère du graphe : une unité de x vaut deux unités du dessin. Le repère reste
+// orthonormé tant que la courbe tient dans la hauteur, sinon l’axe des ordonnées
+// est gradué pour que la pente de la tangente se lise sans erreur.
+export function calculusFrame(p: Params) {
+  const points = between(-2, 2, (u) => [2 * u, polynomial(u, p).y]);
+  const ys = points.map((q) => q[1]);
+  const fmax = Math.max(1, ...ys.map(Math.abs));
+  const k = fmax <= 3 ? 2 : 6 / fmax;
+  for (const q of points) q[1] *= k;
+  const lo = Math.min(0, ...ys) * k - 0.5,
+    hi = Math.max(0, ...ys) * k + 0.5;
+  const step = [0.5, 1, 2, 5, 10, 20].find((s) => s * k >= 0.9) ?? 20;
+  const items: SceneItem[] = [
+    line([
+      [-4.4, 0],
+      [4.4, 0]
+    ]),
+    line([
+      [0, lo],
+      [0, hi]
+    ]),
+    label([4.8, 0], 'x'),
+    label([0, hi + 0.38], 'y')
+  ];
+  for (const i of [-2, -1, 1, 2])
+    items.push(
+      line([
+        [2 * i, -0.1],
+        [2 * i, 0.1]
+      ]),
+      label([2 * i, -0.42], String(i))
+    );
+  const first = Math.ceil((lo + 0.2) / k / step),
+    last = Math.floor((hi - 0.2) / k / step);
+  const every = last - first > 7 ? 2 : 1;
+  for (let i = first; i <= last; i++) {
+    if (!i) continue;
+    items.push(
+      line([
+        [-0.1, i * step * k],
+        [0.1, i * step * k]
+      ])
+    );
+    if (i % every === 0) items.push(label([-0.55, i * step * k], String(i * step).replace('.', '{,}')));
+  }
+  return { points, k, items, orthonormal: k === 2 };
+}
 function calculus(integral: boolean): AnimModel {
   const y = (x: number, p: Params) => (integral ? area(x, p) : polynomial(x, p).slope);
   return {
@@ -73,23 +121,8 @@ function calculus(integral: boolean): AnimModel {
     },
     scene(x, p) {
       const { y: v, slope } = polynomial(x, p);
-      const points = between(-2, 2, (u) => [2 * u, polynomial(u, p).y]);
-      const k = 2.6 / Math.max(1, ...points.map((q) => Math.abs(q[1])));
-      for (const q of points) q[1] *= k;
-      const out: SceneItem[] = [
-        line([
-          [-4, 0],
-          [4, 0]
-        ]),
-        line([
-          [0, -2.8],
-          [0, 2.8]
-        ]),
-        label([4.4, 0], 'x'),
-        label([0, 3.18], 'y'),
-        label([-4, -0.42], '-2'),
-        label([4, -0.42], '2')
-      ];
+      const { points, k, items } = calculusFrame(p);
+      const out: SceneItem[] = items;
       if (integral) {
         const start = p.base ?? 0;
         const arc = between(start, x, (u) => [2 * u, k * polynomial(u, p).y]);
@@ -307,8 +340,14 @@ function transform(id: 'rotation' | 'homothetie' | 'translation'): AnimModel {
       const a = point(p),
         tri: Pt[] = [a, add(a, [-1.5, 0]), add(a, [0, 1]), a],
         b = image(t, p, a);
+      // Les axes couvrent la figure et toutes ses images pour que rien ne sorte du repère.
+      const times = rot ? [0] : scale ? [-2, 2] : [0, 1];
+      const reach = rot
+        ? Math.max(...tri.map((q) => Math.hypot(...q)))
+        : Math.max(...times.flatMap((s) => tri.flatMap((q) => image(s, p, q).map(Math.abs))));
+      const half = Math.max(3, Math.ceil(reach + 0.6));
       const out: SceneItem[] = [
-        ...axes(-3, 3),
+        ...axes(-half, half),
         line(tri, 1),
         label(add(a, [0.4, -0.4]), 'A'),
         mark([0, 0], 1),
