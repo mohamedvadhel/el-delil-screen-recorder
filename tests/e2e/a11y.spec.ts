@@ -6,6 +6,15 @@ async function audit(page: Page, include?: string, skip: string[] = []): Promise
   let b = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
   if (include) b = b.include(include);
   if (skip.length) b = b.disableRules(skip);
+  // axe mesure les couleurs du moment : pendant le fondu d’ouverture d’une fenêtre, le texte
+  // semble pâle. On attend la fin des animations qui se terminent (pas des clignotements sans fin).
+  await page.evaluate(async (selector) => {
+    const root = selector ? document.querySelector(selector) : document.documentElement;
+    const running = (root?.getAnimations({ subtree: true }) ?? []).filter(
+      (a) => a.effect?.getComputedTiming().endTime !== Infinity
+    );
+    await Promise.all(running.map((a) => a.finished.catch(() => undefined)));
+  }, include ?? null);
   const r = await b.analyze();
   return r.violations.map((v) => `${v.id} (${v.impact}) : ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 }
