@@ -70,12 +70,19 @@ Les exercices se répondent d’un cours à l’autre : la conjecture du cours 1
 | 2 · Limites, dérivées et primitives (2 séances) | [7d-logarithmes-2](../lessons/7d-logarithmes-2-limites-derivees-primitives.tableau.md) | Courbe du logarithme et pente de sa tangente, tableaux de variations |
 | 3 · Logarithme de base a et logarithme décimal | [7d-logarithmes-3](../lessons/7d-logarithmes-3-logarithme-base-a.tableau.md) | Logarithmes de base a passant par (a ; 1) |
 
+## Chapitre 6 · Fonctions exponentielles (3 semaines)
+
+| Cours | Fichier | Animations et figures |
+| --- | --- | --- |
+| 1 · Fonction exponentielle | [7d-exponentielles-1](../lessons/7d-exponentielles-1-fonction-exponentielle.tableau.md) | Exponentielle et logarithme symétriques par rapport à y = x |
+| 2 · Limites, dérivées et primitives (2 séances) | [7d-exponentielles-2](../lessons/7d-exponentielles-2-limites-derivees-primitives.tableau.md) | Tangente à l’exponentielle, qui coupe l’axe une unité à gauche du point de contact |
+| 3 · Exponentielle de base a et puissances réelles | [7d-exponentielles-3](../lessons/7d-exponentielles-3-exponentielle-base-a.tableau.md) | Exponentielles de base a passant par (1 ; a) |
+
 ## Chapitres suivants
 
 À venir, dans l’ordre du programme :
 
 | Chapitre | Durée | Séances officielles |
 | --- | --- | --- |
-| 6 · Fonctions exponentielles | 3 semaines | Exponentielle ; limites, dérivées et primitives (2) ; exponentielle de base a |
 | 7 · Équations différentielles | 2 semaines | Équations homogènes du premier et du second ordre ; équations avec second membre |
 | 8 · Probabilités et échantillonnage | 4 semaines | Dénombrement ; probabilité discrète ; probabilité continue ; intervalle de fluctuation ; intervalle de confiance |
