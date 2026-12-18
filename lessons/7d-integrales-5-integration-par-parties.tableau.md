@@ -29,17 +29,17 @@ On prend $u(s) = s$ et $v(s) = s^2$. La parabole partage le rectangle de côtés
 La partie sous la courbe a pour aire $\displaystyle\int_0^b v\,du = \int_0^b s^2\,ds = \frac{b^3}{3}$ ; la partie à gauche de la courbe a pour aire $\displaystyle\int_0^b u\,dv = \int_0^b s \times 2s\,ds = \frac{2b^3}{3}$.
 @pause
 Leur somme vaut $b^3 = u(b)\,v(b)$ : c'est exactement la formule d'intégration par parties.
-> prof: La mesure donne l'aire sous la courbe. Pour b = 1 (pause), elle vaut 1/3, et l'autre partie 2/3 : le rectangle d'aire 1 est bien partagé.
+> prof: Le dessin est agrandi deux fois. La mesure donne l'aire sous la courbe, en unités du repère. Pour b = 1 (pause), elle vaut 1/3, et l'autre partie 2/3 : le rectangle d'aire 1 est bien partagé.
 @animation
 modele: libre
 titre: Rectangle partagé
 duree: 2
-ligne: -0.1 ; 0 ; 1.7 ; 0
-ligne: 0 ; -0.1 ; 0 ; 2.4
-ligne: 0 ; 0 ; 0.125 ; 0.01562 ; 0.25 ; 0.0625 ; 0.375 ; 0.1406 ; 0.5 ; 0.25 ; 0.625 ; 0.3906 ; 0.75 ; 0.5625 ; 0.875 ; 0.7656 ; 1 ; 1 ; 1.125 ; 1.266 ; 1.25 ; 1.562 ; 1.375 ; 1.891 ; 1.5 ; 2.25
+ligne: -0.2 ; 0 ; 3.4 ; 0
+ligne: 0 ; -0.2 ; 0 ; 4.8
+ligne: 0 ; 0 ; 0.25 ; 0.03124 ; 0.5 ; 0.125 ; 0.75 ; 0.2812 ; 1 ; 0.5 ; 1.25 ; 0.7812 ; 1.5 ; 1.125 ; 1.75 ; 1.5312 ; 2 ; 2 ; 2.25 ; 2.532 ; 2.5 ; 3.124 ; 2.75 ; 3.782 ; 3 ; 4.5
 relation: b ; 0.5+t/2
-point: P ; b ; b^2
-ligne: 0 ; b^2 ; b ; b^2 ; b ; 0
+point: P ; 2*b ; 2*b^2
+ligne: 0 ; 2*(b^2) ; 2*(b) ; 2*(b^2) ; 2*(b) ; 0
 mesure: dessous ; b^3/3
 repere: 1
 @fin
