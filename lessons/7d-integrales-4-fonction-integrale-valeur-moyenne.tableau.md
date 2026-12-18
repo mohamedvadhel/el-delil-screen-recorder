@@ -36,18 +36,18 @@ On trace $y = \sin x$ sur $[0 ; \pi]$. Pour une borne $x$ qui avance, la droite 
 $$ \mu(x) = \frac{1}{x}\int_0^x \sin t\,dt = \frac{1 - \cos x}{x} $$
 @pause
 Sur l'arche entière, $\mu(\pi) = \dfrac{2}{\pi} \approx 0{,}64$.
-> prof: La pause tombe à la fin, avec x ≈ π : la mesure vaut environ 0,64. Faire remarquer que la moyenne reste toujours entre le minimum et le maximum de sin sur [0 ; x].
+> prof: Le dessin est agrandi deux fois. La pause tombe à la fin, avec x ≈ π : la mesure vaut environ 0,64. Faire remarquer que la moyenne reste toujours entre le minimum et le maximum de sin sur [0 ; x].
 @animation
 modele: libre
 titre: Valeur moyenne
 duree: 3.13
-ligne: -0.1 ; 0 ; 3.4 ; 0
-ligne: 0 ; -0.1 ; 0 ; 1.2
-ligne: 0 ; 0 ; 0.262 ; 0.259 ; 0.524 ; 0.5 ; 0.785 ; 0.707 ; 1.05 ; 0.866 ; 1.31 ; 0.966 ; 1.57 ; 1 ; 1.83 ; 0.966 ; 2.09 ; 0.866 ; 2.36 ; 0.707 ; 2.62 ; 0.5 ; 2.88 ; 0.259 ; 3.14 ; 0
+ligne: -0.2 ; 0 ; 6.8 ; 0
+ligne: 0 ; -0.2 ; 0 ; 2.4
+ligne: 0 ; 0 ; 0.524 ; 0.518 ; 1.048 ; 1 ; 1.57 ; 1.414 ; 2.1 ; 1.732 ; 2.62 ; 1.932 ; 3.14 ; 2 ; 3.66 ; 1.932 ; 4.18 ; 1.732 ; 4.72 ; 1.414 ; 5.24 ; 1 ; 5.76 ; 0.518 ; 6.28 ; 0
 relation: x ; 0.01+t
 relation: m ; (1-cos(x))/x
-point: M ; x ; sin(x)
-ligne: 0 ; m ; x ; m ; x ; 0
+point: M ; 2*x ; 2*sin(x)
+ligne: 0 ; 2*(m) ; 2*(x) ; 2*(m) ; 2*(x) ; 0
 mesure: moyenne ; m
 repere: 3.13
 @fin
