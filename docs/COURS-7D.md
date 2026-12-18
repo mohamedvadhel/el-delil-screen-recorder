@@ -62,13 +62,20 @@ Les exercices se répondent d’un cours à l’autre : la conjecture du cours 1
 | 4 · Fonction définie par une intégrale et valeur moyenne | [7d-integrales-4](../lessons/7d-integrales-4-fonction-integrale-valeur-moyenne.tableau.md) | Valeur moyenne de sinus sur une arche |
 | 5 · Intégration par parties | [7d-integrales-5](../lessons/7d-integrales-5-integration-par-parties.tableau.md) | Rectangle partagé par une parabole |
 
+## Chapitre 5 · Fonctions logarithmes (4 semaines)
+
+| Cours | Fichier | Animations et figures |
+| --- | --- | --- |
+| 1 · Logarithme népérien | [7d-logarithmes-1](../lessons/7d-logarithmes-1-logarithme-neperien.tableau.md) | Le logarithme comme une aire sous l’hyperbole, lecture du nombre e |
+| 2 · Limites, dérivées et primitives (2 séances) | [7d-logarithmes-2](../lessons/7d-logarithmes-2-limites-derivees-primitives.tableau.md) | Courbe du logarithme et pente de sa tangente, tableaux de variations |
+| 3 · Logarithme de base a et logarithme décimal | [7d-logarithmes-3](../lessons/7d-logarithmes-3-logarithme-base-a.tableau.md) | Logarithmes de base a passant par (a ; 1) |
+
 ## Chapitres suivants
 
 À venir, dans l’ordre du programme :
 
 | Chapitre | Durée | Séances officielles |
 | --- | --- | --- |
-| 5 · Fonctions logarithmes | 4 semaines | Logarithme népérien ; limites, dérivées et primitives (2) ; logarithme de base a |
 | 6 · Fonctions exponentielles | 3 semaines | Exponentielle ; limites, dérivées et primitives (2) ; exponentielle de base a |
 | 7 · Équations différentielles | 2 semaines | Équations homogènes du premier et du second ordre ; équations avec second membre |
 | 8 · Probabilités et échantillonnage | 4 semaines | Dénombrement ; probabilité discrète ; probabilité continue ; intervalle de fluctuation ; intervalle de confiance |
