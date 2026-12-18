@@ -100,6 +100,9 @@ test('Atelier 3D : construire, déplacer, annuler et rouvrir une figure', async 
     .toBe(true);
   await page.reload();
   await expect(page.locator('.ps')).toHaveCount(count + 1);
+  // Sur iPad, le plan est un tiroir qu’il faut ouvrir avant de choisir l’étape.
+  const plan = page.getByRole('button', { name: 'Plan', exact: true });
+  if (await plan.isVisible()) await plan.click();
   await page.locator('.ps').last().click();
   await page.keyboard.press('f');
   await scene.hover();
