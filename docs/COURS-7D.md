@@ -2,16 +2,16 @@
 
 Cours complets pour la classe du bac D en Mauritanie, rangés dans l’ordre du programme officiel (IGENRSE, version 0.3.1, août 2022, pages 237 à 262). L’horaire est de 5 heures par semaine, avec un coefficient de 6 au bac. Voir aussi [les expériences de mathématiques du secondaire](MATHS-MAURITANIE.md).
 
-Chaque cours est un fichier `.tableau.md` du dossier [`lessons/`](../lessons). Il suit le découpage officiel en séances et contient :
+Chaque cours est un fichier `.tableau.md` du dossier [`lessons/`](../lessons), écrit dans le format de l’éditeur de cours décrit par [FORMAT.md](FORMAT.md) et [PROMPT-IA.md](PROMPT-IA.md), avec les mêmes types de blocs que le prompt IA. Il suit le découpage officiel en séances et contient :
 
 - les définitions, propriétés et méthodes, avec des explications pas à pas ;
 - des exemples corrigés, révélés par des pauses ;
 - des animations à manipuler au tableau (modèles de Studio ou simulations libres) et des figures construites ;
 - un encadré « À retenir » ;
-- des exercices de cours, chacun suivi de sa correction détaillée (étapes C1, C2…) ;
+- des exercices de cours (blocs `question`), chacun suivi de sa correction détaillée (étape 1.1, 2.1…) et d’une conclusion qui donne le résultat ;
 - des notes privées pour le professeur (`> prof:`), qui disent quoi manipuler pendant l’enregistrement.
 
-Pour enregistrer un cours, ouvrir le fichier dans Studio. Les exercices apparaissent comme des questions dans la navigation, avec leur correction juste après.
+Pour enregistrer un cours, l’importer dans la bibliothèque de Studio ou coller son texte dans l’éditeur de cours. Les exercices apparaissent comme des questions dans la navigation, avec leur correction juste après.
 
 ## Chapitre 1 · Nombres complexes (4 semaines)
 

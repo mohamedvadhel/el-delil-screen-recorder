@@ -49,7 +49,7 @@ $$ z_1 = \frac{2 - 4i}{2} = 1 - 2i \qquad z_2 = \frac{2 + 4i}{2} = 1 + 2i $$
 **Vérification** : $z_1 + z_2 = 2$ et $z_1 z_2 = 1 + 4 = 5$, comme prévu.
 :::
 
-::: activite 1 Où sont les racines de z² + bz + c ?
+::: etape A1 Où sont les racines de z² + bz + c ?
 On fait augmenter $c$ de $-2$ à $4$, avec $b$ fixé. Les points R et S sont les images des deux solutions de $z^2 + bz + c = 0$. La mesure est le discriminant $\Delta = b^2 - 4c$.
 > prof: Avec b = 2, tant que Δ > 0 les racines sont sur l'axe réel et se rapprochent. Au repère (c = 1, Δ = 0), elles se rejoignent en −1. Ensuite, elles quittent l'axe réel et restent symétriques par rapport à lui : elles sont conjuguées. Changer b au départ.
 @animation
@@ -125,21 +125,21 @@ $$ z^2 - Sz + P = 0 $$
 En effet $(z - u)(z - v) = z^2 - (u + v)z + uv$.
 :::
 
-::: bilan 1 À retenir
+::: conclusion À retenir
 - Coefficients réels et $\Delta < 0$ : solutions $\dfrac{-b \pm i\sqrt{-\Delta}}{2a}$, conjuguées.
 - Coefficients complexes : on cherche $\delta$ tel que $\delta^2 = \Delta$ avec le système $x^2 - y^2$, $x^2 + y^2$, $2xy$.
 - Solutions : $\dfrac{-b \pm \delta}{2a}$, de somme $-\dfrac{b}{a}$ et de produit $\dfrac{c}{a}$.
 - Deux nombres de somme $S$ et de produit $P$ sont les solutions de $z^2 - Sz + P = 0$.
 :::
 
-::: exercice 1 Coefficients réels
+::: question 1 Coefficients réels
 Résoudre dans $\C$ :
 1. $z^2 + 4 = 0$ ;
 2. $z^2 + z + 1 = 0$ ;
 3. $2z^2 - 6z + 5 = 0$.
 :::
 
-::: etape C1 Correction de l'exercice 1
+::: etape 1.1 Correction
 1. $z^2 = -4$, donc $z = 2i$ ou $z = -2i$.
 @pause
 2. $\Delta = 1 - 4 = -3 = \left(i\sqrt{3}\right)^2$. Les solutions sont $z = -\dfrac{1}{2} - i\dfrac{\sqrt{3}}{2}$ et $z = -\dfrac{1}{2} + i\dfrac{\sqrt{3}}{2}$.
@@ -147,11 +147,17 @@ Résoudre dans $\C$ :
 3. $\Delta = 36 - 40 = -4 = (2i)^2$. Les solutions sont $z = \dfrac{6 - 2i}{4} = \dfrac{3}{2} - \dfrac{1}{2}i$ et $z = \dfrac{3}{2} + \dfrac{1}{2}i$.
 :::
 
-::: exercice 2 Racines carrées
+::: conclusion 1
+1. $2i$ et $-2i$.
+2. $-\dfrac{1}{2} \pm i\dfrac{\sqrt{3}}{2}$.
+3. $\dfrac{3}{2} \pm \dfrac{1}{2}i$.
+:::
+
+::: question 2 Racines carrées
 Déterminer les racines carrées de $-3 - 4i$ puis celles de $8i$.
 :::
 
-::: etape C2 Correction de l'exercice 2
+::: etape 2.1 Correction
 Pour $-3 - 4i$ : $|-3 - 4i| = 5$, donc $x^2 - y^2 = -3$, $x^2 + y^2 = 5$ et $2xy = -4$.
 @pause
 $x^2 = 1$, $y^2 = 4$ et $xy < 0$ : les racines carrées sont $1 - 2i$ et $-1 + 2i$.
@@ -162,11 +168,15 @@ $x^2 = y^2 = 4$ et $xy > 0$ : les racines carrées sont $2 + 2i$ et $-2 - 2i$.
 > prof: Variante pour 8i : 8i = 8 e^{iπ/2}, donc √8 e^{iπ/4} = 2√2 (√2/2 + i√2/2) = 2 + 2i.
 :::
 
-::: exercice 3 Coefficients complexes
+::: conclusion 2
+Les racines carrées de $-3 - 4i$ sont $\pm(1 - 2i)$ et celles de $8i$ sont $\pm(2 + 2i)$.
+:::
+
+::: question 3 Coefficients complexes
 Résoudre dans $\C$ l'équation $z^2 - (2 + 4i)z - 3 + 2i = 0$.
 :::
 
-::: etape C3 Correction de l'exercice 3
+::: etape 3.1 Correction
 $$
 \Delta &= (2 + 4i)^2 - 4(-3 + 2i) \\
 &= 4 + 16i - 16 + 12 - 8i = 8i
@@ -182,14 +192,22 @@ $$
 **Vérification** : $z_1 + z_2 = 2 + 4i$ et $z_1 z_2 = i(2 + 3i) = -3 + 2i$.
 :::
 
-::: exercice 4 Somme et produit
+::: conclusion 3
+Les solutions sont $i$ et $2 + 3i$.
+:::
+
+::: question 4 Somme et produit
 Déterminer deux complexes $u$ et $v$ tels que $u + v = 3$ et $uv = 3$.
 :::
 
-::: etape C4 Correction de l'exercice 4
+::: etape 4.1 Correction
 $u$ et $v$ sont les solutions de $z^2 - 3z + 3 = 0$.
 @pause
 $\Delta = 9 - 12 = -3 = \left(i\sqrt{3}\right)^2$, donc
 $$ u = \frac{3}{2} - i\frac{\sqrt{3}}{2} \qquad v = \frac{3}{2} + i\frac{\sqrt{3}}{2} $$
 (ou l'inverse).
+:::
+
+::: conclusion 4
+$u = \dfrac{3}{2} - i\dfrac{\sqrt{3}}{2}$ et $v = \dfrac{3}{2} + i\dfrac{\sqrt{3}}{2}$.
 :::

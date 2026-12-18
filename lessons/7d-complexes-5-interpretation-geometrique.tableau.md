@@ -46,7 +46,7 @@ Pour $A$, $B$, $C$ distincts, on pose $q = \dfrac{z_C - z_A}{z_B - z_A}$.
 - $(AB) \perp (AC) \iff (\overrightarrow{AB}, \overrightarrow{AC}) \equiv \dfrac{\pi}{2} \;[\pi] \iff q$ est **imaginaire pur**.
 :::
 
-::: activite 1 Le quotient devient réel quand les points s'alignent
+::: etape A1 Le quotient devient réel quand les points s'alignent
 A et B sont fixes. C se déplace horizontalement. On mesure la partie imaginaire de $q = \dfrac{z_C - z_A}{z_B - z_A}$. Quand s'annule-t-elle ?
 > prof: Au départ, A vaut 0 et B vaut 2 + i ; C part de −3 + 2i. Au repère, C vaut 4 + 2i et se trouve sur la droite (AB) : la mesure est nulle. Avant, elle est positive (C au-dessus de la droite) ; après, négative. Tirer B au départ pour changer la droite.
 @animation
@@ -113,28 +113,32 @@ Avec $A(i)$ et $B(-1)$, la condition s'écrit $\dfrac{AM}{BM} = 1$, soit $AM = B
 C'est la **médiatrice de $[AB]$**. Elle passe par $O$, car $OA = OB = 1$, et elle est perpendiculaire à $(AB)$ : c'est la droite d'équation $y = -x$.
 :::
 
-::: bilan 1 À retenir
+::: conclusion À retenir
 - Distance : $AB = |z_B - z_A|$. Milieu : $\dfrac{z_A + z_B}{2}$.
 - Angle : $\left(\overrightarrow{AB}, \overrightarrow{AC}\right) = \arg\dfrac{z_C - z_A}{z_B - z_A}$.
 - Quotient réel : points alignés. Quotient imaginaire pur : droites perpendiculaires.
 - Un module se lit comme une distance, un argument comme un angle.
 :::
 
-::: exercice 1 Points alignés
+::: question 1 Points alignés
 Les points $A(1)$, $B(2 + i)$ et $C(4 + 3i)$ sont-ils alignés ?
 :::
 
-::: etape C1 Correction de l'exercice 1
+::: etape 1.1 Correction
 $$ q = \frac{z_C - z_A}{z_B - z_A} = \frac{3 + 3i}{1 + i} = \frac{3(1 + i)}{1 + i} = 3 $$
 @pause
 $q$ est réel, donc $A$, $B$ et $C$ sont alignés. De plus $q > 0$ et $AC = 3AB$ : $\overrightarrow{AC} = 3\overrightarrow{AB}$.
 :::
 
-::: exercice 2 Construire un parallélogramme
+::: conclusion 1
+$A$, $B$ et $C$ sont alignés, avec $\overrightarrow{AC} = 3\overrightarrow{AB}$.
+:::
+
+::: question 2 Construire un parallélogramme
 Soient $A(1 + i)$, $B(4 + 2i)$ et $C(5 + 5i)$. Déterminer l'affixe du point $D$ tel que $ABCD$ soit un parallélogramme, puis celle de son centre $I$.
 :::
 
-::: etape C2 Correction de l'exercice 2
+::: etape 2.1 Correction
 $ABCD$ est un parallélogramme si et seulement si $z_B - z_A = z_C - z_D$, donc
 $$ z_D = z_A + z_C - z_B = 1 + i + 5 + 5i - 4 - 2i = 2 + 4i $$
 @pause
@@ -142,13 +146,17 @@ Le centre $I$ est le milieu de $[AC]$ :
 $$ z_I = \frac{z_A + z_C}{2} = \frac{6 + 6i}{2} = 3 + 3i $$
 :::
 
-::: exercice 3 Nature d'un triangle
+::: conclusion 2
+$z_D = 2 + 4i$ et $z_I = 3 + 3i$.
+:::
+
+::: question 3 Nature d'un triangle
 Soient $A(2)$, $B(4 + 2i)$ et $C(4i)$.
 1. Calculer $AB$, $AC$ et $BC$.
 2. Calculer $q = \dfrac{z_C - z_A}{z_B - z_A}$. En déduire la nature du triangle $ABC$.
 :::
 
-::: etape C3 Correction de l'exercice 3
+::: etape 3.1 Correction
 1. $AB = |2 + 2i| = 2\sqrt{2}$, $AC = |-2 + 4i| = \sqrt{20} = 2\sqrt{5}$ et $BC = |-4 + 2i| = 2\sqrt{5}$.
 @pause
 2.
@@ -161,16 +169,25 @@ $q$ n'est ni réel ni imaginaire pur : le triangle n'est pas rectangle en $A$. M
 > prof: Montrer que le quotient en A ne dit pas tout : la propriété d'être isocèle se lit au sommet C. On peut le vérifier avec (z_B − z_C)/(z_A − z_C).
 :::
 
-::: exercice 4 Ensembles de points
+::: conclusion 3
+Le triangle $ABC$ est isocèle en $C$.
+:::
+
+::: question 4 Ensembles de points
 Déterminer l'ensemble des points $M$ d'affixe $z$ tels que :
 1. $|z - 2 + i| = 2$ ;
 2. $|\overline{z} - 3i| = |z - 1|$.
 :::
 
-::: etape C4 Correction de l'exercice 4
+::: etape 4.1 Correction
 1. $z - 2 + i = z - (2 - i)$. Avec $\Omega(2 - i)$, la condition s'écrit $\Omega M = 2$ : c'est le **cercle de centre $\Omega(2 - i)$ et de rayon 2**.
 @pause
 2. Comme $\overline{z + 3i} = \overline{z} - 3i$, et qu'un nombre et son conjugué ont le même module : $|\overline{z} - 3i| = \left|\overline{z + 3i}\right| = |z + 3i|$.
 @pause
 Avec $A(-3i)$ et $B(1)$, la condition s'écrit $AM = BM$ : c'est la **médiatrice de $[AB]$**.
+:::
+
+::: conclusion 4
+1. Le cercle de centre $\Omega(2 - i)$ et de rayon 2.
+2. La médiatrice du segment d'extrémités $A(-3i)$ et $B(1)$.
 :::

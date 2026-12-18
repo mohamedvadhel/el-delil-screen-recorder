@@ -53,7 +53,7 @@ $$ \begin{array}{c|cccc} & 1 & -3 & 4 & -2 \\ 1 & & 1 & -2 & 2 \\ \hline & 1 & -
 Le dernier nombre est le reste, nul car $1$ est racine. Les autres sont les coefficients de $Q$ : $Q(z) = z^2 - 2z + 2$.
 :::
 
-::: activite 1 Lire la racine réelle sur la courbe
+::: etape A1 Lire la racine réelle sur la courbe
 Pour $x$ réel, on trace $y = x^3 - 3x^2 + 4x - 2$. La courbe coupe l'axe des abscisses une seule fois, en $x = 1$ : c'est la seule racine réelle. Les deux autres racines, $1 + i$ et $1 - i$, ne sont pas réelles et n'apparaissent pas sur la courbe.
 @courbe
 x: -0.5 ; 2.5
@@ -80,7 +80,7 @@ Soit $P$ un polynôme à coefficients **réels**.
 Justification du premier point : $P\left(\overline{z_0}\right) = \overline{P(z_0)} = \overline{0} = 0$, car les coefficients sont égaux à leurs conjugués.
 :::
 
-::: remarque 1 Nombre de solutions
+::: note Nombre de solutions
 Une équation polynomiale de degré $n \ge 1$ a exactement $n$ solutions dans $\C$, distinctes ou non (une solution double compte deux fois).
 :::
 
@@ -119,7 +119,7 @@ $\Delta = 9 + 16 = 25$, donc $u = \dfrac{-3 - 5}{2} = -4$ ou $u = \dfrac{-3 + 5}
 Les quatre solutions sont $1$, $-1$, $2i$ et $-2i$.
 :::
 
-::: bilan 1 À retenir
+::: conclusion À retenir
 - Si $z_0$ est racine de $P$, on factorise $P(z) = (z - z_0)Q(z)$.
 - On trouve $Q$ par identification, par Horner ou par division.
 - Pour une racine imaginaire pure $iy$, on annule la partie réelle et la partie imaginaire de $P(iy)$.
@@ -127,13 +127,13 @@ Les quatre solutions sont $1$, $-1$, $2i$ et $-2i$.
 - Degré 4 : penser à $u = z^2$ ou à $u = z + \dfrac{1}{z}$.
 :::
 
-::: exercice 1 Avec une racine évidente
+::: question 1 Avec une racine évidente
 Soit $P(z) = z^3 + z^2 + 4$.
 1. Vérifier que $-2$ est racine de $P$.
 2. Factoriser $P(z)$ et résoudre $P(z) = 0$ dans $\C$.
 :::
 
-::: etape C1 Correction de l'exercice 1
+::: etape 1.1 Correction
 1. $P(-2) = -8 + 4 + 4 = 0$.
 @pause
 2. Tableau de Horner avec les coefficients $1$, $1$, $0$, $4$ et la racine $-2$ :
@@ -147,13 +147,17 @@ Les solutions sont $-2$, $\dfrac{1}{2} - i\dfrac{\sqrt{7}}{2}$ et $\dfrac{1}{2} 
 > prof: Insister sur le coefficient nul de z : on l'écrit dans le tableau, sinon tout est décalé.
 :::
 
-::: exercice 2 Une racine réelle à chercher
+::: conclusion 1
+$P(z) = (z + 2)\left(z^2 - z + 2\right)$ et les solutions sont $-2$ et $\dfrac{1}{2} \pm i\dfrac{\sqrt{7}}{2}$.
+:::
+
+::: question 2 Une racine réelle à chercher
 Soit $P(z) = z^3 - (3 + 2i)z^2 + (1 + 5i)z + 2 - 2i$.
 1. Montrer que l'équation $P(z) = 0$ a une solution réelle et la déterminer.
 2. Résoudre $P(z) = 0$ dans $\C$.
 :::
 
-::: etape C2 Correction de l'exercice 2
+::: etape 2.1 Correction
 1. Pour $x$ réel, on sépare la partie réelle et la partie imaginaire :
 $$ P(x) = \left(x^3 - 3x^2 + x + 2\right) + i\left(-2x^2 + 5x - 2\right) $$
 @pause
@@ -174,11 +178,15 @@ Les solutions sont $2$, $i$ et $1 + i$.
 > prof: Ici les coefficients ne sont pas réels : i est solution mais −i ne l'est pas.
 :::
 
-::: exercice 3 Une équation symétrique
+::: conclusion 2
+La solution réelle est $2$, et les solutions sont $2$, $i$ et $1 + i$.
+:::
+
+::: question 3 Une équation symétrique
 Résoudre dans $\C$ l'équation $z^4 + z^3 + z + 1 = 0$ en posant $u = z + \dfrac{1}{z}$.
 :::
 
-::: etape C3 Correction de l'exercice 3
+::: etape 3.1 Correction
 $0$ n'est pas solution, donc on peut diviser par $z^2$ :
 $$ z^2 + z + \frac{1}{z} + \frac{1}{z^2} = 0 $$
 @pause
@@ -192,4 +200,8 @@ $\Delta = 9$, donc $u = 1$ ou $u = -2$.
 Les solutions sont $-1$, $\dfrac{1}{2} - i\dfrac{\sqrt{3}}{2}$ et $\dfrac{1}{2} + i\dfrac{\sqrt{3}}{2}$.
 @pause
 **Contrôle** : $z^4 + z^3 + z + 1 = z^3(z + 1) + (z + 1) = (z + 1)\left(z^3 + 1\right)$.
+:::
+
+::: conclusion 3
+Les solutions sont $-1$ et $\dfrac{1}{2} \pm i\dfrac{\sqrt{3}}{2}$.
 :::

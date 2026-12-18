@@ -36,14 +36,20 @@ describe.each(files)('%s', (file) => {
     expect(lesson.meta.niveau).toBe('7e D (sciences de la nature)');
   });
 
-  it('fait suivre chaque exercice de sa correction', () => {
+  it('fait suivre chaque exercice de sa correction et de sa conclusion', () => {
     const exercises = lesson.steps.filter((s) => s.kind === 'question');
     expect(exercises.length).toBeGreaterThanOrEqual(3);
     for (const ex of exercises) {
-      const next = lesson.steps[lesson.steps.indexOf(ex) + 1];
-      expect(next?.label).toBe('C' + ex.label);
-      expect(next?.title).toBe(`Correction de l'exercice ${ex.label}`);
+      const at = lesson.steps.indexOf(ex);
+      expect(lesson.steps[at + 1]).toMatchObject({ kind: 'etape', label: ex.label + '.1' });
+      expect(lesson.steps[at + 2]).toMatchObject({ kind: 'conclusion', label: ex.label });
     }
+  });
+
+  it('n’emploie que les types de blocs du prompt IA', () => {
+    const allowed = ['etape', 'question', 'conclusion', 'note', 'rappel'];
+    for (const s of lesson.steps) expect(allowed).toContain(s.kind);
+    for (const s of lesson.steps) expect(['activite', 'bilan', 'remarque', 'exercice']).not.toContain(s.raw);
   });
 
   it('garde des animations définies sur toute la plage des réglages', () => {

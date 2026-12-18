@@ -24,7 +24,7 @@ Géométriquement, l'image de $\overline{z}$ est le **symétrique** de l'image d
 $$ \overline{2 + 5i} = 2 - 5i \qquad \overline{-3i} = 3i \qquad \overline{7} = 7 \qquad \overline{-1 - i} = -1 + i $$
 :::
 
-::: activite 1 Un point et son conjugué
+::: etape A1 Un point et son conjugué
 M a pour affixe $z$ et N pour affixe $\overline{z}$. Déplacez M : où se trouve N ? Les distances OM et ON sont-elles égales ?
 > prof: Tirer M au départ. N reste le symétrique de M par rapport à l'axe réel. Placer M sur l'axe réel : N et M se confondent, car un réel est égal à son conjugué. La mesure affichée est OM, égale à ON.
 @animation
@@ -133,7 +133,7 @@ $$ AB = |z_B - z_A| $$
 Par exemple, pour $A(1 + 2i)$ et $B(4 - 2i)$ : $AB = |3 - 4i| = 5$.
 :::
 
-::: activite 2 L'inégalité triangulaire
+::: etape A2 L'inégalité triangulaire
 A a pour affixe $z$ (fixe) et B pour affixe $z'$, de module 2, qui tourne autour de O. S a pour affixe $z + z'$. On mesure l'écart $|z| + |z'| - |z + z'|$. Quand devient-il nul ?
 > prof: Au repère, z' a le même argument que z : O, A et S sont alignés dans le même sens, et l'écart s'annule. Partout ailleurs, il est strictement positif. Changer z en tirant A au départ.
 @animation
@@ -155,7 +155,7 @@ repere: 4*atan(b/a)/pi
 @fin
 :::
 
-::: bilan 1 À retenir
+::: conclusion À retenir
 - $\overline{a + ib} = a - ib$ : c'est le symétrique par rapport à l'axe réel.
 - $z + \overline{z} = 2\,\mathrm{Re}(z)$, $z - \overline{z} = 2i\,\mathrm{Im}(z)$ et $z\,\overline{z} = |z|^2$.
 - $z$ réel $\iff \overline{z} = z$ ; $z$ imaginaire pur $\iff \overline{z} = -z$.
@@ -163,13 +163,13 @@ repere: 4*atan(b/a)/pi
 - Le module d'un produit ou d'un quotient est le produit ou le quotient des modules.
 :::
 
-::: exercice 1 Calculs de conjugués et de modules
+::: question 1 Calculs de conjugués et de modules
 Soient $z = 1 + 2i$ et $z' = 3 - i$.
 1. Calculer $\overline{z}$, $\overline{z'}$ et $\overline{z\,z'}$. Vérifier que $\overline{z\,z'} = \overline{z}\;\overline{z'}$.
 2. Calculer $|z|$, $|z'|$ et $|z\,z'|$.
 :::
 
-::: etape C1 Correction de l'exercice 1
+::: etape 1.1 Correction
 1. $\overline{z} = 1 - 2i$ et $\overline{z'} = 3 + i$.
 @pause
 $z\,z' = (1 + 2i)(3 - i) = 3 - i + 6i - 2i^2 = 5 + 5i$, donc $\overline{z\,z'} = 5 - 5i$.
@@ -181,11 +181,15 @@ $\overline{z}\;\overline{z'} = (1 - 2i)(3 + i) = 3 + i - 6i - 2i^2 = 5 - 5i$. Le
 $|z\,z'| = |5 + 5i| = \sqrt{50} = 5\sqrt{2}$, et on retrouve bien $\sqrt{5} \times \sqrt{10} = \sqrt{50}$.
 :::
 
-::: exercice 2 Une équation avec le conjugué
+::: conclusion 1
+$\overline{z\,z'} = \overline{z}\;\overline{z'} = 5 - 5i$, $|z| = \sqrt{5}$, $|z'| = \sqrt{10}$ et $|z\,z'| = 5\sqrt{2}$.
+:::
+
+::: question 2 Une équation avec le conjugué
 Résoudre dans $\C$ l'équation $2z + i\,\overline{z} = 3$.
 :::
 
-::: etape C2 Correction de l'exercice 2
+::: etape 2.1 Correction
 On pose $z = x + iy$ avec $x$ et $y$ réels, donc $\overline{z} = x - iy$.
 $$
 2z + i\,\overline{z} &= 2x + 2iy + ix - i^2 y \\
@@ -202,13 +206,17 @@ La solution est $z = 2 - i$.
 > prof: On ne peut pas « isoler z » directement, car z et son conjugué sont deux inconnues liées : la forme algébrique est la bonne méthode ici.
 :::
 
-::: exercice 3 Réel ou imaginaire pur
+::: conclusion 2
+L'unique solution est $z = 2 - i$.
+:::
+
+::: question 3 Réel ou imaginaire pur
 Soit $z$ un complexe différent de $-1$ tel que $|z| = 1$. On pose $Z = \dfrac{z - 1}{z + 1}$.
 1. Montrer que $\overline{z} = \dfrac{1}{z}$.
 2. En déduire que $Z$ est imaginaire pur.
 :::
 
-::: etape C3 Correction de l'exercice 3
+::: etape 3.1 Correction
 1. $z\,\overline{z} = |z|^2 = 1$. Comme $z \neq 0$, on obtient $\overline{z} = \dfrac{1}{z}$.
 @pause
 2. On calcule le conjugué de $Z$ :
@@ -220,13 +228,17 @@ $$
 On a multiplié en haut et en bas par $z$. Comme $\overline{Z} = -Z$, le nombre $Z$ est imaginaire pur.
 :::
 
-::: exercice 4 Ensembles de points
+::: conclusion 3
+$\overline{Z} = -Z$, donc $Z$ est imaginaire pur.
+:::
+
+::: question 4 Ensembles de points
 Déterminer l'ensemble des points $M$ d'affixe $z$ tels que :
 1. $|z - 2i| = 3$ ;
 2. $|z - 1| = |z + i|$.
 :::
 
-::: etape C4 Correction de l'exercice 4
+::: etape 4.1 Correction
 1. Soit $A$ le point d'affixe $2i$. Alors $|z - 2i| = AM$, donc la condition s'écrit $AM = 3$.
 @pause
 L'ensemble cherché est le **cercle de centre $A(2i)$ et de rayon 3**.
@@ -245,4 +257,9 @@ point: C(0 ; -1) | C(-i)
 segment: [BC]
 mediatrice: m de [BC] | 3
 @fin
+:::
+
+::: conclusion 4
+1. Le cercle de centre $A(2i)$ et de rayon 3.
+2. La médiatrice de $[BC]$, droite d'équation $y = -x$.
 :::

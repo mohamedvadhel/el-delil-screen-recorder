@@ -5,7 +5,7 @@ chapitre: Nombres complexes
 niveau: 7e D (sciences de la nature)
 ---
 
-::: activite 1 Une équation sans solution réelle
+::: etape A1 Une équation sans solution réelle
 Cherchons un nombre $x$ tel que $x^2 + 1 = 0$, c'est-à-dire $x^2 = -1$.
 @pause
 Dans $\R$, un carré est toujours positif ou nul : **cette équation n'a pas de solution réelle**.
@@ -28,7 +28,7 @@ L'écriture $z = a + ib$ s'appelle la **forme algébrique** de $z$.
 - $b$ est la **partie imaginaire** de $z$, notée $\mathrm{Im}(z)$.
 :::
 
-::: remarque 1 Attention aux parties imaginaires
+::: note Attention aux parties imaginaires
 La partie imaginaire est un **nombre réel** : pour $z = 3 - 2i$, on a $\mathrm{Im}(z) = -2$ et non $-2i$.
 @pause
 - $z$ est **réel** lorsque $\mathrm{Im}(z) = 0$ ;
@@ -136,7 +136,7 @@ point: Q(-4 ; 0) | Q(-4)
 @fin
 :::
 
-::: activite 2 Déplacer un point du plan complexe
+::: etape A2 Déplacer un point du plan complexe
 Faites glisser le point M. Lisez sa partie réelle sur l'axe horizontal et sa partie imaginaire sur l'axe vertical.
 > prof: Au départ, tirer M. Le placer sur l'axe horizontal (réel), puis sur l'axe vertical (imaginaire pur). Faire dire aux élèves l'affixe à chaque position.
 @animation
@@ -167,7 +167,7 @@ Si $\vec{w}$ a pour affixe $z$ et $\vec{w}\,'$ a pour affixe $z'$, alors $\vec{w
 Géométriquement, le point d'affixe $z + z'$ est le quatrième sommet du **parallélogramme** construit sur $\overrightarrow{OM}$ et $\overrightarrow{OM'}$.
 :::
 
-::: activite 3 La somme dessine un parallélogramme
+::: etape A3 La somme dessine un parallélogramme
 A a pour affixe $z = a + ib$ et B pour affixe $z' = c + id$. Le point S a pour affixe $z + z'$. Quelle figure forment O, A, S et B ?
 > prof: Au départ, A vaut 3 + i et B vaut 1 + 2i, donc S vaut 4 + 3i. Tirer A ou B : OASB reste un parallélogramme. Placer B en −A pour obtenir S en O.
 @animation
@@ -194,7 +194,7 @@ courbe: non
 @fin
 :::
 
-::: bilan 1 À retenir
+::: conclusion À retenir
 - $i^2 = -1$ et tout complexe s'écrit de façon unique $z = a + ib$, avec $a = \mathrm{Re}(z)$ et $b = \mathrm{Im}(z)$ réels.
 - On calcule comme dans $\R$ puis on remplace $i^2$ par $-1$.
 - Pour un quotient, on multiplie en haut et en bas par $a - ib$.
@@ -202,12 +202,12 @@ courbe: non
 - $z = a + ib$ est l'affixe du point $M(a ; b)$.
 :::
 
-::: exercice 1 Parties réelle et imaginaire
+::: question 1 Parties réelle et imaginaire
 Donner la partie réelle et la partie imaginaire de chaque nombre, puis dire s'il est réel ou imaginaire pur :
 $$ z_1 = (1 + i)^2 \qquad z_2 = (2 - i)(2 + i) \qquad z_3 = i(3 - i) $$
 :::
 
-::: etape C1 Correction de l'exercice 1
+::: etape 1.1 Correction
 $$
 z_1 &= 1 + 2i + i^2 = 2i \\
 z_2 &= 4 - i^2 = 5 \\
@@ -219,12 +219,16 @@ $$
 - $\mathrm{Re}(z_3) = 1$ et $\mathrm{Im}(z_3) = 3$ : $z_3$ n'est ni réel ni imaginaire pur.
 :::
 
-::: exercice 2 Produit et quotient
+::: conclusion 1
+$z_1 = 2i$ est imaginaire pur, $z_2 = 5$ est réel et $z_3 = 1 + 3i$ n'est ni l'un ni l'autre.
+:::
+
+::: question 2 Produit et quotient
 Écrire sous forme algébrique :
 $$ A = (3 - i)(2 + i) \qquad B = \frac{2 - i}{1 + 2i} \qquad C = \frac{1}{i} $$
 :::
 
-::: etape C2 Correction de l'exercice 2
+::: etape 2.1 Correction
 $$ A = 6 + 3i - 2i - i^2 = 7 + i $$
 @pause
 $$
@@ -237,11 +241,15 @@ $$ C = \frac{1 \times (-i)}{i \times (-i)} = \frac{-i}{-i^2} = \frac{-i}{1} = -i
 > prof: Faire remarquer que B et C sont égaux. Pour C, on peut aussi dire que i × (−i) = 1, donc l'inverse de i est −i.
 :::
 
-::: exercice 3 Trouver deux réels
+::: conclusion 2
+$A = 7 + i$, $B = -i$ et $C = -i$.
+:::
+
+::: question 3 Trouver deux réels
 Déterminer les réels $x$ et $y$ tels que $(x + iy)(1 + i) = 3 + i$.
 :::
 
-::: etape C3 Correction de l'exercice 3
+::: etape 3.1 Correction
 On développe le membre de gauche :
 $$ (x + iy)(1 + i) = x + ix + iy + i^2 y = (x - y) + i(x + y) $$
 @pause
@@ -253,11 +261,15 @@ En ajoutant les deux équations : $2x = 4$, donc $x = 2$, puis $y = 1 - 2 = -1$.
 **Vérification** : $(2 - i)(1 + i) = 2 + 2i - i - i^2 = 3 + i$.
 :::
 
-::: exercice 4 Puissances de i
+::: conclusion 3
+$x = 2$ et $y = -1$.
+:::
+
+::: question 4 Puissances de i
 Calculer $i^{2027} + i^{2028}$.
 :::
 
-::: etape C4 Correction de l'exercice 4
+::: etape 4.1 Correction
 $2027 = 4 \times 506 + 3$, donc $i^{2027} = i^3 = -i$.
 @pause
 $2028 = 4 \times 507$, donc $i^{2028} = i^0 = 1$.
@@ -265,16 +277,24 @@ $2028 = 4 \times 507$, donc $i^{2028} = i^0 = 1$.
 Ainsi $i^{2027} + i^{2028} = 1 - i$.
 :::
 
-::: exercice 5 Selon la valeur d'un paramètre
+::: conclusion 4
+$i^{2027} + i^{2028} = 1 - i$.
+:::
+
+::: question 5 Selon la valeur d'un paramètre
 Soit $m$ un réel et $z = (m - 1) + i(m^2 - 1)$.
 1. Pour quelles valeurs de $m$ le nombre $z$ est-il réel ?
 2. Pour quelles valeurs de $m$ est-il imaginaire pur ?
 :::
 
-::: etape C5 Correction de l'exercice 5
+::: etape 5.1 Correction
 1. $z$ est réel si et seulement si $\mathrm{Im}(z) = 0$, soit $m^2 - 1 = 0$, donc $m = 1$ ou $m = -1$.
 @pause
 2. $z$ est imaginaire pur si et seulement si $\mathrm{Re}(z) = 0$, soit $m = 1$.
 @pause
 Pour $m = 1$, on obtient $z = 0$, qui est à la fois réel et imaginaire pur.
+:::
+
+::: conclusion 5
+$z$ est réel pour $m = 1$ ou $m = -1$, et imaginaire pur pour $m = 1$.
 :::

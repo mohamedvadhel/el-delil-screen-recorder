@@ -33,7 +33,7 @@ $$ q = \frac{z_C - z_A}{z_B - z_A} = \frac{1 + i\sqrt{3}}{2} = \frac{1}{2} + i\f
 Donc $AC = AB$ et $\left(\overrightarrow{AB}, \overrightarrow{AC}\right) = \dfrac{\pi}{3}$ : le triangle $ABC$ est **équilatéral**.
 :::
 
-::: activite 1 Quand le triangle devient-il équilatéral ?
+::: etape A1 Quand le triangle devient-il équilatéral ?
 On fait tourner C autour de A : $z_C - z_A = e^{i\theta}(z_B - z_A)$, donc $AC = AB$ en permanence. L'angle $\theta$ augmente de $0$ à $\pi$. On mesure $BC$.
 > prof: Le triangle est toujours isocèle en A. Au repère, θ = π/3 : BC = AB, le triangle est équilatéral. Avancer jusqu'à θ = π/2 (t = 3) pour le triangle rectangle isocèle : BC = AB √2. Changer AB avec le curseur.
 @animation
@@ -109,7 +109,7 @@ On s'en sert pour construire un carré (angle $\dfrac{\pi}{2}$, multiplication p
 > prof: Cette écriture prolonge le quart de tour (multiplication par i) vu au cours 4. Le programme de la série D ne détaille pas les transformations : on l'utilise ici seulement comme outil de construction.
 :::
 
-::: activite 2 Tourner autour d'un point
+::: etape A2 Tourner autour d'un point
 Le point A tourne autour de O. L'affixe de son image est $e^{i\theta}z_A$ : la distance au centre ne change pas.
 > prof: Au départ, déplacer A. La courbe donne l'ordonnée de l'image selon l'angle. Faire calculer l'image de 2 + i pour θ = π/2 : i(2 + i) = −1 + 2i.
 @animation
@@ -136,20 +136,20 @@ angle: A O B | 2\pi/5
 @fin
 :::
 
-::: bilan 1 À retenir
+::: conclusion À retenir
 - Le quotient $q = \dfrac{z_C - z_A}{z_B - z_A}$ donne la nature d'un triangle : $\pm i$ pour rectangle isocèle, $e^{\pm i\frac{\pi}{3}}$ pour équilatéral.
 - Un quadrilatère se reconnaît par ses côtés (vecteurs égaux) et ses diagonales (milieux, longueurs, angle).
 - Des points sont cocycliques s'ils sont à la même distance d'un même point.
 - Rotation de centre $\Omega$ et d'angle $\theta$ : $z' - \omega = e^{i\theta}(z - \omega)$.
 :::
 
-::: exercice 1 Nature d'un triangle
+::: question 1 Nature d'un triangle
 Soient $A(1 + i)$, $B(3 - i)$ et $C\left(2 + \sqrt{3} + i\sqrt{3}\right)$.
 1. Calculer $z_B - z_A$ et $z_C - z_A$.
 2. Calculer $q = \dfrac{z_C - z_A}{z_B - z_A}$ et déterminer la nature du triangle $ABC$.
 :::
 
-::: etape C1 Correction de l'exercice 1
+::: etape 1.1 Correction
 1. $z_B - z_A = 2 - 2i$ et $z_C - z_A = \left(1 + \sqrt{3}\right) + i\left(\sqrt{3} - 1\right)$.
 @pause
 2. Sous forme exponentielle, $2 - 2i = 2\sqrt{2}\,e^{-i\frac{\pi}{4}}$.
@@ -164,13 +164,17 @@ Le triangle $ABC$ est **équilatéral**.
 > prof: La valeur de cos(π/12) a été calculée au cours 4, exercice 3. On peut aussi vérifier que AB = AC = BC = 2√2.
 :::
 
-::: exercice 2 Un losange
+::: conclusion 1
+$q = e^{i\frac{\pi}{3}}$ : le triangle $ABC$ est équilatéral.
+:::
+
+::: question 2 Un losange
 Soient $A(-1)$, $B(1 - i)$, $C(3)$ et $D(1 + i)$.
 1. Montrer que $ABCD$ est un parallélogramme.
 2. Montrer que ses diagonales sont perpendiculaires. Quelle est la nature de $ABCD$ ?
 :::
 
-::: etape C2 Correction de l'exercice 2
+::: etape 2.1 Correction
 1. $z_B - z_A = 2 - i$ et $z_C - z_D = 2 - i$ : $\overrightarrow{AB} = \overrightarrow{DC}$, donc $ABCD$ est un parallélogramme.
 @pause
 2. $z_C - z_A = 4$ et $z_D - z_B = 2i$, donc
@@ -181,11 +185,15 @@ Ce quotient est imaginaire pur : $(AC) \perp (BD)$. Un parallélogramme aux diag
 Ce n'est pas un carré, car $AC = 4$ et $BD = 2$ ne sont pas égales.
 :::
 
-::: exercice 3 Construire un carré
+::: conclusion 2
+$ABCD$ est un losange, mais pas un carré.
+:::
+
+::: question 3 Construire un carré
 Soient $A(1 + i)$ et $B(4 + 2i)$. Déterminer les affixes de $C$ et $D$ pour que $ABCD$ soit un carré de sens direct.
 :::
 
-::: etape C3 Correction de l'exercice 3
+::: etape 3.1 Correction
 $D$ est l'image de $B$ par la rotation de centre $A$ et d'angle $\dfrac{\pi}{2}$ :
 $$ z_D - z_A = i\,(z_B - z_A) = i(3 + i) = -1 + 3i $$
 @pause
@@ -203,12 +211,16 @@ angle: B A D | droit
 @fin
 :::
 
-::: exercice 4 Points cocycliques
+::: conclusion 3
+$z_C = 3 + 5i$ et $z_D = 4i$.
+:::
+
+::: question 4 Points cocycliques
 Soient $A(2 + 2i)$, $B(-2 + 2i)$, $C(-2 - 2i)$ et $D\left(2\sqrt{2}\right)$.
 Montrer que ces quatre points sont sur un même cercle dont on précisera le centre et le rayon.
 :::
 
-::: etape C4 Correction de l'exercice 4
+::: etape 4.1 Correction
 On essaie l'origine $O$ :
 $$
 |z_A| &= \sqrt{4 + 4} = 2\sqrt{2} \\
@@ -217,5 +229,9 @@ $$
 |z_D| &= 2\sqrt{2}
 $$
 @pause
+Les quatre points sont sur le cercle de centre $O$ et de rayon $2\sqrt{2}$.
+:::
+
+::: conclusion 4
 Les quatre points sont sur le cercle de centre $O$ et de rayon $2\sqrt{2}$.
 :::

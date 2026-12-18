@@ -17,7 +17,7 @@ Pour $r > 0$ et $r' > 0$ :
 $$ r(\cos\theta + i\sin\theta) = r'(\cos\theta' + i\sin\theta') \iff r = r' \text{ et } \theta \equiv \theta' \;[2\pi] $$
 :::
 
-::: remarque 1 Pièges classiques
+::: note Pièges classiques
 Le nombre devant la parenthèse doit être **strictement positif**, et la parenthèse doit être exactement $\cos\theta + i\sin\theta$.
 @pause
 - $-2\left(\cos\dfrac{\pi}{5} + i\sin\dfrac{\pi}{5}\right)$ n'est pas une forme trigonométrique. Comme $-1 = \cos\pi + i\sin\pi$, ce nombre vaut $2\left(\cos\dfrac{6\pi}{5} + i\sin\dfrac{6\pi}{5}\right)$.
@@ -44,7 +44,7 @@ $$
 Multiplier deux complexes, c'est **multiplier les modules** et **ajouter les arguments**. C'est la démonstration de la règle vue au cours 3.
 :::
 
-::: activite 1 Multiplier, c'est tourner et agrandir
+::: etape A1 Multiplier, c'est tourner et agrandir
 On multiplie $z$ par $w = r(\cos\theta + i\sin\theta)$. Le vecteur associé à $z$ tourne de l'angle $\theta$ et sa longueur est multipliée par $r$.
 > prof: Au départ, déplacer le point bleu. Avec z = 2 + i et r = 1,5, choisir Quart de tour : le produit vaut −1,5 + 3i. Régler r à 1 pour ne garder que la rotation : multiplier par un complexe de module 1, c'est tourner.
 @animation
@@ -106,7 +106,7 @@ $$
 On a utilisé $3\pi = \pi + 2\pi$. En développant, on aurait eu douze facteurs à multiplier.
 :::
 
-::: activite 2 Les puissances successives de z
+::: etape A2 Les puissances successives de z
 P1, P2, P3 et P4 sont les images de $z$, $z^2$, $z^3$ et $z^4$, avec $z = \rho\,e^{i\theta}$. L'angle $\theta$ augmente. Comment varient les arguments des puissances ?
 > prof: Avec ρ = 1, les quatre points restent sur le cercle unité. Au repère, θ = π/4 : P4 est en −1. La mesure est l'argument de z⁴, en degrés. Avec ρ = 1,2, les points s'éloignent : le module de zⁿ vaut ρⁿ.
 @animation
@@ -143,7 +143,7 @@ $$
 Ce n'est une forme exponentielle que si $\cos\dfrac{\theta}{2} > 0$. Par exemple, pour $\theta = \dfrac{\pi}{3}$ : $1 + e^{i\frac{\pi}{3}} = 2\cos\dfrac{\pi}{6}\,e^{i\frac{\pi}{6}} = \sqrt{3}\,e^{i\frac{\pi}{6}}$.
 :::
 
-::: bilan 1 À retenir
+::: conclusion À retenir
 - $z = r(\cos\theta + i\sin\theta) = r\,e^{i\theta}$ avec $r = |z| > 0$ et $\theta = \arg z$.
 - $r\,e^{i\theta} \times r'\,e^{i\theta'} = r r'\,e^{i(\theta + \theta')}$ et $\left(r\,e^{i\theta}\right)^n = r^n e^{in\theta}$.
 - Moivre : $(\cos\theta + i\sin\theta)^n = \cos n\theta + i\sin n\theta$.
@@ -151,12 +151,12 @@ Ce n'est une forme exponentielle que si $\cos\dfrac{\theta}{2} > 0$. Par exemple
 - Forme algébrique pour additionner, forme exponentielle pour multiplier, diviser et élever à une puissance.
 :::
 
-::: exercice 1 Changer de forme
+::: question 1 Changer de forme
 1. Écrire sous forme exponentielle : $z_1 = -2 + 2i$, $z_2 = -3i$, $z_3 = -4$.
 2. Écrire sous forme algébrique : $z_4 = 2\,e^{i\frac{\pi}{3}}$ et $z_5 = \sqrt{2}\,e^{-i\frac{3\pi}{4}}$.
 :::
 
-::: etape C1 Correction de l'exercice 1
+::: etape 1.1 Correction
 1. $|z_1| = \sqrt{8} = 2\sqrt{2}$, $\cos\theta = -\dfrac{\sqrt{2}}{2}$ et $\sin\theta = \dfrac{\sqrt{2}}{2}$, donc $z_1 = 2\sqrt{2}\,e^{i\frac{3\pi}{4}}$.
 @pause
 $z_2 = 3\,e^{-i\frac{\pi}{2}}$ et $z_3 = 4\,e^{i\pi}$.
@@ -166,24 +166,32 @@ $z_2 = 3\,e^{-i\frac{\pi}{2}}$ et $z_3 = 4\,e^{i\pi}$.
 $z_5 = \sqrt{2}\left(-\dfrac{\sqrt{2}}{2} - i\dfrac{\sqrt{2}}{2}\right) = -1 - i$.
 :::
 
-::: exercice 2 Une puissance
+::: conclusion 1
+$z_1 = 2\sqrt{2}\,e^{i\frac{3\pi}{4}}$, $z_2 = 3\,e^{-i\frac{\pi}{2}}$, $z_3 = 4\,e^{i\pi}$, $z_4 = 1 + i\sqrt{3}$ et $z_5 = -1 - i$.
+:::
+
+::: question 2 Une puissance
 Calculer $\left(1 - i\sqrt{3}\right)^6$.
 :::
 
-::: etape C2 Correction de l'exercice 2
+::: etape 2.1 Correction
 $|1 - i\sqrt{3}| = 2$, $\cos\theta = \dfrac{1}{2}$ et $\sin\theta = -\dfrac{\sqrt{3}}{2}$, donc $1 - i\sqrt{3} = 2\,e^{-i\frac{\pi}{3}}$.
 @pause
 $$ \left(1 - i\sqrt{3}\right)^6 = 2^6\,e^{-6i\frac{\pi}{3}} = 64\,e^{-2i\pi} = 64 $$
 :::
 
-::: exercice 3 Valeurs exactes de cos(π/12) et sin(π/12)
+::: conclusion 2
+$\left(1 - i\sqrt{3}\right)^6 = 64$.
+:::
+
+::: question 3 Valeurs exactes de cos(π/12) et sin(π/12)
 Soit $Z = \dfrac{1 + i}{\sqrt{3} + i}$.
 1. Écrire $Z$ sous forme exponentielle.
 2. Écrire $Z$ sous forme algébrique.
 3. En déduire $\cos\dfrac{\pi}{12}$ et $\sin\dfrac{\pi}{12}$.
 :::
 
-::: etape C3 Correction de l'exercice 3
+::: etape 3.1 Correction
 1. $1 + i = \sqrt{2}\,e^{i\frac{\pi}{4}}$ et $\sqrt{3} + i = 2\,e^{i\frac{\pi}{6}}$, donc
 $$ Z = \frac{\sqrt{2}}{2}\,e^{i\left(\frac{\pi}{4} - \frac{\pi}{6}\right)} = \frac{\sqrt{2}}{2}\,e^{i\frac{\pi}{12}} $$
 @pause
@@ -200,11 +208,15 @@ $$
 $$
 :::
 
-::: exercice 4 Moivre pour cos 3θ
+::: conclusion 3
+$\cos\dfrac{\pi}{12} = \dfrac{\sqrt{6} + \sqrt{2}}{4}$ et $\sin\dfrac{\pi}{12} = \dfrac{\sqrt{6} - \sqrt{2}}{4}$.
+:::
+
+::: question 4 Moivre pour cos 3θ
 En développant $(\cos\theta + i\sin\theta)^3$ de deux façons, exprimer $\cos 3\theta$ en fonction de $\cos\theta$.
 :::
 
-::: etape C4 Correction de l'exercice 4
+::: etape 4.1 Correction
 D'après Moivre, $(\cos\theta + i\sin\theta)^3 = \cos 3\theta + i\sin 3\theta$.
 @pause
 Avec $(a + b)^3 = a^3 + 3a^2 b + 3ab^2 + b^3$, en notant $c = \cos\theta$ et $s = \sin\theta$ :
@@ -217,15 +229,23 @@ Les parties réelles sont égales, et $s^2 = 1 - c^2$ :
 $$ \cos 3\theta = c^3 - 3c\left(1 - c^2\right) = 4\cos^3\theta - 3\cos\theta $$
 :::
 
-::: exercice 5 Linéariser avec Euler
+::: conclusion 4
+$\cos 3\theta = 4\cos^3\theta - 3\cos\theta$.
+:::
+
+::: question 5 Linéariser avec Euler
 Montrer que $\cos^2\theta = \dfrac{1 + \cos 2\theta}{2}$.
 :::
 
-::: etape C5 Correction de l'exercice 5
+::: etape 5.1 Correction
 $$
 \cos^2\theta &= \left(\frac{e^{i\theta} + e^{-i\theta}}{2}\right)^2 = \frac{e^{2i\theta} + 2 + e^{-2i\theta}}{4} \\
 &= \frac{1}{2} + \frac{1}{2} \times \frac{e^{2i\theta} + e^{-2i\theta}}{2} = \frac{1 + \cos 2\theta}{2}
 $$
 @pause
 On a utilisé $e^{i\theta} \times e^{-i\theta} = e^0 = 1$, puis la formule d'Euler pour l'angle $2\theta$.
+:::
+
+::: conclusion 5
+$\cos^2\theta = \dfrac{1 + \cos 2\theta}{2}$.
 :::
