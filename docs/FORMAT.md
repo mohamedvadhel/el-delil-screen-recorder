@@ -248,6 +248,11 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 | `plan` | solide sur plan incliné | `angle` 30°, `m` 1 kg, `mu` 0, `s0` 3 m, `g` 9,8 m/s² | s(t) |
 | `poulie` | plan et contrepoids | comme `plan`, avec `m2` 1 kg | s(t) |
 | `planressort` | ressort idéal sur plan sans frottement | `angle` 30°, `m` 1 kg, `k` 40 N/m, `s0` 4 m, `g` 9,8 m/s² | s(t) |
+| `lorentz` | force de Lorentz F = q v ∧ B, la direction α de la vitesse est balayée de 0 à 360° | `q` 1 e, `B` 0,5 T, `v` 5 Mm/s | composante F_x selon α |
+| `rayons` | trois électrons de vitesses différentes entrent dans un champ uniforme et décrivent des demi-cercles de rayons R = m v / (e B) | `B` 2 mT, `v1` 1,5, `v2` 3, `v3` 4,5 Mm/s | angle parcouru, identique pour les trois (même période) |
+| `cyclotron` | proton accéléré entre deux dees, passage instantané dans l’intervalle, extraction au dernier demi-tour qui tient dans les dees | `B` 1 T, `U` 50 kV, `R` 20 cm | énergie cinétique en marches de qU, rayon |
+| `solenoide` | champ d’un solénoïde fini : valeur exacte sur l’axe et lignes de champ calculées | `I` 2 A, `N` 500, `L` 20 cm, `R` 3 cm | B sur l’axe selon la position x de la sonde |
+| `lenz` | aimant (dipôle) traversant une bobine plate à vitesse constante, inductance propre négligée | `v` 1 m/s, `pole` 1, `m` 2 A·m², `N` 400, `a` 2 cm, `R` 20 Ω | force électromotrice e(t), flux et courant |
 | `atwood` | machine d’Atwood, fil idéal, poulie en disque homogène de masse `M` | `m1` 1 kg, `m2` 1,5 kg, `M` 0 kg, `g` 9,8 m/s² | descente x₂(t) de m₂ |
 | `glissement` | plan qu’on incline lentement, frottements statique et de glissement | `m` 1 kg, `mus` 0,5, `muk` 0,4, `g` 9,8 m/s² | frottement f selon l’angle, angle limite tan α = μs |
 | `demisphere` | solide lâché près du sommet d’une demi-sphère sans frottement | `R` 1,5 m, `theta0` 5°, `m` 0,5 kg, `g` 9,8 m/s² | réaction N(t), décollage pour cos θ = (2/3) cos θ₀ |
