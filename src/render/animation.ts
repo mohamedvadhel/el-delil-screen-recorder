@@ -560,7 +560,6 @@ class Player {
 
   /* ---------- dessin ---------- */
 
-  /** Cadre fixe pour toute la durée (la scène ne « saute » pas), courbe complète et repères. */
   // Le nom accessible commence par le texte visible (règle axe label-content-name-mismatch).
   private energyLabel(): void {
     const b = this.energyBtn,
@@ -569,6 +568,7 @@ class Player {
     if (b) b.textContent = text + ' ↻';
   }
 
+  /** Cadre fixe pour toute la durée (la scène ne « saute » pas), courbe complète et repères. */
   private rebuild(): void {
     const m = this.a.model;
     const tmax = m.tmax(this.p);
