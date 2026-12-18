@@ -7,7 +7,8 @@ import type { Diagnostic } from '../../src/core/types';
 
 const chapters: Record<string, { titre: string; cours: number }> = {
   complexes: { titre: 'Nombres complexes', cours: 8 },
-  suites: { titre: 'Suites numériques', cours: 6 }
+  suites: { titre: 'Suites numériques', cours: 6 },
+  fonctions: { titre: 'Généralités sur les fonctions', cours: 6 }
 };
 
 const files = readdirSync('lessons').filter((f) => /^7d-[a-z]+-\d+-.*\.tableau\.md$/.test(f));
@@ -90,7 +91,13 @@ it('place les repères des animations sur les valeurs annoncées aux professeurs
     'Suites adjacentes': 0.24,
     'Suite arithmétique': 3.5,
     'Balle qui rebondit': 1.024,
-    'Effet domino': 90
+    'Effet domino': 90,
+    'Centre de symétrie': 0,
+    'Asymptote oblique': 0.25,
+    'Valeurs intermédiaires': -1,
+    'Sécante et tangente': 2.55,
+    "Point d'inflexion": 0,
+    'Courbe réciproque': 0.5
   };
   const seen: string[] = [];
   for (const file of files)

@@ -41,13 +41,23 @@ Le cours 8 utilise l’écriture complexe d’une rotation comme outil de constr
 
 Les exercices se répondent d’un cours à l’autre : la conjecture du cours 1 sur la suite homographique est démontrée au cours 4, et les résultats admis au cours 3 sont démontrés par récurrence au cours 6.
 
+## Chapitre 3 · Généralités sur les fonctions (4 semaines)
+
+| Cours | Fichier | Animations et figures |
+| --- | --- | --- |
+| 1 · Ensemble de définition et symétries | [7d-fonctions-1](../lessons/7d-fonctions-1-generalites-symetries.tableau.md) | Centre de symétrie d’une cubique |
+| 2 · Limites, asymptotes et branches infinies | [7d-fonctions-2](../lessons/7d-fonctions-2-limites-asymptotes.tableau.md) | Hyperbole et asymptotes (`asymptotes`), écart à l’asymptote oblique |
+| 3 · Continuité et valeurs intermédiaires | [7d-fonctions-3](../lessons/7d-fonctions-3-continuite-valeurs-intermediaires.tableau.md) | Droite horizontale qui coupe la courbe, lecture de la solution de x³ + x − 1 = 0 |
+| 4 · Dérivabilité, tangentes et variations (2 séances) | [7d-fonctions-4](../lessons/7d-fonctions-4-derivabilite-variations.tableau.md) | Sécante qui devient tangente, tangente et dérivée (`tangente`), tableaux de variations |
+| 5 · Points particuliers et étude complète | [7d-fonctions-5](../lessons/7d-fonctions-5-points-particuliers.tableau.md) | Point d’inflexion, dérivée d’une cubique (`tangente`), courbe d’une fonction homographique |
+| 6 · Bijection et fonction réciproque | [7d-fonctions-6](../lessons/7d-fonctions-6-fonction-reciproque.tableau.md) | Courbes de f et de sa réciproque symétriques par rapport à y = x |
+
 ## Chapitres suivants
 
 À venir, dans l’ordre du programme :
 
 | Chapitre | Durée | Séances officielles |
 | --- | --- | --- |
-| 3 · Généralités sur les fonctions | 4 semaines | Symétries ; limites, asymptotes et branches ; continuité et valeurs intermédiaires ; dérivabilité et variations (2) ; points particuliers ; fonction réciproque |
 | 4 · Primitives et calcul intégral | 3 semaines | Primitives (2) ; intégrale et propriétés ; calcul d’aire ; fonction définie par une intégrale et valeur moyenne ; intégration par parties |
 | 5 · Fonctions logarithmes | 4 semaines | Logarithme népérien ; limites, dérivées et primitives (2) ; logarithme de base a |
 | 6 · Fonctions exponentielles | 3 semaines | Exponentielle ; limites, dérivées et primitives (2) ; exponentielle de base a |
