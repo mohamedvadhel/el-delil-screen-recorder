@@ -62,7 +62,7 @@
     "@tauri-apps/plugin-fs": "2.8.0",
     "dexie": "4.4.7",
     "katex": "0.19.1",
-    "mediabunny": "1.66.7",
+    "mediabunny": "1.66.8",
     "perfect-freehand": "1.2.3",
     "qrcode-generator": "2.0.4",
     "rbush": "4.0.1",
