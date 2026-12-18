@@ -50,9 +50,12 @@ export function openLesson(id: string): void {
 /** Charge la bibliothèque et rouvre le dernier cours. */
 export async function initLibrary(): Promise<void> {
   try {
-    library.rows = (await db().lessons.orderBy('updatedAt').reverse().toArray()).filter(
+    const stored = (await db().lessons.orderBy('updatedAt').reverse().toArray()).filter(
       (r) => typeof r.source === 'string'
     );
+    // Un cours importé pendant la lecture de la base est gardé (il n’y est peut-être pas encore écrit).
+    const added = library.rows;
+    library.rows = [...added, ...stored.filter((r) => !added.some((a) => a.id === r.id))];
   } catch {
     library.error =
       'Bibliothèque indisponible dans ce navigateur (navigation privée ?) : les cours importés ne seront pas gardés.';

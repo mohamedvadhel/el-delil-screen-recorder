@@ -399,20 +399,24 @@ export class Writer {
       return;
     }
     if (this.camRaf) return;
+    let placed = st.scrollTop;
+    const end = (snap: boolean): void => {
+      if (snap && this.camTarget !== null) st.scrollTop = this.camTarget;
+      this.camTarget = null;
+      this.camRaf = 0;
+    };
     const step = (): void => {
-      if (this.camTarget === null) {
-        this.camRaf = 0;
-        return;
-      }
-      const d = this.camTarget - st.scrollTop;
+      if (this.camTarget === null) return end(false);
+      const from = st.scrollTop;
+      // Défilement venu d’ailleurs (clavier, focus, barre de défilement) : la caméra lui cède la place.
+      if (Math.abs(from - placed) > 1) return end(false);
+      const d = this.camTarget - from;
       // Un déplacement de moins de 0,5 px peut être arrondi à zéro par le navigateur.
-      if (Math.abs(d * 0.12) < 0.5) {
-        st.scrollTop = this.camTarget;
-        this.camTarget = null;
-        this.camRaf = 0;
-        return;
-      }
-      st.scrollTop += d * 0.12;
+      if (Math.abs(d * 0.12) < 0.5) return end(true);
+      st.scrollTop = from + d * 0.12;
+      // WebKit arrondit le défilement au pixel entier : sans progrès, la caméra tournerait sans fin.
+      if (st.scrollTop === from) return end(true);
+      placed = st.scrollTop;
       this.camRaf = requestAnimationFrame(step);
     };
     this.camRaf = requestAnimationFrame(step);

@@ -42,7 +42,7 @@ export class Link {
   };
   private relay = false;
   private frameTimer = 0;
-  private source?: HTMLVideoElement;
+  private source?: HTMLVideoElement | undefined;
   private captureId = crypto.randomUUID?.() ?? '';
 
   constructor(
@@ -108,7 +108,11 @@ export class Link {
       video.muted = true;
       video.playsInline = true;
       video.srcObject = this.stream;
-      void video.play().catch(() => this.close());
+      // Une lecture interrompue parce que reset() a écarté cette vidéo (tablette partie entre-temps)
+      // n’est pas un échec : seule la vidéo encore utilisée clôt la session.
+      void video.play().catch(() => {
+        if (this.source === video) this.close();
+      });
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       this.frameTimer = window.setInterval(() => {
@@ -133,6 +137,7 @@ export class Link {
     this.relay = false;
     clearInterval(this.frameTimer);
     if (this.source) this.source.srcObject = null;
+    this.source = undefined;
     clearTimeout(this.watchdog);
     const peer = this.peer;
     this.peer = null;
