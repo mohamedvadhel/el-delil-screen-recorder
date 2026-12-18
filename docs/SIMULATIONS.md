@@ -39,7 +39,7 @@ Voir le [relevé de mathématiques par niveau et série](MATHS-MAURITANIE.md), l
 Pour chaque classe et série, relever le chapitre, la référence du programme officiel, l’objectif demandé, l’expérience existante, l’action du professeur et le résultat attendu. Classer ensuite la couverture en complète, partielle ou absente. Les exemples suivants illustrent des limites déjà identifiables dans les modèles. La conformité au programme reste à établir.
 
 - **Physique** — comparer le glissement avec frottement sur un plan et le [plan avec ressort](../lessons/plans-inclines.tableau.md), actuellement idéal sans frottement.
-- **Chimie** — le [dosage](../lessons/chimie.tableau.md) utilise HCl et NaOH. Vérifier les autres couples demandés avant de généraliser le modèle.
+- **Chimie** — le [dosage](../lessons/chimie.tableau.md) utilise HCl et NaOH ; le [dosage d’un acide faible](../lessons/svt-chimie.tableau.md) couvre tout couple de pKa 2 à 10. Vérifier les autres couples demandés avant de généraliser le modèle.
 - **Mathématiques** — la [tangente](../lessons/mathematiques.tableau.md) du catalogue utilise un polynôme. Tester les autres familles de fonctions avec les formules libres.
 - **Sciences naturelles** — le [croisement](../lessons/svt.tableau.md) traite un seul locus. Distinguer les exercices couverts de ceux qui exigent plusieurs caractères.
 
@@ -52,13 +52,14 @@ Pour chaque classe et série, relever le chapitre, la référence du programme o
 
 ## Physique-chimie et sciences naturelles à filmer
 
-Les liens ci-dessous mènent à des séances de démonstration. Les classes et séries restent à rattacher aux programmes officiels de ces matières. Le test `tests/unit/programme.test.ts` vérifie que chacun des 69 modèles, mathématiques comprises, apparaît au moins une fois dans les cours d’exemple.
+Les liens ci-dessous mènent à des séances de démonstration. Les classes et séries restent à rattacher aux programmes officiels de ces matières. Le test `tests/unit/programme.test.ts` vérifie que chacun des 72 modèles, mathématiques comprises, apparaît au moins une fois dans les cours d’exemple.
 
 | Séance | Expériences | Geste et observation à filmer |
 | --- | --- | --- |
 | [Cas classiques de dynamique](../lessons/mecanique-classique.tableau.md) | Machine d’Atwood, angle de glissement, solide sur une demi-sphère, deux masses et un ressort, travail et énergie cinétique | Arrêter au décollage et lire cos θ. Comparer ΔEc à la somme des travaux. |
 | [Électromagnétisme classique](../lessons/electromagnetisme-classique.tableau.md) | Force de Lorentz, électrons de vitesses différentes, cyclotron, champ d’un solénoïde, aimant traversant une bobine | Lire R₁, R₂, R₃ et vérifier que le demi-tour dure T/2 pour les trois. Repérer la face nord de la bobine quand l’aimant approche puis s’éloigne. |
 | [Optique et satellites](../lessons/optique-astronomie.tableau.md) | Réfraction et réflexion totale, image par une lentille convergente, satellite et lois de Kepler | Arrêter à l’angle limite et lire n₁ sin i₁. Comparer les aires balayées près du périgée et de l’apogée. |
+| [Osmose, photosynthèse et acide faible](../lessons/svt-chimie.tableau.md) | Plasmolyse d’une cellule végétale, dioxygène selon la lumière, dosage d’un acide faible par la soude | Lire le volume d’équilibre de la cellule. Repérer le point de compensation. Lire pH = pKa à la demi-équivalence. |
 | [Cinématique](../lessons/cinematique.tableau.md) | MRU, MRUV, MCU, chute libre et trajectoire parabolique | Arrêter la balle au sommet et distinguer les composantes de sa vitesse. |
 | [Plans inclinés](../lessons/plans-inclines.tableau.md) | Plan simple, poulie et ressort | Modifier la pente et comparer deux essais. Le modèle avec ressort néglige le frottement. |
 | [Forces et énergie](../lessons/forces-energie.tableau.md) | Trois forces, levier, poussée d’Archimède et énergie sur un plan | Immerger le cube et repérer le plateau de poussée. La descente est imposée. |
