@@ -40,7 +40,7 @@ Pour chaque classe et série, relever le chapitre, la référence du programme o
 
 - **Physique** — comparer le glissement avec frottement sur un plan et le [plan avec ressort](../lessons/plans-inclines.tableau.md), actuellement idéal sans frottement.
 - **Chimie** — le [dosage](../lessons/chimie.tableau.md) utilise HCl et NaOH ; le [dosage d’un acide faible](../lessons/svt-chimie.tableau.md) couvre tout couple de pKa 2 à 10. Vérifier les autres couples demandés avant de généraliser le modèle.
-- **Mathématiques** — la [tangente](../lessons/mathematiques.tableau.md) du catalogue utilise un polynôme. Tester les autres familles de fonctions avec les formules libres.
+- **Mathématiques** — la [tangente](../lessons/mathematiques.tableau.md) du catalogue utilise un polynôme. Les [situations classiques](../lessons/maths-classiques.tableau.md) couvrent Thalès, Pythagore, Al-Kashi, l’angle inscrit, le cercle trigonométrique, la planche de Galton et π par Monte-Carlo. Tester les autres familles de fonctions avec les formules libres.
 - **Sciences naturelles** — le [croisement](../lessons/svt.tableau.md) traite un seul locus. Distinguer les exercices couverts de ceux qui exigent plusieurs caractères.
 
 ## Séance de contrôle avant enregistrement
@@ -52,7 +52,7 @@ Pour chaque classe et série, relever le chapitre, la référence du programme o
 
 ## Physique-chimie et sciences naturelles à filmer
 
-Les liens ci-dessous mènent à des séances de démonstration. Les classes et séries restent à rattacher aux programmes officiels de ces matières. Le test `tests/unit/programme.test.ts` vérifie que chacun des 72 modèles, mathématiques comprises, apparaît au moins une fois dans les cours d’exemple.
+Les liens ci-dessous mènent à des séances de démonstration. Les classes et séries restent à rattacher aux programmes officiels de ces matières. Le test `tests/unit/programme.test.ts` vérifie que chacun des 79 modèles, mathématiques comprises, apparaît au moins une fois dans les cours d’exemple.
 
 | Séance | Expériences | Geste et observation à filmer |
 | --- | --- | --- |
@@ -60,6 +60,7 @@ Les liens ci-dessous mènent à des séances de démonstration. Les classes et s
 | [Électromagnétisme classique](../lessons/electromagnetisme-classique.tableau.md) | Force de Lorentz, électrons de vitesses différentes, cyclotron, champ d’un solénoïde, aimant traversant une bobine | Lire R₁, R₂, R₃ et vérifier que le demi-tour dure T/2 pour les trois. Repérer la face nord de la bobine quand l’aimant approche puis s’éloigne. |
 | [Optique et satellites](../lessons/optique-astronomie.tableau.md) | Réfraction et réflexion totale, image par une lentille convergente, satellite et lois de Kepler | Arrêter à l’angle limite et lire n₁ sin i₁. Comparer les aires balayées près du périgée et de l’apogée. |
 | [Osmose, photosynthèse et acide faible](../lessons/svt-chimie.tableau.md) | Plasmolyse d’une cellule végétale, dioxygène selon la lumière, dosage d’un acide faible par la soude | Lire le volume d’équilibre de la cellule. Repérer le point de compensation. Lire pH = pKa à la demi-équivalence. |
+| [Situations classiques de géométrie et de probabilités](../lessons/maths-classiques.tableau.md) | Thalès, preuve de Pythagore, Al-Kashi, angle inscrit, cercle trigonométrique, planche de Galton, π par Monte-Carlo | Vérifier AM/AB = AN/AC. Voir l’aire libre rester égale à c². Lire AMB = AOB/2 sur le grand arc. Comparer l’histogramme à la courbe de Gauss. |
 | [Cinématique](../lessons/cinematique.tableau.md) | MRU, MRUV, MCU, chute libre et trajectoire parabolique | Arrêter la balle au sommet et distinguer les composantes de sa vitesse. |
 | [Plans inclinés](../lessons/plans-inclines.tableau.md) | Plan simple, poulie et ressort | Modifier la pente et comparer deux essais. Le modèle avec ressort néglige le frottement. |
 | [Forces et énergie](../lessons/forces-energie.tableau.md) | Trois forces, levier, poussée d’Archimède et énergie sur un plan | Immerger le cube et repérer le plateau de poussée. La descente est imposée. |

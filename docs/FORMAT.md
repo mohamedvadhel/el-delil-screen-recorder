@@ -227,6 +227,13 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 | `rotation` | centre O | `x` 2, `y` 1 | ordonnée de A′ selon l’angle |
 | `homothetie` | centre O | `x` 2, `y` 1 | ordonnée de A′ selon le rapport |
 | `translation` | vecteur (dx, dy) | `x` 2, `y` 1, `dx` 2, `dy` 1 | ordonnée de A′ selon la progression |
+| `thales` | triangle ABC, M = A + k·AB et N = A + k·AC, (MN) parallèle à (BC) ; k de −1 (papillon) à 1,5 | `c` (AB) 6, `b` (AC) 5, `A` 60° | longueur MN ; autre courbe AM/AB |
+| `pythagore` | carré de côté a + b et quatre triangles rectangles ; trois translations sans chevauchement font passer de l’aire libre c² aux carrés a² et b² (étapes 0 à 3) | `a` 3, `b` 4 | aire libre, constante et égale à a² + b² |
+| `alkashi` | triangle CAB d’angle γ en C de 20° à 160°, carrés construits sur les trois côtés | `a` 4, `b` 3 | écart c² − (a² + b²) = −2ab cos γ ; autre courbe c² |
+| `inscrit` | cercle de rayon 4, corde AB vue du centre sous l’angle AOB, M parcourt le cercle de 0° à 360° | `w` (AOB) 100° | angle AMB en degrés, non défini quand M est en A ou B |
+| `trigo` | cercle trigonométrique, projections cos θ et sin θ, tangente sur la droite x = 1 (dessinée tant que la valeur absolue de tan θ ne dépasse pas 1,5), θ de 0° à 360° | aucun | sin θ ; autres courbes cos θ et tan θ |
+| `galton` | planche de n rangées de clous, la bille part à droite avec la probabilité p ; 300 billes reproductibles, effectifs théoriques N·P(X = k) et courbe de Gauss en pointillés | `n` 10 (entier, 2 à 12), `p` 0,5 | moyenne des cases d’arrivée, repère np ; autre courbe écart-type, repère σ = √(np(1 − p)) |
+| `montecarlo` | 600 points uniformes dans le carré unité, quart de disque de rayon 1 | `serie` 1 (entier, 1 à 5) | estimation 4k/N de π |
 | `atome` | hydrogène dans l’état 1s | aucun | probabilité cumulée en fonction du rayon en pm |
 | `liaison` | rapprochement imposé de deux atomes H | `r0` 200 pm | énergie potentielle en kJ/mol |
 | `cinetique` | réaction A → B du premier ordre | `c0` 80 mmol/L, `k` 0,3 s⁻¹ | concentration de A |

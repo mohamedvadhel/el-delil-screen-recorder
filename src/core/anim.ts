@@ -15,6 +15,7 @@ import { dynamics } from './dynamics';
 import { magnetism } from './magnetism';
 import { optics } from './optics';
 import { acids, biology } from './biochem';
+import { classics } from './classics';
 /**
  * Animations pilotées (bloc @animation) : modèles physiques calculés à chaque instant t.
  * Chaque modèle donne la scène à l'instant t (src/core/scene.ts), la grandeur suivie sur sa courbe
@@ -583,6 +584,7 @@ export const MODELS: Readonly<Record<string, AnimModel>> = {
   ...optics,
   ...biology,
   ...acids,
+  ...classics,
   ...kinematics,
   ...inclines,
   ...dynamics,

@@ -56,7 +56,7 @@ const commands: Completion[] = [
   snippetCompletion('@animation\nmodele: ${ressort}\n@fin', {
     label: '@animation',
     detail:
-      'animation pilotée : cube, sphere, droiteplan, vecteurs, pyramide, methane, helice, libre, mitose, meiose, croisement, axone, coeur, tangente, integrale, suite, binomiale, rotation, homothetie, translation, mru, mruv, mcu, troisforces, levier, archimede, plan, poulie, planressort, atwood, glissement, demisphere, deuxmasses, travail, chutelibre, parabole, ressort, pendule, chute, champe, champb, lorentz, rayons, cyclotron, solenoide, lenz, refraction, lentille, kepler, osmose, photosynthese, dosagefaible, serie, derivation, atome, liaison, cinetique, dilution, dosage, rc, radioactivite, onde',
+      'animation pilotée : cube, sphere, droiteplan, vecteurs, pyramide, methane, helice, libre, mitose, meiose, croisement, axone, coeur, tangente, integrale, suite, binomiale, thales, pythagore, alkashi, inscrit, trigo, galton, montecarlo, rotation, homothetie, translation, mru, mruv, mcu, troisforces, levier, archimede, plan, poulie, planressort, atwood, glissement, demisphere, deuxmasses, travail, chutelibre, parabole, ressort, pendule, chute, champe, champb, lorentz, rayons, cyclotron, solenoide, lenz, refraction, lentille, kepler, osmose, photosynthese, dosagefaible, serie, derivation, atome, liaison, cinetique, dilution, dosage, rc, radioactivite, onde',
     type: 'keyword'
   }),
   snippetCompletion('@chimie\navancement: ${2 H2O2 -> 2 H2O + O2}\ninitial: ${0.02} ; 0 ; 0\n@fin', {
