@@ -10,7 +10,8 @@ const chapters: Record<string, { titre: string; cours: number }> = {
   suites: { titre: 'Suites numériques', cours: 6 },
   fonctions: { titre: 'Généralités sur les fonctions', cours: 6 },
   integrales: { titre: 'Primitives et calcul intégral', cours: 5 },
-  logarithmes: { titre: 'Fonctions logarithmes', cours: 3 }
+  logarithmes: { titre: 'Fonctions logarithmes', cours: 3 },
+  exponentielles: { titre: 'Fonctions exponentielles', cours: 3 }
 };
 
 const files = readdirSync('lessons').filter((f) => /^7d-[a-z]+-\d+-.*\.tableau\.md$/.test(f));
@@ -116,7 +117,10 @@ it('place les repères des animations sur les valeurs annoncées aux professeurs
     'Rectangle partagé': 1 / 3,
     'Le logarithme comme une aire': Math.log(2.71828),
     'La courbe du logarithme': 1,
-    'Logarithmes de base a': 1
+    'Logarithmes de base a': 1,
+    'Exponentielle et logarithme': 1,
+    "Tangente à l'exponentielle": 1,
+    'Exponentielles de base a': 2
   };
   const seen: string[] = [];
   for (const file of files)
