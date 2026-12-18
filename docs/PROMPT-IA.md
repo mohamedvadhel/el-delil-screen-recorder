@@ -175,6 +175,8 @@ k: 20 ; m: 0.5
 - Pour la 7e, complexe (z = x + iy, x et y entre −3 et 3, multiplicateur de module r entre 0,5 et 2 avec angle variable), asymptotes (b + 1/(x − a), a et b entre −2 et 2), ellipse (demi-grand axe 5, b de 1 à 5, série Maths).
 - uniforme (loi sur [0, 10], a de 0 à 9, probabilité entre a et la borne mobile), echantillon (fréquence sur 1 à 100 essais, p de 0 à 1, serie entière de 1 à 10). Garder la même série pour reproduire les tirages.
 - suite (u suivant = a u + b, |a| ≤ 0,9, |b| ≤ 2, |u0| ≤ 5, dix pas), binomiale (10 essais, p de 0 à 1).
+- thales (c = AB et b = AC de 2 à 8, A de 20 à 140°, rapport k de −1 à 1,5), pythagore (a et b de 1 à 6, étapes 0 à 3), alkashi (a et b de 2 à 6, angle γ de 20 à 160°), inscrit (w angle au centre de 20 à 340°, M de 0 à 360°), trigo (θ de 0 à 360°, sans réglage).
+- galton (n rangées entier de 2 à 12, p de 0,05 à 0,95, 300 billes), montecarlo (serie entière de 1 à 5, 600 points).
 - rotation et homothetie de centre O, translation (dx et dy de −4 à 4). Les trois acceptent x et y de −3 à 3 pour le sommet A.
 - atome (hydrogène 1s, probabilité cumulée selon le rayon, aucune orbite), liaison (H₂, r0 100–250 pm, rapprochement imposé), cinetique (A → B, ordre 1, volume fixe, B initialement absent, c0 20–100 mmol/L, k 0,1–1 s⁻¹).
 - HCl à 25 °C, va 10–30 mL, ca 25–100 mmol/L. Choisis dilution pour ajouter de l’eau ou dosage pour ajouter NaOH (cb 25–100 mmol/L). Pour un acide faible, utilise dosagefaible (Va 10–30 mL, Ca et Cb 0,01–0,2 mol/L, pKa 2–10).

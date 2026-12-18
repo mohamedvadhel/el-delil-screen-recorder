@@ -5,6 +5,7 @@ import { maths } from '../core/maths';
 import { svt } from '../core/svt';
 import { chemistry } from '../core/chemistry';
 import { acids, biology } from '../core/biochem';
+import { classics } from '../core/classics';
 
 export const subjects = ['Physique', 'Mathématiques', 'Chimie', 'SVT'];
 const keywords: Record<string, string> = {
@@ -35,6 +36,13 @@ const keywords: Record<string, string> = {
   tangente: 'fonction pente polynôme',
   integrale: 'aire fonction primitive',
   binomiale: 'probabilités',
+  thales: 'parallèles proportionnalité triangle agrandissement réduction',
+  pythagore: 'triangle rectangle hypoténuse carré démonstration',
+  alkashi: 'triangle quelconque cosinus loi des cosinus pythagore',
+  inscrit: 'cercle angle au centre arc corde',
+  trigo: 'cosinus sinus tangente radian angle cercle unité',
+  galton: 'loi binomiale loi normale gauss hasard aléatoire',
+  montecarlo: 'pi simulation hasard fréquence aléatoire',
   parabole: 'trajectoire sommet projectile',
   levier: 'moment force',
   rc: 'circuit électrique',
@@ -72,7 +80,7 @@ export const catalog = Object.values(MODELS)
   .map((model) => {
     const id = model.id;
     const subject =
-      id === 'pyramide' || Object.hasOwn(geometry3d, id) || Object.hasOwn(maths, id)
+      id === 'pyramide' || Object.hasOwn(geometry3d, id) || Object.hasOwn(maths, id) || Object.hasOwn(classics, id)
         ? 'Mathématiques'
         : Object.hasOwn(svt, id) || Object.hasOwn(biology, id)
           ? 'SVT'

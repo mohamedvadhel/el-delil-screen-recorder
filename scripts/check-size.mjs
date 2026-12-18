@@ -5,7 +5,7 @@
 //   une figure s'affiche dès l'ouverture d'un cours, comme une courbe) ;
 // - KaTeX (fichier à part, version épinglée) : 80 Ko, pour détecter l'ajout involontaire d'un module ;
 // - JavaScript chargé à la demande (import()) : 130 Ko par fichier (une fonction : éditeur,
-//   enregistrement…) et 371 Ko au total (rien de tout cela n'est téléchargé au démarrage ;
+//   enregistrement…) et 375 Ko au total (rien de tout cela n'est téléchargé au démarrage ;
 //   220 Ko jusqu'au montage vidéo, qui ajoute la lecture des MP4/WebM de Mediabunny, ~50 Ko ;
 //   270 Ko jusqu'aux figures de géométrie, dont l'analyse sert aussi à l'éditeur ; 275 Ko jusqu'aux
 //   instruments de géométrie, ~5 Ko chargés à la première ouverture du panneau ; 280 Ko jusqu'aux
@@ -31,7 +31,9 @@
 //   solénoïde, loi de Lenz) ajoutent environ 4,9 Ko gzip : budget porté à 366 Ko.
 //   Réfraction, lentille convergente et satellite de Kepler ajoutent environ 2,4 Ko gzip : budget
 //   porté à 368 Ko. Osmose, photosynthèse et dosage d'un acide faible ajoutent environ 2,9 Ko gzip :
-//   budget porté à 371 Ko).
+//   budget porté à 371 Ko. Sept situations de mathématiques (Thalès, Pythagore, Al-Kashi, angle inscrit,
+//   cercle trigonométrique, planche de Galton, Monte-Carlo) ajoutent environ 4,3 Ko gzip : budget porté
+//   à 375 Ko).
 // - Compagnon : 12 Ko distincts pour le client tablette, l’appairage et WebRTC,
 //   dont 3 Ko pour le cadrage tactile, le pincement, les outils et le retour du PC.
 //   chargés uniquement à l’ouverture de cette fonction. Les budgets de Studio restent inchangés.
@@ -43,7 +45,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const KO = 1024;
-const BUDGETS = { app: 125 * KO, katex: 80 * KO, lazy: 371 * KO, companion: 12 * KO, css: 30 * KO };
+const BUDGETS = { app: 125 * KO, katex: 80 * KO, lazy: 375 * KO, companion: 12 * KO, css: 30 * KO };
 const LAZY_FILE = 130 * KO;
 const NAMES = {
   app: 'JS au démarrage (hors KaTeX)',
