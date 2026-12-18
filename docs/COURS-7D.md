@@ -1,0 +1,43 @@
+# Cours de mathématiques de 7e D (sciences de la nature)
+
+Cours complets pour la classe du bac D en Mauritanie, rangés dans l’ordre du programme officiel (IGENRSE, version 0.3.1, août 2022, pages 237 à 262). L’horaire est de 5 heures par semaine, avec un coefficient de 6 au bac. Voir aussi [les expériences de mathématiques du secondaire](MATHS-MAURITANIE.md).
+
+Chaque cours est un fichier `.tableau.md` du dossier [`lessons/`](../lessons), écrit dans le format de l’éditeur de cours décrit par [FORMAT.md](FORMAT.md) et [PROMPT-IA.md](PROMPT-IA.md), avec les mêmes types de blocs que le prompt IA. Il suit le découpage officiel en séances et contient :
+
+- les définitions, propriétés et méthodes, avec des explications pas à pas ;
+- des exemples corrigés, révélés par des pauses ;
+- des animations à manipuler au tableau (modèles de Studio ou simulations libres) et des figures construites ;
+- un encadré « À retenir » ;
+- des exercices de cours (blocs `question`), chacun suivi de sa correction détaillée (étape 1.1, 2.1…) et d’une conclusion qui donne le résultat ;
+- des notes privées pour le professeur (`> prof:`), qui disent quoi manipuler pendant l’enregistrement.
+
+Pour enregistrer un cours, l’importer dans la bibliothèque de Studio ou coller son texte dans l’éditeur de cours. Les exercices apparaissent comme des questions dans la navigation, avec leur correction juste après.
+
+## Chapitre 1 · Nombres complexes (4 semaines)
+
+| Cours | Fichier | Animations et figures |
+| --- | --- | --- |
+| 1 · Forme algébrique et opérations | [7d-complexes-1](../lessons/7d-complexes-1-forme-algebrique.tableau.md) | Affixe d’un point, somme et parallélogramme, figure du plan complexe |
+| 2 · Conjugué et module | [7d-complexes-2](../lessons/7d-complexes-2-conjugue-module.tableau.md) | Conjugué et symétrie, inégalité triangulaire, figure cercle et médiatrice |
+| 3 · Argument | [7d-complexes-3](../lessons/7d-complexes-3-argument.tableau.md) | Cercle trigonométrique (`trigo`), module et argument |
+| 4 · Forme trigonométrique et forme exponentielle | [7d-complexes-4](../lessons/7d-complexes-4-forme-trigonometrique-exponentielle.tableau.md) | Produit de complexes (`complexe`), puissances successives |
+| 5 · Interprétation géométrique | [7d-complexes-5](../lessons/7d-complexes-5-interpretation-geometrique.tableau.md) | Alignement et quotient réel, figure du triangle rectangle isocèle |
+| 6 · Équations du premier et du second degré (2 séances) | [7d-complexes-6](../lessons/7d-complexes-6-equations-second-degre.tableau.md) | Racines d’un trinôme selon le discriminant |
+| 7 · Équations du troisième degré | [7d-complexes-7](../lessons/7d-complexes-7-equations-troisieme-degre.tableau.md) | Courbe du polynôme et racines dans le plan |
+| 8 · Complexes et configurations | [7d-complexes-8](../lessons/7d-complexes-8-complexes-et-configurations.tableau.md) | Triangle isocèle qui tourne, rotation (`rotation`), figures du carré et du pentagone |
+
+Le cours 8 utilise l’écriture complexe d’une rotation comme outil de construction. Le programme de la série D ne détaille pas les transformations : la note du professeur le rappelle.
+
+## Chapitres suivants
+
+À venir, dans l’ordre du programme :
+
+| Chapitre | Durée | Séances officielles |
+| --- | --- | --- |
+| 2 · Suites numériques | 3 semaines | Modes de définition ; monotonie et bornes ; convergence et suites adjacentes ; suites arithmétiques ; suites géométriques ; raisonnement par récurrence |
+| 3 · Généralités sur les fonctions | 4 semaines | Symétries ; limites, asymptotes et branches ; continuité et valeurs intermédiaires ; dérivabilité et variations (2) ; points particuliers ; fonction réciproque |
+| 4 · Primitives et calcul intégral | 3 semaines | Primitives (2) ; intégrale et propriétés ; calcul d’aire ; fonction définie par une intégrale et valeur moyenne ; intégration par parties |
+| 5 · Fonctions logarithmes | 4 semaines | Logarithme népérien ; limites, dérivées et primitives (2) ; logarithme de base a |
+| 6 · Fonctions exponentielles | 3 semaines | Exponentielle ; limites, dérivées et primitives (2) ; exponentielle de base a |
+| 7 · Équations différentielles | 2 semaines | Équations homogènes du premier et du second ordre ; équations avec second membre |
+| 8 · Probabilités et échantillonnage | 4 semaines | Dénombrement ; probabilité discrète ; probabilité continue ; intervalle de fluctuation ; intervalle de confiance |
