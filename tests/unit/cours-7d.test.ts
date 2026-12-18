@@ -5,8 +5,14 @@ import { parseAnimation, type Animation } from '../../src/core/anim';
 import { sciDiagnostics } from '../../src/core/sci';
 import type { Diagnostic } from '../../src/core/types';
 
-const files = readdirSync('lessons').filter((f) => /^7d-complexes-.*\.tableau\.md$/.test(f));
+const chapters: Record<string, { titre: string; cours: number }> = {
+  complexes: { titre: 'Nombres complexes', cours: 8 },
+  suites: { titre: 'Suites numériques', cours: 6 }
+};
+
+const files = readdirSync('lessons').filter((f) => /^7d-[a-z]+-\d+-.*\.tableau\.md$/.test(f));
 files.sort();
+const prefix = (file: string): string => file.split('-')[1] ?? '';
 
 const animations = (file: string): Animation[] => {
   const lesson = parseLesson(readFileSync('lessons/' + file, 'utf8'));
@@ -22,9 +28,14 @@ const animations = (file: string): Animation[] => {
   return found;
 };
 
-it('fournit les huit cours officiels du chapitre des nombres complexes', () => {
-  expect(files).toHaveLength(8);
-  files.forEach((f, i) => expect(f.startsWith(`7d-complexes-${i + 1}-`)).toBe(true));
+it.each(Object.entries(chapters))('fournit les cours officiels du chapitre %s', (key, { cours }) => {
+  const own = files.filter((f) => prefix(f) === key);
+  expect(own).toHaveLength(cours);
+  own.forEach((f, i) => expect(f.startsWith(`7d-${key}-${i + 1}-`)).toBe(true));
+});
+
+it('ne contient que des chapitres connus', () => {
+  for (const f of files) expect(Object.keys(chapters)).toContain(prefix(f));
 });
 
 describe.each(files)('%s', (file) => {
@@ -32,7 +43,7 @@ describe.each(files)('%s', (file) => {
 
   it('se lit sans diagnostic et porte le niveau 7e D', () => {
     expect([...lesson.diagnostics, ...sciDiagnostics(lesson)]).toEqual([]);
-    expect(lesson.meta.chapitre).toBe('Nombres complexes');
+    expect(lesson.meta.chapitre).toBe(chapters[prefix(file)]?.titre);
     expect(lesson.meta.niveau).toBe('7e D (sciences de la nature)');
   });
 
@@ -73,7 +84,13 @@ it('place les repères des animations sur les valeurs annoncées aux professeurs
     "Puissances d'un complexe": 180,
     'Alignement et quotient réel': 0,
     "Racines d'un trinôme": 0,
-    'Triangle isocèle qui tourne': 3
+    'Triangle isocèle qui tourne': 3,
+    'Croissante et majorée': 2.6,
+    'Bande autour de la limite': 0.25,
+    'Suites adjacentes': 0.24,
+    'Suite arithmétique': 3.5,
+    'Balle qui rebondit': 1.024,
+    'Effet domino': 90
   };
   const seen: string[] = [];
   for (const file of files)

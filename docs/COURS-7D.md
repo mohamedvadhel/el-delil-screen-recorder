@@ -28,13 +28,25 @@ Pour enregistrer un cours, l’importer dans la bibliothèque de Studio ou colle
 
 Le cours 8 utilise l’écriture complexe d’une rotation comme outil de construction. Le programme de la série D ne détaille pas les transformations : la note du professeur le rappelle.
 
+## Chapitre 2 · Suites numériques (3 semaines)
+
+| Cours | Fichier | Animations et figures |
+| --- | --- | --- |
+| 1 · Modes de définition | [7d-suites-1](../lessons/7d-suites-1-modes-de-definition.tableau.md) | Construction en escalier, récurrence affine (`suite`) |
+| 2 · Monotonie, bornes et suites périodiques | [7d-suites-2](../lessons/7d-suites-2-monotonie-bornes.tableau.md) | Croissante et majorée, points d’une suite périodique |
+| 3 · Convergence, divergence et suites adjacentes | [7d-suites-3](../lessons/7d-suites-3-convergence-adjacentes.tableau.md) | Bande autour de la limite, suites adjacentes |
+| 4 · Suites arithmétiques | [7d-suites-4](../lessons/7d-suites-4-suites-arithmetiques.tableau.md) | Points alignés d’une suite arithmétique |
+| 5 · Suites géométriques | [7d-suites-5](../lessons/7d-suites-5-suites-geometriques.tableau.md) | Balle qui rebondit, point fixe d’une suite arithmético-géométrique (`suite`) |
+| 6 · Raisonnement par récurrence | [7d-suites-6](../lessons/7d-suites-6-raisonnement-par-recurrence.tableau.md) | Effet domino : initialisation et hérédité |
+
+Les exercices se répondent d’un cours à l’autre : la conjecture du cours 1 sur la suite homographique est démontrée au cours 4, et les résultats admis au cours 3 sont démontrés par récurrence au cours 6.
+
 ## Chapitres suivants
 
 À venir, dans l’ordre du programme :
 
 | Chapitre | Durée | Séances officielles |
 | --- | --- | --- |
-| 2 · Suites numériques | 3 semaines | Modes de définition ; monotonie et bornes ; convergence et suites adjacentes ; suites arithmétiques ; suites géométriques ; raisonnement par récurrence |
 | 3 · Généralités sur les fonctions | 4 semaines | Symétries ; limites, asymptotes et branches ; continuité et valeurs intermédiaires ; dérivabilité et variations (2) ; points particuliers ; fonction réciproque |
 | 4 · Primitives et calcul intégral | 3 semaines | Primitives (2) ; intégrale et propriétés ; calcul d’aire ; fonction définie par une intégrale et valeur moyenne ; intégration par parties |
 | 5 · Fonctions logarithmes | 4 semaines | Logarithme népérien ; limites, dérivées et primitives (2) ; logarithme de base a |
