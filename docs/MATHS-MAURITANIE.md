@@ -2,6 +2,8 @@
 
 [Ouvrir les huit expériences](../lessons/maths-mauritanie.tableau.md) · [Catalogue des modèles](FORMAT.md#animation-pilotée) · [Atelier 3D](FORMAT.md#atelier-visuel-3d)
 
+Les cours complets de 7e D (sciences de la nature), chapitre par chapitre, sont décrits dans [Cours de 7e D](COURS-7D.md).
+
 ## Expériences de 7e
 
 [Ouvrir les cinq simulations de 7e](../lessons/maths-7e.tableau.md) ou chercher **7e** dans **Éditer → Simulations**. Pour la série Maths, les coniques figurent page 226. Pour les deux séries scientifiques, la simulation des asymptotes réinvestit les limites étudiées en 6e. Voir les [manipulations et intervalles de réglage](FORMAT.md#animation-pilotée).
