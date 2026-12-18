@@ -78,11 +78,17 @@ Les exercices se répondent d’un cours à l’autre : la conjecture du cours 1
 | 2 · Limites, dérivées et primitives (2 séances) | [7d-exponentielles-2](../lessons/7d-exponentielles-2-limites-derivees-primitives.tableau.md) | Tangente à l’exponentielle, qui coupe l’axe une unité à gauche du point de contact |
 | 3 · Exponentielle de base a et puissances réelles | [7d-exponentielles-3](../lessons/7d-exponentielles-3-exponentielle-base-a.tableau.md) | Exponentielles de base a passant par (1 ; a) |
 
+## Chapitre 7 · Équations différentielles (2 semaines)
+
+| Cours | Fichier | Animations et figures |
+| --- | --- | --- |
+| 1 · Équations homogènes du premier et du second ordre | [7d-equadiff-1](../lessons/7d-equadiff-1-equations-homogenes.tableau.md) | Champ de directions de y′ = ay, oscillateur sans frottement (`ressort`) |
+| 2 · Équations avec second membre | [7d-equadiff-2](../lessons/7d-equadiff-2-equations-second-membre.tableau.md) | Refroidissement de Newton, charge d’un condensateur (`rc`) |
+
 ## Chapitres suivants
 
 À venir, dans l’ordre du programme :
 
 | Chapitre | Durée | Séances officielles |
 | --- | --- | --- |
-| 7 · Équations différentielles | 2 semaines | Équations homogènes du premier et du second ordre ; équations avec second membre |
 | 8 · Probabilités et échantillonnage | 4 semaines | Dénombrement ; probabilité discrète ; probabilité continue ; intervalle de fluctuation ; intervalle de confiance |
