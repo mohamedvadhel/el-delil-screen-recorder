@@ -4,6 +4,7 @@ import { MODELS, type Animation } from '../core/anim';
 import { maths } from '../core/maths';
 import { svt } from '../core/svt';
 import { chemistry } from '../core/chemistry';
+import { acids, biology } from '../core/biochem';
 
 export const subjects = ['Physique', 'Mathématiques', 'Chimie', 'SVT'];
 const keywords: Record<string, string> = {
@@ -57,6 +58,9 @@ const keywords: Record<string, string> = {
   refraction: 'optique réfraction réflexion totale Snell-Descartes indice angle limite lumière',
   lentille: 'optique lentille convergente image foyer conjugaison grandissement rayons',
   kepler: 'astronomie satellite orbite ellipse lois de Kepler gravitation Terre période',
+  osmose: 'osmose plasmolyse turgescence cellule végétale vacuole eau concentration pression',
+  photosynthese: 'photosynthèse lumière dioxygène chlorophylle élodée point de compensation respiration',
+  dosagefaible: 'dosage titrage acide faible base forte soude pKa demi-équivalence indicateur',
   atwood: 'mécanique poulie fil tension deux masses dynamique',
   glissement: 'mécanique frottement statique angle limite plan incliné adhérence',
   demisphere: 'mécanique demi-cercle sphère réaction décollage énergie',
@@ -70,9 +74,9 @@ export const catalog = Object.values(MODELS)
     const subject =
       id === 'pyramide' || Object.hasOwn(geometry3d, id) || Object.hasOwn(maths, id)
         ? 'Mathématiques'
-        : Object.hasOwn(svt, id)
+        : Object.hasOwn(svt, id) || Object.hasOwn(biology, id)
           ? 'SVT'
-          : id === 'methane' || Object.hasOwn(chemistry, id)
+          : id === 'methane' || Object.hasOwn(chemistry, id) || Object.hasOwn(acids, id)
             ? 'Chimie'
             : 'Physique';
     const words = normalize(

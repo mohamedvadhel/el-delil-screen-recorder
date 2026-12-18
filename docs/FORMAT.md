@@ -232,6 +232,9 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 | `cinetique` | réaction A → B du premier ordre | `c0` 80 mmol/L, `k` 0,3 s⁻¹ | concentration de A |
 | `dilution` | ajout d’eau à une solution de HCl | `va` 20 mL, `ca` 50 mmol/L | concentration en fonction du volume ajouté |
 | `dosage` | dosage de HCl par NaOH | mêmes paramètres et `cb` 50 mmol/L | pH en fonction du volume de base versé |
+| `dosagefaible` | dosage d’un acide faible HA par la soude, pH exact (électroneutralité, Ke), phénolphtaléine | `Va` 20 mL, `Ca` 0,1 mol/L, `Cb` 0,1 mol/L, `pKa` 4,8 | pH selon V_B ; courbes dérivée dpH/dV et part de A⁻ |
+| `osmose` | cellule végétale à l’équilibre dans l’eau pure, plongée à t = 0 dans une solution : loi de van ’t Hoff, paroi élastique, plasmolyse sous V₀ | `Ce` 600 mOsm/L, `Ci` 300 mOsm/L, `eps` 5 MPa | volume V/V₀ en % selon t en min ; pression de turgescence |
+| `photosynthese` | production nette de dioxygène d’une plante aquatique selon l’éclairement (hyperbole non rectangulaire, θ = 0,7) moins la respiration | `Pmax` 20, `phi` 0,05, `Rd` 1 µmol/m²/s | production nette selon I, point de compensation I_c |
 | `laplace` | fil horizontal dans un champ tournant | `I` 2 A, `B` 0,3 T, `L` 20 cm | composante Fz en mN selon θ |
 | `rails` | barre mobile sur deux rails | `I` 2 A, `B` 0,3 T | déplacement en m selon t |
 | `forcee` | oscillations forcées en régime permanent | `h` 1 kg/s, `f` 1 Hz | position en cm selon t |
