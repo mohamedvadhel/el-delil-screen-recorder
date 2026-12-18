@@ -52,12 +52,13 @@ Pour chaque classe et série, relever le chapitre, la référence du programme o
 
 ## Physique-chimie et sciences naturelles à filmer
 
-Les liens ci-dessous mènent à des séances de démonstration. Les classes et séries restent à rattacher aux programmes officiels de ces matières. Le test `tests/unit/programme.test.ts` vérifie que chacun des 66 modèles, mathématiques comprises, apparaît au moins une fois dans les cours d’exemple.
+Les liens ci-dessous mènent à des séances de démonstration. Les classes et séries restent à rattacher aux programmes officiels de ces matières. Le test `tests/unit/programme.test.ts` vérifie que chacun des 69 modèles, mathématiques comprises, apparaît au moins une fois dans les cours d’exemple.
 
 | Séance | Expériences | Geste et observation à filmer |
 | --- | --- | --- |
 | [Cas classiques de dynamique](../lessons/mecanique-classique.tableau.md) | Machine d’Atwood, angle de glissement, solide sur une demi-sphère, deux masses et un ressort, travail et énergie cinétique | Arrêter au décollage et lire cos θ. Comparer ΔEc à la somme des travaux. |
 | [Électromagnétisme classique](../lessons/electromagnetisme-classique.tableau.md) | Force de Lorentz, électrons de vitesses différentes, cyclotron, champ d’un solénoïde, aimant traversant une bobine | Lire R₁, R₂, R₃ et vérifier que le demi-tour dure T/2 pour les trois. Repérer la face nord de la bobine quand l’aimant approche puis s’éloigne. |
+| [Optique et satellites](../lessons/optique-astronomie.tableau.md) | Réfraction et réflexion totale, image par une lentille convergente, satellite et lois de Kepler | Arrêter à l’angle limite et lire n₁ sin i₁. Comparer les aires balayées près du périgée et de l’apogée. |
 | [Cinématique](../lessons/cinematique.tableau.md) | MRU, MRUV, MCU, chute libre et trajectoire parabolique | Arrêter la balle au sommet et distinguer les composantes de sa vitesse. |
 | [Plans inclinés](../lessons/plans-inclines.tableau.md) | Plan simple, poulie et ressort | Modifier la pente et comparer deux essais. Le modèle avec ressort néglige le frottement. |
 | [Forces et énergie](../lessons/forces-energie.tableau.md) | Trois forces, levier, poussée d’Archimède et énergie sur un plan | Immerger le cube et repérer le plateau de poussée. La descente est imposée. |
