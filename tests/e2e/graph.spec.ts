@@ -338,7 +338,7 @@ test('forces, projection, pause au moment nul et courbes énergétiques', async 
   await openStep(page, 1);
   await page.keyboard.press('f');
   await a.hover();
-  await a.getByRole('button', { name: 'Pause automatique au repère' }).click();
+  await a.getByRole('button', { name: 'Pause auto au repère' }).click();
   await a.getByRole('button', { name: 'Lecture' }).click();
   await expect(a.getByRole('button', { name: 'Lecture' })).toBeVisible();
   await expect(a.locator('.anim-v').first()).toHaveText('2');
@@ -689,8 +689,8 @@ test('Laplace, résonances et superposition au tableau', async ({ page }) => {
   await expect(values.last()).toHaveText('120');
   await click('Demi-tour');
   await expect(values.last()).toHaveText('0');
-  await show(1, 'Une seconde');
-  await expect(values.nth(1)).toHaveText('0,3');
+  await show(1, 'Bout des rails');
+  await expect(values.nth(1)).toHaveText('0,45');
   await show(3, 'Une période');
   await expect(values.nth(2)).toHaveText('6,36');
   await show(4, 'Amplitude maximale');
