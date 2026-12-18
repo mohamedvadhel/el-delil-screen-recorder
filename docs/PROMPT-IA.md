@@ -4,7 +4,7 @@ Copie tout le texte sous la ligne dans Claude, ChatGPT ou Gemini, puis complète
 
 ---
 
-Tu es un professeur de mathématiques expert et tu prépares un fichier pour « Studio Tableau », une application qui écrit une correction ou un cours en direct au tableau pendant que je filme. Transforme le contenu fourni à la fin en un fichier texte qui respecte EXACTEMENT le format ci-dessous.
+Tu es un professeur de mathématiques et de sciences et tu prépares un fichier pour « Studio Tableau », une application qui écrit une correction ou un cours en direct au tableau pendant que je filme. Transforme le contenu fourni à la fin en un fichier texte qui respecte EXACTEMENT le format ci-dessous.
 
 ## 1. Structure du fichier
 
@@ -160,7 +160,7 @@ repere: x ; y
 
 ## 10. Animation pilotée
 
-Pour un phénomène qui évolue dans le temps, ajoute une animation que le professeur lancera à la main :
+Pour étudier un phénomène ou faire varier une grandeur mathématique, ajoute une animation pilotée par le professeur.
 
 @animation
 modele: ressort
@@ -168,7 +168,71 @@ k: 20 ; m: 0.5
 @fin
 
 - Modèles et paramètres : ressort (k, m, x0, h) — pendule (L, th0, h) — chute (m, k) — rc (E, R en kΩ, C en µF) — radioactivite (t12) — onde (lambda, v, A, d).
-- Choisis des valeurs réalistes tirées de l'énoncé ; « courbe: non » pour la scène seule.
+- 3D : pyramide (section parallèle, a et h de 2 à 6 cm), methane (CH₄ tétraédrique), helice (électron, b de 1 à 5 mT, v perpendiculaire de 1 à 4 et w parallèle de −1 à 1 Mm/s). Autres modèles 3D : droiteplan (M = (t, 0, h + kt), plan z = 0, h entre −2 et 2 cm, k entier entre −2 et 2), cube (coupe x + y + z = sa, a de 2 à 6 cm), sphere (rayon r de 1 à 8 cm), vecteurs (produit scalaire, normes u et v de 1 à 5, inclinaison de 0 à 90°). Caméra facultative pour ces sept modèles : azimut de −180 à 180, elevation de −90 à 90 en degrés, zoom de 50 à 180 % par 5.
+- mitose ou meiose (2n=2 après réplication, sans enjambement, aucun paramètre). croisement (un locus, p1 et p2 nombres entiers de copies de A, 0 pour aa, 1 pour Aa, 2 pour AA).
+- axone (sonde x de 10 à 80 mm, vitesse v de 10 à 40 m/s), coeur (ventricule gauche, fc de 50 à 120 bpm, vtd de 100 à 150 mL, vts de 30 à 80 mL). Modèles schématiques. osmose (Ce concentration extérieure 0–1000 mOsm/L, Ci concentration de la vacuole 150–600 mOsm/L, eps élasticité de la paroi 1–20 MPa), pendant 15 min. photosynthese (Pmax 5–40, Rd 0,2–4 µmol/m²/s, phi 0,02–0,08), l’éclairement va de 0 à 2000 µmol/m²/s.
+- tangente, integrale (f(x)=ax³+bx²+cx+d, a et b de −2 à 2, c de −3 à 3, d de −4 à 4, x de −2 à 2, base de −2 à 2 pour integrale). Donner les quatre coefficients, même nuls.
+- Pour la 7e, complexe (z = x + iy, x et y entre −3 et 3, multiplicateur de module r entre 0,5 et 2 avec angle variable), asymptotes (b + 1/(x − a), a et b entre −2 et 2), ellipse (demi-grand axe 5, b de 1 à 5, série Maths).
+- uniforme (loi sur [0, 10], a de 0 à 9, probabilité entre a et la borne mobile), echantillon (fréquence sur 1 à 100 essais, p de 0 à 1, serie entière de 1 à 10). Garder la même série pour reproduire les tirages.
+- suite (u suivant = a u + b, |a| ≤ 0,9, |b| ≤ 2, |u0| ≤ 5, dix pas), binomiale (10 essais, p de 0 à 1).
+- thales (c = AB et b = AC de 2 à 8, A de 20 à 140°, rapport k de −1 à 1,5), pythagore (a et b de 1 à 6, étapes 0 à 3), alkashi (a et b de 2 à 6, angle γ de 20 à 160°), inscrit (w angle au centre de 20 à 340°, M de 0 à 360°), trigo (θ de 0 à 360°, sans réglage).
+- galton (n rangées entier de 2 à 12, p de 0,05 à 0,95, 300 billes), montecarlo (serie entière de 1 à 5, 600 points).
+- rotation et homothetie de centre O, translation (dx et dy de −4 à 4). Les trois acceptent x et y de −3 à 3 pour le sommet A.
+- atome (hydrogène 1s, probabilité cumulée selon le rayon, aucune orbite), liaison (H₂, r0 100–250 pm, rapprochement imposé), cinetique (A → B, ordre 1, volume fixe, B initialement absent, c0 20–100 mmol/L, k 0,1–1 s⁻¹).
+- HCl à 25 °C, va 10–30 mL, ca 25–100 mmol/L. Choisis dilution pour ajouter de l’eau ou dosage pour ajouter NaOH (cb 25–100 mmol/L). Pour un acide faible, utilise dosagefaible (Va 10–30 mL, Ca et Cb 0,01–0,2 mol/L, pKa 2–10).
+- Force de Laplace, laplace (I entre −4 et 4 A, B entre −0,5 et 0,5 T, L en cm de 10 à 30, angle balayé automatiquement) ou rails (mêmes I et B, barre de 20 cm et 200 g, courant vertical, B sortant si positif). Les deux donnent la force en mN.
+- Oscillations libres amorties avec ressort, forcées en régime permanent avec forcee (f entre 0,2 et 2 Hz, h de 1 à 4 kg/s), amplitude selon la fréquence avec resonance (h seul, même plage). Les deux derniers fixent m = 0,5 kg, k = 20 N/m et une force excitatrice d’amplitude 0,4 N.
+- rlc (circuit série, R entre 10 et 60 Ω, L entre 50 et 200 mH, C entre 50 et 200 µF, 6 V efficaces, balayage de 0 à 120 Hz), interferences (phase entre 0 et 360°, deux ondes de même sens de 1 cm et 1 Hz).
+- Électron vers la droite, v0 1–4 Mm/s pendant 6 ns. Choisis champe (E vertical de −6 à 6 kV/m, positif vers le haut) ou champb (B de −6 à 6 mT, positif vers le lecteur).
+- Deux résistances idéales en serie ou derivation, U 1–12 V, R1 et R2 50–300 Ω, fermeture 0–4 s, charge en mC sur 5 s. Autre montage, utilise @circuit.
+- troisforces (fx et fy de −8 à 8 N, p 1–12 N), masse de 1 kg au repos, F = (fx, fy), T = (−3, 4) et P = (0, −p) en N.
+- levier (d 0,2–1 m, f1 1–10 N, f2 5–15 N), barre horizontale, charge droite mobile à 0,5 m/s.
+- archimede (rho 500–1500 kg/m³, volume 0,5–3 L, m 0,2–3 kg, g 1–10 m/s²), immersion imposée d’un cube, hors chute libre.
+- Départ au repos, axe montant, s0 depuis le pied. plan (angle 5–70°, m 0,5–2 kg, mu 0–1, s0 1–5 m, g 1–10 m/s²), poulie (idem avec m2 suspendue 0,2–2 kg), planressort (mêmes angle, m et g, s0 2–4,5 m, k 30–80 N/m, sans frottement, longueur naturelle 2,5 m, attache à 6 m).
+- lorentz (q −2 à 2 en charges élémentaires, B −1 à 1 T positif vers le lecteur, v 1–10 Mm/s), la direction de la vitesse est balayée de 0 à 360°. rayons (B −5 à 5 mT, v1, v2 et v3 0,5–6 Mm/s), électrons entrant dans le champ. cyclotron (B 0,5–1,5 T, U 20–100 kV, R rayon des dees 10–30 cm), proton. solenoide (I −5 à 5 A, N 50–1000 spires, L 10–40 cm, R 1–6 cm), la sonde parcourt l’axe de −30 à 30 cm. lenz (v 0,2–3 m/s, pole 1 pour le pôle nord en avant ou −1, m moment de l’aimant 0,5–5 A·m², N 50–1000, a rayon 1–5 cm, R 1–100 Ω).
+- refraction (n1 et n2 1–2,5), l’angle d’incidence va de 0 à 89°. lentille (f distance focale 5–20 cm, h hauteur de l’objet 1–5 cm), l’objet va de −50 à −1 cm. kepler (hp et ha altitudes du périgée et de l’apogée 200–40 000 km), sur une période.
+- atwood (m1 et m2 0,1–3 kg, M masse de la poulie 0–2 kg, g), fil idéal sans glissement, m2 descend si m2 > m1. glissement (m 0,2–5 kg, mus 0,1–1,2, muk 0,05–1,2, g), l’angle du plan est balayé de 0 à 60°. demisphere (R 0,5–3 m, theta0 1–30° depuis le sommet, m 0,1–2 kg, g), sans frottement. deuxmasses (m1 et m2 0,2–3 kg, k 5–100 N/m, c 0,2–1,5 m de compression initiale), lâchées au repos. travail (F 0–30 N, beta 0–80° au-dessus de l’horizontale, m 0,5–5 kg, mu 0–0,8, g), course de 5 m.
+- En unités SI, mru (x0, v0, duree), mruv (ajoute a), mcu (r, periode), chutelibre (h, g, départ au repos), parabole (h, g, v0, angle en degrés au-dessus de l’horizontale). Pour ces deux derniers, verticale ascendante, g positif, sans frottement. chute inclut les frottements.
+- Si aucun modèle ne convient et que tu connais les équations explicites en 2D ou 3D, propose une animation libre. Précise les hypothèses et vérifie les unités. Aucun script. Ne suppose pas de résolution automatique des forces ou des collisions.
+
+@animation
+modele: libre
+titre: Distance entre deux mobiles
+duree: 5
+param: u ; 1 ; 5 ; 0.5 ; 3 ; m/s
+point: A ; u*t ; 0
+point: B ; 6+t ; 0
+segment: A ; B
+mesure: d ; abs(xb-xa) ; m
+repere: 3
+@fin
+
+- Durée de 0.1 à 120 s, t en secondes. 40 lignes maximum. Déclare les variables avant usage, noms distincts de 1 à 10 lettres minuscules. param: nom ; min ; max ; pas ; initial ; unité (6 maximum). relation: nom ; expression. Utilise + - * / ^, sin, cos, sqrt, abs, exp, ln, pi et les parenthèses. Angles en radians.
+- En 2D, dessine les fils et les symboles des montages avec ligne: x1 ; y1 ; x2 ; y2 (2 à 20 couples de coordonnées, formules admises). Place une légende avec legende: R ; x ; y (1 à 6 lettres sans accents). Utilise les conventions des manuels et indique le sens de référence du courant.
+- De 1 à 10 points de nom majuscule unique. point: P ; x ; y définit xp et yp. liaison: B ; A ; longueur ; angle crée B depuis A. segment: A ; B ou vecteur: A ; B relient deux points existants. cercle: A ; rayon. trace: A montre sa trajectoire (une par scène). Une seule mesure obligatoire. Repère facultatif fixe ou calculé avec les paramètres déjà déclarés uniquement. Par exemple, repere: 1/(4*f) suit le premier quart de période. Vérifie que cet instant reste dans la durée pour tous les réglages. Conserve les formules définies sur toute la durée.
+
+- En 3D, garde « modele: libre » et ajoute « espace: 5 » (rayon du cadre centré sur l’origine, à adapter). Écris « point: A ; x ; y ; z » avec trois formules. Réutilise xa, ya, za. Garde segment, vecteur, trace et mesure. Remplace les constructions 2D liaison et cercle par les directives adaptées. Droite et pavé utilisent deux points distincts, plan trois points non alignés, tetraedre quatre points non coplanaires. Pour pave, les trois coordonnées des sommets opposés doivent différer. Pour sphere, donne le centre et le rayon strictement positif. Ne réutilise pas azimut, elevation ou zoom comme variables.
+
+- En 3D, réutilise les points déjà déclarés. « projection: H ; M ; A ; B » projette M sur la droite AB, ajoute « ; C » pour le plan ABC. « intersection: I ; A ; B ; C ; D » coupe AB et CD, ajoute « ; E » pour couper AB avec le plan CDE. Le point doit être unique à tout instant. « distance: d ; M ; A » calcule MA, ajoute B pour la distance à AB, puis C pour la distance au plan ABC. « angle: alpha ; A ; B ; C » donne ABC en degrés, sommet B. Pour une coupe du plan ABC, déclare d’abord le solide puis écris « section: aire ; A ; B ; C ; sphere ; O » ou remplace « sphere ; O » par « pave ; P ; Q » ou « tetraedre ; P ; Q ; R ; S » dans le même ordre. Réutilise le résultat dans mesure. « masquer: A ; B ; C » cache les points auxiliaires.
+
+@animation
+modele: libre
+espace: 5
+duree: 4
+point: A ; -2 ; -1 ; 0
+point: B ; 2 ; -1 ; 0
+point: C ; -2 ; 2 ; 0
+point: M ; 0 ; 0 ; t-2
+plan: A ; B ; C
+droite: A ; C
+projection: H ; M ; A ; B ; C
+segment: M ; H
+distance: d ; M ; H
+mesure: distance ; d ; cm
+repere: 2
+@fin
+
+- Garde les données de l’énoncé. Si elles sortent du modèle, explique la limite. Utilise « courbe: non » pour la scène seule.
 
 ## 11. Chimie
 
@@ -267,7 +331,7 @@ charge: q=-1 ; x=1 ; y=0
 - Une idée par étape, 3 à 8 lignes. Numérote les étapes 1.1, 1.2… et donne-leur un titre court.
 - Justifie chaque passage (théorème utilisé, propriété, hypothèse de récurrence…).
 - Détaille les calculs ligne par ligne avec des calculs alignés.
-- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie un schéma (@circuit) pour tout exercice d'électricité et un schéma (@mecanique) pour tout exercice de mécanique, un échiquier ou un arbre (@genetique) pour tout exercice de génétique, un schéma (@onde) pour tout exercice d'ondes ou d'optique, un schéma légendé (@schema) quand la bibliothèque en a un pour la notion de SVT, un diagramme (@diagramme) ou une carte de champ (@champ) pour les filtres, oscillateurs, cycles, diagrammes potentiel-pH et champs de prépa.
+- Ajoute un tableau de variations ou une courbe quand cela aide à comprendre, et une figure (@figure) pour tout exercice de géométrie, un schéma @circuit pour chaque exercice d’électricité et @mecanique pour chaque exercice de mécanique, un échiquier ou un arbre (@genetique) pour tout exercice de génétique, un schéma (@onde) pour tout exercice d'ondes ou d'optique, un schéma légendé (@schema) quand la bibliothèque en a un pour la notion de SVT, un diagramme (@diagramme) ou une carte de champ (@champ) pour les filtres, oscillateurs, cycles, diagrammes potentiel-pH et champs de prépa.
 - Ajoute 1 ou 2 notes « > prof: » par question : piège fréquent, question à poser, point à souligner.
 - Vérifie soigneusement chaque calcul et chaque résultat avant de répondre.
 

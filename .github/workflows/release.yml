@@ -68,6 +68,12 @@ jobs:
         with:
           workspaces: src-tauri
       - run: npm ci --ignore-scripts
+      - name: Vérifier la licence du moteur intégré
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $license = Join-Path (Split-Path (Get-Command node).Source) 'LICENSE'
+          if (!(Test-Path $license)) { Invoke-WebRequest "https://raw.githubusercontent.com/nodejs/node/$(node -v)/LICENSE" -OutFile $license }
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -78,3 +84,30 @@ jobs:
           releaseDraft: true
           args: ${{ matrix.args }}
           uploadWorkflowArtifacts: ${{ !startsWith(github.ref, 'refs/tags/') }}
+      - name: Préparer le kit Windows et mobile
+        if: runner.os == 'Windows' && github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          $kit = "$env:RUNNER_TEMP/Compagnon"
+          New-Item -Type Directory -Path $kit | Out-Null
+          Copy-Item lessons "$kit/lessons" -Recurse
+          Copy-Item docs/ESSAI-MOBILE.md "$kit/LISEZ-MOI.md"
+          $exe = Get-ChildItem 'src-tauri/target/release/bundle/nsis/*setup.exe' | Select-Object -First 1
+          if (!$exe) { throw "Installateur Windows absent" }
+          7z x $exe.FullName "-o$env:RUNNER_TEMP/extrait" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/desktop/wifi.mjs "$env:RUNNER_TEMP/extrait/mobile"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item $exe.FullName "$kit/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: runner.os == 'Windows' && github.event_name == 'workflow_dispatch'
+        with:
+          name: Studio-Windows-et-Compagnon
+          path: ${{ runner.temp }}/Compagnon/
+          if-no-files-found: error
+      - name: Vérifier le partage du tableau dans WebView2
+        if: runner.os == 'Windows' && github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        timeout-minutes: 4
+        run: |
+          node tests/desktop/webview-wifi.mjs "$env:RUNNER_TEMP/extrait/studio-tableau.exe"

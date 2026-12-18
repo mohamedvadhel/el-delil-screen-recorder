@@ -23,7 +23,8 @@
     "coverage": "vitest run --coverage",
     "e2e": "playwright test --trace off",
     "size": "node scripts/check-size.mjs",
-    "verify": "npm run format:check && npm run lint && npm run check && npm run test && npm run build && npm run size"
+    "verify": "npm run format:check && npm run lint && npm run check && npm run test && npm run build && npm run size",
+    "companion": "node scripts/companion.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -63,6 +64,8 @@
     "katex": "0.19.1",
     "mediabunny": "1.66.7",
     "perfect-freehand": "1.2.3",
-    "rbush": "4.0.1"
+    "qrcode-generator": "2.0.4",
+    "rbush": "4.0.1",
+    "ws": "8.23.2"
   }
 }

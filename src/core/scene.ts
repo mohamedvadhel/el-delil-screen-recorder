@@ -14,6 +14,7 @@ export type SceneItem =
       t: 'path';
       pts: Pt[];
       closed?: boolean;
+      tint?: boolean;
       style: 'line' | 'thin' | 'dash' | 'hatch';
       color: Ink;
       rgb?: string;
@@ -21,12 +22,12 @@ export type SceneItem =
     }
   | { t: 'circle'; c: Pt; r: number; style: 'line' | 'thin' | 'dash' | 'fill'; color: Ink }
   /** Vecteur de a vers b, étiquette près de la pointe. */
-  | { t: 'vec'; a: Pt; b: Pt; label?: string; color: Ink; rgb?: string }
+  | { t: 'vec'; force?: boolean; a: Pt; b: Pt; label?: string; color: Ink; rgb?: string }
   /** Arc de cercle (angles en radians, sens direct de a0 à a1), étiquette au milieu. */
   | { t: 'arc'; c: Pt; r: number; a0: number; a1: number; label?: string; color: Ink }
   /** Point marqué (croix si `mark`), étiquette dans la direction `dir`. */
   | { t: 'dot'; p: Pt; label?: string; dir: Pt; mark?: boolean; color: Ink }
-  | { t: 'label'; p: Pt; text: string; color: Ink }
+  | { t: 'label'; force?: boolean; p: Pt; text: string; color: Ink }
   | { t: 'pause' };
 
 export const add = (p: Pt, q: Pt): Pt => [p[0] + q[0], p[1] + q[1]];

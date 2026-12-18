@@ -1,3 +1,21 @@
+import { advanced, oscillations } from './advanced';
+import { rand } from './random';
+import { geometry3d } from './geometry3d';
+import { space } from './space';
+import { parseCustom } from './custom';
+import { svt } from './svt';
+import { maths } from './maths';
+import { param as P } from './param';
+import { chemistry } from './chemistry';
+import { electricity } from './electricity';
+import { statics } from './statics';
+import { inclines } from './incline';
+import { kinematics } from './kinematics';
+import { dynamics } from './dynamics';
+import { magnetism } from './magnetism';
+import { optics } from './optics';
+import { acids, biology } from './biochem';
+import { classics } from './classics';
 /**
  * Animations pilotées (bloc @animation) : modèles physiques calculés à chaque instant t.
  * Chaque modèle donne la scène à l'instant t (src/core/scene.ts), la grandeur suivie sur sa courbe
@@ -11,6 +29,7 @@ import type { Diagnostic } from './types';
 export const G = 9.8;
 
 export interface ParamSpec {
+  integer?: boolean;
   id: string;
   /** Nom en LaTeX. */
   label: string;
@@ -24,6 +43,7 @@ export interface ParamSpec {
 export type Params = Record<string, number>;
 
 export interface CurveSpec {
+  jumps?: number[];
   /** Nom de la grandeur et de son unité (LaTeX). */
   label: string;
   unit: string;
@@ -33,7 +53,35 @@ export interface CurveSpec {
   marks: (p: Params) => { x?: number; y?: number; label: string }[];
 }
 
+interface Axis {
+  symbol: string;
+  unit: string;
+  label: string;
+  min?: number;
+  discrete?: boolean;
+}
 export interface AnimModel {
+  space?: boolean;
+  definition?: string[];
+  validate?: (p: Params) => void;
+  sceneSeek?: (x: number, y: number) => number;
+  fieldGrid?: boolean;
+  componentLabel?: string;
+  timeUnit?: 'ns';
+  axis?: Axis;
+  handles?: {
+    second?: { id: string; value: (point: Pt) => number };
+    id: string;
+    point: (p: Params) => Pt;
+    value: (point: Pt, p: Params) => number;
+  }[];
+  components?: (t: number, p: Params) => SceneItem[];
+  energies?: CurveSpec[];
+  forceReadoutStart?: number;
+  forceCurve?: boolean;
+  relativePadding?: number;
+  presets?: { label: string; t: number }[];
+  checkpoint?: (p: Params) => { label: string; t: number };
   id: string;
   title: string;
   params: ParamSpec[];
@@ -45,23 +93,6 @@ export interface AnimModel {
 }
 
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
-const P = (
-  id: string,
-  label: string,
-  unit: string,
-  min: number,
-  max: number,
-  step: number,
-  def: number
-): ParamSpec => ({
-  id,
-  label,
-  unit,
-  min,
-  max,
-  step,
-  def
-});
 
 /* ---------- intégration numérique (oscillateurs) ---------- */
 
@@ -130,20 +161,40 @@ function zigzag(a: Pt, b: Pt, amp = 0.22, turns = 10): Pt[] {
 }
 const vec = (a: Pt, d: Pt, label: string, color: 1 | 2 | 3): SceneItem => ({ t: 'vec', a, b: add(a, d), label, color });
 
-/** Générateur pseudo-aléatoire reproductible (mêmes noyaux à chaque lecture). */
-function rand(seed: number): () => number {
-  let s = seed >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let x = s;
-    x = Math.imul(x ^ (x >>> 15), x | 1);
-    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
-    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /* ---------- modèles ---------- */
 
+function springScene(x: number): SceneItem[] {
+  const X = 4.2 + x * 0.32;
+  return [
+    ...hatch([0, 0], [7.5, 0], [0, -1]),
+    ...hatch([0, 2], [0, 0], [-1, 0]),
+    {
+      t: 'path',
+      pts: [
+        [4.2, -0.6],
+        [4.2, 1.9]
+      ],
+      style: 'dash',
+      color: 1
+    },
+    { t: 'dot', p: [4.2, -0.6], label: 'O', dir: [0, -1], color: 1 },
+    { t: 'path', pts: zigzag([0, 0.45], [X - 0.7, 0.45]), style: 'line', color: 2 },
+    {
+      t: 'path',
+      pts: [
+        [X - 0.7, 0],
+        [X + 0.7, 0],
+        [X + 0.7, 0.9],
+        [X - 0.7, 0.9]
+      ],
+      closed: true,
+      style: 'line',
+      color: 1
+    },
+    { t: 'dot', p: [X, 0.45], dir: [0, 1], color: 3 },
+    vec([4.2, -0.6], [x * 0.32 || 1e-6, 0], 'x', 3)
+  ];
+}
 const ressortX = (p: Params): Float64Array => {
   const k = p.k ?? 20;
   const m = p.m ?? 0.5;
@@ -152,6 +203,7 @@ const ressortX = (p: Params): Float64Array => {
 };
 const ressort: AnimModel = {
   id: 'ressort',
+  handles: [{ id: 'x0', point: (p) => [4.2 + (p.x0 ?? 5) * 0.32, 0.45], value: ([x]) => (x - 4.2) / 0.32 }],
   title: 'Pendule élastique horizontal',
   params: [
     P('k', 'k', 'N/m', 5, 100, 1, 20),
@@ -162,36 +214,7 @@ const ressort: AnimModel = {
   tmax: (p) => clamp(4 * 2 * Math.PI * Math.sqrt((p.m ?? 0.5) / (p.k ?? 20)), 2, 20),
   scene: (t, p) => {
     const x = at(ressortX(p), t);
-    const X = 4.2 + x * 0.32;
-    return [
-      ...hatch([0, 0], [7.5, 0], [0, -1]),
-      ...hatch([0, 2], [0, 0], [-1, 0]),
-      {
-        t: 'path',
-        pts: [
-          [4.2, -0.6],
-          [4.2, 1.9]
-        ],
-        style: 'dash',
-        color: 1
-      },
-      { t: 'dot', p: [4.2, -0.6], label: 'O', dir: [0, -1], color: 1 },
-      { t: 'path', pts: zigzag([0, 0.45], [X - 0.7, 0.45]), style: 'line', color: 2 },
-      {
-        t: 'path',
-        pts: [
-          [X - 0.7, 0],
-          [X + 0.7, 0],
-          [X + 0.7, 0.9],
-          [X - 0.7, 0.9]
-        ],
-        closed: true,
-        style: 'line',
-        color: 1
-      },
-      { t: 'dot', p: [X, 0.45], dir: [0, 1], color: 3 },
-      vec([4.2, -0.6], [x * 0.32 || 1e-6, 0], 'x', 3)
-    ];
+    return springScene(x);
   },
   curve: {
     label: 'x',
@@ -214,6 +237,16 @@ const penduleTh = (p: Params): Float64Array => {
 };
 const pendule: AnimModel = {
   id: 'pendule',
+  handles: [
+    {
+      id: 'th0',
+      point: (p) => {
+        const th = ((p.th0 ?? 30) * Math.PI) / 180;
+        return [4 * Math.sin(th), -4 * Math.cos(th)];
+      },
+      value: ([x, y]) => (Math.atan2(x, -y) * 180) / Math.PI
+    }
+  ],
   title: 'Pendule simple',
   params: [
     P('L', 'L', 'm', 0.2, 2, 0.05, 1),
@@ -541,6 +574,23 @@ const onde: AnimModel = {
 };
 
 export const MODELS: Readonly<Record<string, AnimModel>> = {
+  ...space,
+  ...geometry3d,
+  ...svt,
+  ...maths,
+  ...chemistry,
+  ...electricity,
+  ...magnetism,
+  ...optics,
+  ...biology,
+  ...acids,
+  ...classics,
+  ...kinematics,
+  ...inclines,
+  ...dynamics,
+  ...statics,
+  ...advanced,
+  ...oscillations(springScene),
   ressort,
   pendule,
   chute,
@@ -551,13 +601,36 @@ export const MODELS: Readonly<Record<string, AnimModel>> = {
 
 /** Commandes reçues par l'élément (événement « anim-cmd » sur l'élément) et état publié (événement « anim-state »). */
 /** `state` : ne change rien, republie l'état (étape qui s'affiche, présentateur qui se connecte). */
-export type AnimAction = 'toggle' | 'step' | 'back' | 'slow' | 'reset' | 'param' | 'state';
+export type AnimAction =
+  | 'toggle'
+  | 'step'
+  | 'back'
+  | 'slow'
+  | 'reset'
+  | 'param'
+  | 'components'
+  | 'energy'
+  | 'auto'
+  | 'forces'
+  | 'compare'
+  | 'checkpoint'
+  | 'seek'
+  | 'state';
 export interface AnimCmd {
   action: AnimAction;
   id?: string;
   value?: number;
 }
 export interface AnimState {
+  timeUnit?: 'ns';
+  axis?: Axis;
+  components?: boolean;
+  energy?: string;
+  auto?: boolean;
+  forces?: boolean;
+  comparing?: boolean;
+  presets?: { label: string; t: number }[];
+  checkpoint?: { label: string; t: number };
   title: string;
   playing: boolean;
   speed: number;
@@ -584,6 +657,7 @@ export function parseAnimation(
   diag: Diagnostic[]
 ): Animation | null {
   const before = diag.length;
+  if (body.some((r) => /^mod[eè]le\s*:\s*libre$/i.test(r.text.trim()))) return parseCustom(body, line, diag);
   let model: AnimModel | null = null;
   let courbe = true;
   const given: { id: string; v: string; line: number }[] = [];
@@ -596,7 +670,7 @@ export function parseAnimation(
       if (m[1]?.toLowerCase() === 'courbe') courbe = !/^(non|0)$/i.test(v);
       else {
         const id = (v.split('|')[0] ?? '').trim().toLowerCase();
-        model = MODELS[id] ?? null;
+        model = Object.hasOwn(MODELS, id) ? (MODELS[id] ?? null) : null;
         if (!model)
           diag.push({
             line: ln,
@@ -625,6 +699,8 @@ export function parseAnimation(
         severity: 'error',
         message: `Paramètre inconnu « ${g.id} » pour « ${model.id} » : ${model.params.map((s) => s.id).join(', ')}.`
       });
+    else if (spec.integer && !Number.isInteger(v))
+      diag.push({ line: g.line, severity: 'error', message: 'Nombre entier requis pour ' + spec.id });
     else if (!g.v || !Number.isFinite(v) || v < spec.min || v > spec.max)
       diag.push({
         line: g.line,

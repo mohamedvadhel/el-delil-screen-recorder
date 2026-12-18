@@ -14,15 +14,27 @@
   } from './channel';
 
   let st = $state<PresenterState | null>(null);
-  let ch: BroadcastChannel | null = null;
+  const { remote, sendRemote }: { remote?: PresenterState; sendRemote?: (m: ToBoard) => void } = $props();
+  let local: BroadcastChannel | null = null;
+  const ch = { postMessage: (m: ToBoard) => (sendRemote ? sendRemote(m) : local?.postMessage(m)) };
+  $effect(() => {
+    if (remote) {
+      st = remote;
+      since = performance.now();
+    }
+  });
   let since = $state(0);
   let now = $state(performance.now());
 
   onMount(() => {
     document.title = 'Présentateur · Studio Tableau';
     document.documentElement.dataset['skin'] = prefs.skin;
-    ch = new BroadcastChannel(CHANNEL);
-    ch.onmessage = (e: MessageEvent<ToPresenter>): void => {
+    if (sendRemote) {
+      const timer = setInterval(() => (now = performance.now()), 500);
+      return () => clearInterval(timer);
+    }
+    local = new BroadcastChannel(CHANNEL);
+    local.onmessage = (e: MessageEvent<ToPresenter>): void => {
       if (e.data?.type !== 'state') return;
       st = e.data.state;
       since = performance.now();
@@ -51,21 +63,21 @@
       const m = map[e.key];
       if (m) {
         e.preventDefault();
-        ch?.postMessage(m);
+        ch.postMessage(m);
       }
     };
     addEventListener('keydown', key);
     return () => {
       clearInterval(id);
       removeEventListener('keydown', key);
-      ch?.close();
+      local?.close();
     };
   });
 
-  const send = (cmd: BoardCmd): void => ch?.postMessage({ type: 'cmd', cmd });
-  const recallTo = (anchor: string | null): void => ch?.postMessage({ type: 'recall', anchor } satisfies ToBoard);
-  const placeTo = (where: RecallPlace): void => ch?.postMessage({ type: 'recall-place', where } satisfies ToBoard);
-  const animTo = (cmd: AnimCmd): void => ch?.postMessage({ type: 'anim', cmd } satisfies ToBoard);
+  const send = (cmd: BoardCmd): void => ch.postMessage({ type: 'cmd', cmd });
+  const recallTo = (anchor: string | null): void => ch.postMessage({ type: 'recall', anchor } satisfies ToBoard);
+  const placeTo = (where: RecallPlace): void => ch.postMessage({ type: 'recall-place', where } satisfies ToBoard);
+  const animTo = (cmd: AnimCmd): void => ch.postMessage({ type: 'anim', cmd } satisfies ToBoard);
   const fr = (v: number): string => String(+v.toFixed(2)).replace('.', ',');
   const pct = $derived(st && st.total ? Math.round(((st.step + 1) / st.total) * 100) : 0);
   const rec = $derived(st && st.recording !== null ? formatTime(st.recording + (st.recPaused ? 0 : now - since)) : '');
@@ -121,8 +133,16 @@
     </section>
     {#if st.anim}
       <section class="anim" aria-label="Animation">
-        <h2>{st.anim.title} <small>t = {fr(st.anim.t)} s / {fr(st.anim.tmax)} s</small></h2>
+        <h2>
+          {st.anim.title}
+          <small>
+            {st.anim.axis?.symbol ?? 't'} = {fr(st.anim.t)}
+            {st.anim.axis?.unit ?? st.anim.timeUnit ?? 's'} / {fr(st.anim.tmax)}
+            {st.anim.axis?.unit ?? st.anim.timeUnit ?? 's'}
+          </small>
+        </h2>
         <div class="abtns">
+          <button onclick={() => send('center')}>Centrer la simulation</button>
           <button onclick={() => animTo({ action: 'reset' })} title="0">Début</button>
           <button onclick={() => animTo({ action: 'back' })} title=",">◀ Pas</button>
           <button class="aplay" onclick={() => animTo({ action: 'toggle' })} title="J">
@@ -132,6 +152,46 @@
           <button onclick={() => animTo({ action: 'slow' })} title="U">Vitesse {fr(st.anim.speed)}×</button>
         </div>
         <div class="aparams">
+          <label>
+            {st.anim.axis?.label ?? 'Temps'}<input
+              type="range"
+              min={st.anim.axis?.min ?? 0}
+              max={st.anim.tmax}
+              step={st.anim.axis?.discrete ? 1 : 'any'}
+              value={st.anim.t}
+              oninput={(e) => animTo({ action: 'seek', value: e.currentTarget.valueAsNumber })}
+            />
+          </label>
+          {#if st.anim.forces !== undefined}
+            <button onclick={() => animTo({ action: 'forces' })}>
+              {st.anim.forces ? 'Masquer les forces' : 'Afficher les forces'}
+            </button>
+          {/if}
+          {#if st.anim.comparing !== undefined}
+            <button onclick={() => animTo({ action: 'compare' })}>
+              {st.anim.comparing ? 'Effacer la référence' : 'Conserver cet essai'}
+            </button>
+          {/if}
+          {#if st.anim.components !== undefined}
+            <button
+              disabled={st.anim.forces === false}
+              aria-pressed={st.anim.components}
+              onclick={() => animTo({ action: 'components' })}
+            >
+              Projections
+            </button>
+          {/if}
+          {#if st.anim.energy}
+            <button title="Changer de courbe" onclick={() => animTo({ action: 'energy' })}>{st.anim.energy}</button>
+          {/if}
+          {#each st.anim.presets ?? [] as preset (preset.t)}
+            <button onclick={() => animTo({ action: 'seek', value: preset.t })}>{preset.label}</button>
+          {/each}
+          {#if st.anim.checkpoint}
+            {@const point = st.anim.checkpoint}
+            <button aria-pressed={st.anim.auto} onclick={() => animTo({ action: 'auto' })}>Pause auto</button>
+            <button onclick={() => animTo({ action: 'checkpoint' })}>{point.label}</button>
+          {/if}
           {#each st.anim.params as p (p.id)}
             <label>
               <span>{p.id}</span>
@@ -543,5 +603,8 @@
     footer .main {
       flex-basis: 100%;
     }
+  }
+  .aparams button[aria-pressed='true'] {
+    outline: 2px solid currentColor;
   }
 </style>

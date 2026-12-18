@@ -319,7 +319,8 @@ export class Writer {
     if (!el) return;
     const rect = el.getBoundingClientRect();
     this.placePen(rect);
-    this.follow(rect, force);
+    const group = el.classList.contains('anim-u') && el.parentElement;
+    this.follow(group ? group.getBoundingClientRect() : rect, force, !!group);
   }
 
   private complete(): void {
@@ -366,6 +367,11 @@ export class Writer {
 
   /* ---------- caméra ---------- */
 
+  centerFigure(): void {
+    this.camTarget = null;
+    this.run?.card.querySelector('.anim')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+
   private camTo(card: HTMLElement): void {
     if (this.o.follow && !this.o.follow()) return;
     const st = this.o.stage;
@@ -373,13 +379,15 @@ export class Writer {
     if (y > st.clientHeight * 0.55 || y < 0) this.aim(st.scrollTop + y - st.clientHeight * 0.18);
   }
 
-  private follow(rect: DOMRect, force: boolean): void {
+  private follow(rect: DOMRect, force: boolean, animation: boolean): void {
     if (this.o.follow && !this.o.follow()) return;
     if (!force && performance.now() - this.userScrollAt < 2500) return;
     const st = this.o.stage;
     const y = rect.bottom - st.getBoundingClientRect().top;
     const h = st.clientHeight;
-    if (y > h * 0.62 || y < h * 0.05) this.aim(st.scrollTop + y - h * 0.45);
+    // Garder le haut des grandes figures visible quand la caméra suit leur bas.
+    const target = animation ? rect.height + Math.max(0, Math.min(h * 0.18, h - rect.height - 12)) : h * 0.45;
+    if (y > h * 0.62 || y < h * 0.05 || (animation && y < rect.height + h * 0.05)) this.aim(st.scrollTop + y - target);
   }
 
   private aim(t: number): void {
@@ -391,19 +399,24 @@ export class Writer {
       return;
     }
     if (this.camRaf) return;
+    let placed = st.scrollTop;
+    const end = (snap: boolean): void => {
+      if (snap && this.camTarget !== null) st.scrollTop = this.camTarget;
+      this.camTarget = null;
+      this.camRaf = 0;
+    };
     const step = (): void => {
-      if (this.camTarget === null) {
-        this.camRaf = 0;
-        return;
-      }
-      const d = this.camTarget - st.scrollTop;
-      if (Math.abs(d) < 0.8) {
-        st.scrollTop = this.camTarget;
-        this.camTarget = null;
-        this.camRaf = 0;
-        return;
-      }
-      st.scrollTop += d * 0.12;
+      if (this.camTarget === null) return end(false);
+      const from = st.scrollTop;
+      // Défilement venu d’ailleurs (clavier, focus, barre de défilement) : la caméra lui cède la place.
+      if (Math.abs(from - placed) > 1) return end(false);
+      const d = this.camTarget - from;
+      // Un déplacement de moins de 0,5 px peut être arrondi à zéro par le navigateur.
+      if (Math.abs(d * 0.12) < 0.5) return end(true);
+      st.scrollTop = from + d * 0.12;
+      // WebKit arrondit le défilement au pixel entier : sans progrès, la caméra tournerait sans fin.
+      if (st.scrollTop === from) return end(true);
+      placed = st.scrollTop;
       this.camRaf = requestAnimationFrame(step);
     };
     this.camRaf = requestAnimationFrame(step);

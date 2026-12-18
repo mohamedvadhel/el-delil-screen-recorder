@@ -12,7 +12,10 @@ if (!target) throw new Error('Élément #app introuvable');
 target.replaceChildren(); // retire l'écran d'attente de index.html
 
 // « ?presentateur » : fenêtre présentateur (second écran), chargée à la demande
-if (isPresenter(location.search)) void import('./presenter/Presenter.svelte').then((m) => mount(m.default, { target }));
+if (!DESKTOP && new URLSearchParams(location.search).has('compagnon'))
+  void import('./companion/Tablet.svelte').then((m) => mount(m.default, { target }));
+else if (isPresenter(location.search))
+  void import('./presenter/Presenter.svelte').then((m) => mount(m.default, { target }));
 else mount(App, { target });
 
 // hors ligne : le service worker met l'application en cache (build de production seulement)

@@ -121,3 +121,6 @@ export async function connect(h: Handlers): Promise<() => void> {
     offFiles();
   };
 }
+
+export const startCompanion = () => invoke<null>('start_companion');
+export const companionFrame = () => invoke<string>('companion_frame');

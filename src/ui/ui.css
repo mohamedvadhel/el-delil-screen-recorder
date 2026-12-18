@@ -218,6 +218,7 @@ body {
     background 0.18s var(--ease),
     color 0.18s;
 }
+.segc button[role='radio'],
 .segc button:hover {
   color: var(--ink);
 }

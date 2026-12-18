@@ -6,14 +6,17 @@
   import { fileBase } from '../storage/bundle';
   import { SAVED, downloadText, exportBundle, library } from './library-store.svelte';
 
+  import { DESKTOP } from '../platform';
   interface Props {
+    companion: () => void;
+    paired: boolean;
     lesson: Lesson;
     /** Affiche toute la correction puis ouvre l'impression du navigateur. */
     onprint: () => void;
     /** Annotations du cours ouvert (null tant qu'elles ne sont pas chargées). */
     ink: () => InkJSON | null;
   }
-  const { lesson, onprint, ink }: Props = $props();
+  const { lesson, onprint, ink, companion, paired }: Props = $props();
 
   let dialog: HTMLDialogElement | undefined = $state();
   let busy = $state(false);
@@ -35,8 +38,8 @@
       // chargés à la demande : rien de tout cela n'est utile au démarrage
       const [{ studentHtml }, theme, board] = await Promise.all([
         import('../render/student'),
-        import('./theme.css?raw'),
-        import('./board.css?raw'),
+        import('./theme.css?inline'),
+        import('./board.css?inline'),
         ensureRenderers(lesson)
       ]);
       const title = library.current.title;
@@ -63,6 +66,21 @@
       <button class="x" aria-label="Fermer" onclick={() => dialog?.close()}><X size={18} /></button>
     </header>
     {#if notice}<p class="msg" role="status">{notice}</p>{/if}
+    {#if !DESKTOP || /Windows/.test(navigator.userAgent)}
+      <button
+        class="item"
+        onclick={() => {
+          dialog?.close();
+          companion();
+        }}
+      >
+        <span class="ic" aria-hidden="true"><ChevronRight size={20} /></span>
+        <span class="tx">
+          <b>{paired ? 'Gérer la tablette' : DESKTOP ? 'Connecter un appareil' : 'Connecter une tablette'}</b>
+          <span>Compagnon · téléphone ou tablette, stylet et commandes privées.</span>
+        </span>
+      </button>
+    {/if}
     <button class="item" onclick={print}>
       <span class="ic" aria-hidden="true"><Printer size={20} /></span>
       <span class="tx">

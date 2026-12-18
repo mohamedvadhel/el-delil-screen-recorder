@@ -4,16 +4,27 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      wifi_only:
+        description: Tester seulement le kit Windows
+        type: boolean
+        default: false
+      windows_run:
+        description: Compilation Windows de la même branche à vérifier (facultatif)
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ inputs.wifi_only || false }}
   cancel-in-progress: true
 
 jobs:
   quality:
+    if: inputs.wifi_only != true
     name: Qualité, tests et build
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -47,6 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: quality
+    if: ${{ inputs.wifi_only != true && !cancelled() && (needs.quality.result == 'success' || github.event_name == 'workflow_dispatch') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,6 +83,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     needs: quality
+    if: ${{ inputs.wifi_only != true && !cancelled() && (needs.quality.result == 'success' || github.event_name == 'workflow_dispatch') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -105,3 +118,52 @@ jobs:
         run: cargo install tauri-driver --version 2.2.0 --locked
       - name: Tests de bout en bout de l'app
         run: xvfb-run -a node tests/desktop/e2e.mjs
+
+  wifi:
+    name: Vérifier le Compagnon de l’installateur Windows
+    if: github.event_name == 'workflow_dispatch' && inputs.windows_run != ''
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Extraire le programme et tester la liaison sur le réseau privé du runner
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.windows_run }}
+        run: |
+          if ($env:RUN_ID -notmatch '^\d+$') { throw "Numéro de compilation invalide" }
+          $run = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:RUN_ID" | ConvertFrom-Json
+          if ($run.path -ne '.github/workflows/release.yml' -or $run.head_branch -ne $env:GITHUB_REF_NAME -or $run.event -ne 'workflow_dispatch' -or $run.head_repository.full_name -ne $env:GITHUB_REPOSITORY) { throw "Compilation non vérifiée" }
+          $dir = "$env:RUNNER_TEMP/verification"
+          for ($i = 0; $i -lt 35; $i++) {
+            $available = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:RUN_ID/artifacts" --jq '.artifacts[].name'
+            if ($available -contains 'windows-x64-nsis') { break }
+            Start-Sleep 15
+          }
+          gh run download $env:RUN_ID -n windows-x64-nsis -D $dir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $setup = Get-ChildItem "$dir/*setup.exe" | Select-Object -First 1
+          if (!$setup) { throw "Installateur absent" }
+          7z x $setup.FullName "-o$dir/extrait" -y | Out-Null
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tests/desktop/wifi.mjs "$dir/extrait/mobile"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $runtime = "${env:ProgramFiles(x86)}/Microsoft/EdgeWebView/Application/*/msedgewebview2.exe"
+          if (!(Test-Path $runtime)) {
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile "$dir/webview.exe"
+            if ((Get-AuthenticodeSignature "$dir/webview.exe").Status -ne 'Valid') { throw "Signature WebView2 invalide" }
+            Start-Process "$dir/webview.exe" -ArgumentList '/silent','/install' -Wait
+          }
+          Get-ChildItem $runtime | Select-Object Name,VersionInfo
+          node tests/desktop/webview-wifi.mjs "$dir/extrait/studio-tableau.exe"

@@ -5,6 +5,7 @@
 //! instance, position des fenêtres.
 //! Toute la logique de l'application reste dans `src/` (TypeScript), partagée avec la version web.
 
+mod companion;
 mod files;
 mod menu;
 mod videos;
@@ -98,6 +99,7 @@ pub fn run() {
         .plugin(tauri_plugin_window_state::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        .manage(companion::Companion::default())
         .manage(Pending::default())
         .manage(videos::Writers::default())
         .menu(menu::build)
@@ -119,6 +121,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            companion::start_companion,
+            companion::companion_frame,
             take_opened_files,
             videos::videos_open_folder,
             videos::video_open,

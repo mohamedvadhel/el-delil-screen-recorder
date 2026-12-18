@@ -16,6 +16,12 @@ native et ajoute ce que le navigateur ne sait pas faire.
 Les cours, annotations et réglages restent, comme dans la version web, dans le stockage local de
 l'application (IndexedDB) ; rien ne part sur Internet.
 
+## Essai rapide sur PC
+
+Dans **Fichier → Ouvrir** (Ctrl+O), sélectionner [Six expériences pour essayer Studio](../lessons/essai-studio.tableau.md). Sélectionner une étape dans le plan puis appuyer sur **F** pour afficher son contenu complet. Survoler le schéma pour faire apparaître les commandes. **J** lance et suspend l’animation, **U** règle le ralenti et **0** revient au départ.
+
+Pour comparer deux essais, passer à la deuxième étape et choisir **Repère**. À 0,5 Hz, vérifier 0,50 s et 0,63 V. Régler f à 1 Hz et cliquer de nouveau sur **Repère** pour obtenir 0,25 s et 1,26 V.
+
 ## Installer
 
 Les installateurs sont joints aux versions GitHub du dépôt (onglet **Releases**) :
@@ -89,9 +95,9 @@ n'a ni service worker ni balise CSP : c'est Tauri qui envoie la CSP.
 
 ## Sécurité
 
-- **CSP** : celle de `src-tauri/tauri.conf.json` est celle du web plus l'IPC de Tauri
-  (`connect-src ipc: http://ipc.localhost`) ; `tests/unit/desktop.test.ts` vérifie qu'elles
-  restent identiques. Prototypes figés (`freezePrototype`), pas d'API Tauri globale.
+- **CSP** : la version de bureau ajoute uniquement l’IPC de Tauri et le WebSocket local du Compagnon
+  (`ws://127.0.0.1:4174/compagnon`). Le test `tests/unit/desktop.test.ts` vérifie ces exceptions.
+  Prototypes figés (`freezePrototype`), pas d’API Tauri globale.
 - **Droits minimaux** (`capabilities/`) : la fenêtre principale lit et écrit seulement les
   fichiers choisis dans une boîte de dialogue ou reçus au lancement. Pas de shell, pas de lecture
   de dossiers. Les vidéos passent par des commandes de l'application qui ne reçoivent que des

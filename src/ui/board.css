@@ -756,6 +756,9 @@ body.cam .pause-badge {
   stroke: var(--pen3);
   color: var(--pen3);
 }
+.anim .anim-field .fc1 {
+  opacity: 0.45;
+}
 .anim .sc-fill {
   stroke: none;
 }
@@ -788,8 +791,14 @@ body.cam .pause-badge {
   transform: translate(-50%, -50%);
   white-space: nowrap;
 }
+.anim-scrub svg,
+.anim-curve svg {
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
 .anim-read {
   display: flex;
+  flex-wrap: wrap;
   gap: 22px;
   justify-content: center;
   margin-top: 4px;
@@ -801,10 +810,10 @@ body.cam .pause-badge {
   text-align: right;
 }
 .anim-ui {
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  transform: translate(-50%, 100%);
+  width: min(100%, 760px);
+  box-sizing: border-box;
+  /* Réserver les commandes même au repos pour stabiliser les annotations. */
+  margin: 6px auto 0;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -818,7 +827,16 @@ body.cam .pause-badge {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s;
-  z-index: 3;
+}
+@media (hover: none) {
+  .anim-ui {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .anim-b {
+    min-height: 40px;
+    min-width: 40px;
+  }
 }
 .anim:hover .anim-ui,
 .anim:focus-within .anim-ui,
@@ -1196,4 +1214,51 @@ body.cam .pause-badge {
   .u.h {
     opacity: 1;
   }
+}
+
+.anim-reference {
+  stroke: var(--pen3);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.anim-comparison:not(:empty) {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 0.8em;
+  color: var(--pen3);
+}
+.anim-handle {
+  fill: transparent;
+  stroke: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.anim-scene:hover .anim-handle {
+  stroke: var(--pen2);
+  stroke-dasharray: 3 3;
+}
+.anim-hide-forces .anim-force {
+  visibility: hidden;
+}
+.anim-b[aria-pressed='true'] {
+  background: var(--pen2);
+  color: var(--raise);
+}
+.anim path.anim-tint {
+  fill: currentColor;
+  fill-opacity: 0.16;
+}
+.anim svg.orbit {
+  touch-action: none;
+  cursor: grab;
+  overflow: hidden;
+}
+.anim svg.orbit:active {
+  cursor: grabbing;
+}
+.anim-scene:has(.orbit) {
+  overflow: hidden;
+}
+.anim .orbit .anim-dash {
+  opacity: 0.48;
 }

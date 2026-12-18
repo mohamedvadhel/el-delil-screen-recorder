@@ -6,7 +6,9 @@ Merci de ne pas ouvrir de ticket public. Utilise l'onglet **Security → Report 
 
 ## Principes
 
-**Aucune donnée ne quitte l'appareil.** L'application est statique : pas de serveur applicatif, pas de compte, pas de traceur, pas de requête vers des tiers. Les cours, annotations et vidéos restent dans le stockage local du navigateur.
+**Fonctionnement autonome par défaut.** Le site statique conserve les cours, annotations et vidéos dans le stockage local du navigateur. Aucun service tiers n’est requis.
+
+**Compagnon facultatif.** Le professeur autorise une tablette à recevoir l’image de l’onglet sans audio et l’état du présentateur avec les notes privées. Les commandes autorisées comprennent l’écriture, la navigation, les simulations, la pause et l’arrêt de la vidéo. L’invitation est temporaire, avec contrôle visuel du code avant partage. Le transport direct WebRTC est privilégié. En cas de repli sur WebSocket, le serveur de même origine peut lire et relayer ces données en mémoire. HTTPS est requis entre appareils. Utiliser un serveur privé de confiance et fermer la liaison après usage. Voir [Compagnon](docs/COMPAGNON.md).
 
 **Politique de sécurité du contenu (CSP).** Définie dans `vite.config.ts` (balise meta du build) et `public/_headers` (en-têtes HTTP, à garder identiques) :
 

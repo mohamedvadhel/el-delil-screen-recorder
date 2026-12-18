@@ -27,6 +27,7 @@
   interface Props {
     /** Panneau ouvert. */
     open: boolean;
+    create: () => void;
     /** Le tableau (qui défile) : repère des instruments et emplacement de départ. */
     stage: HTMLElement;
     /** Contenu du tableau : on y cherche les points des figures (aimantation). */
@@ -44,7 +45,7 @@
       end: () => void;
     };
   }
-  const { open, stage, col, fond, onfond, onpen, onguide, arc }: Props = $props();
+  const { create, open, stage, col, fond, onfond, onpen, onguide, arc }: Props = $props();
 
   const list = $state<Instrument[]>([]);
 
@@ -229,6 +230,7 @@
         </button>
       {/each}
     </div>
+    <div class="geo-list"><button onclick={create}>Atelier 3D</button></div>
     <p class="tray-h">Fond du tableau</p>
     <div class="geo-list">
       {#each FONDS as f (f.id)}
