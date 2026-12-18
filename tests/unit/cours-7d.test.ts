@@ -12,7 +12,8 @@ const chapters: Record<string, { titre: string; cours: number }> = {
   integrales: { titre: 'Primitives et calcul intégral', cours: 5 },
   logarithmes: { titre: 'Fonctions logarithmes', cours: 3 },
   exponentielles: { titre: 'Fonctions exponentielles', cours: 3 },
-  equadiff: { titre: 'Équations différentielles', cours: 2 }
+  equadiff: { titre: 'Équations différentielles', cours: 2 },
+  probabilites: { titre: 'Probabilités et échantillonnage', cours: 5 }
 };
 
 const files = readdirSync('lessons').filter((f) => /^7d-[a-z]+-\d+-.*\.tableau\.md$/.test(f));
@@ -84,7 +85,9 @@ describe.each(files)('%s', (file) => {
           const values = { ...params, [p.id]: v };
           model.validate?.(values);
           for (const time of [0, model.tmax(values) / 2, model.tmax(values)]) {
-            expect(Number.isFinite(model.curve.y(time, values))).toBe(true);
+            // Galton et Monte-Carlo n'ont pas encore de moyenne avant le premier tirage.
+            const drawn = time > 0 || !['galton', 'montecarlo'].includes(model.id);
+            if (drawn) expect(Number.isFinite(model.curve.y(time, values))).toBe(true);
             expect(model.scene(time, values).length).toBeGreaterThan(0);
           }
         }
@@ -123,7 +126,10 @@ it('place les repères des animations sur les valeurs annoncées aux professeurs
     "Tangente à l'exponentielle": 1,
     'Exponentielles de base a': 2,
     'Champ de directions': 0.5,
-    'Refroidissement de Newton': 20 + 70 * Math.exp(-1)
+    'Refroidissement de Newton': 20 + 70 * Math.exp(-1),
+    'Loi exponentielle': 1 - Math.exp(-1),
+    'Intervalle de fluctuation': 0.196,
+    "Précision d'un sondage": 0.1
   };
   const seen: string[] = [];
   for (const file of files)

@@ -85,10 +85,14 @@ Les exercices se répondent d’un cours à l’autre : la conjecture du cours 1
 | 1 · Équations homogènes du premier et du second ordre | [7d-equadiff-1](../lessons/7d-equadiff-1-equations-homogenes.tableau.md) | Champ de directions de y′ = ay, oscillateur sans frottement (`ressort`) |
 | 2 · Équations avec second membre | [7d-equadiff-2](../lessons/7d-equadiff-2-equations-second-membre.tableau.md) | Refroidissement de Newton, charge d’un condensateur (`rc`) |
 
-## Chapitres suivants
+## Chapitre 8 · Probabilités et échantillonnage (4 semaines)
 
-À venir, dans l’ordre du programme :
-
-| Chapitre | Durée | Séances officielles |
+| Cours | Fichier | Animations et figures |
 | --- | --- | --- |
-| 8 · Probabilités et échantillonnage | 4 semaines | Dénombrement ; probabilité discrète ; probabilité continue ; intervalle de fluctuation ; intervalle de confiance |
+| 1 · Dénombrement | [7d-probabilites-1](../lessons/7d-probabilites-1-denombrement.tableau.md) | Chemins de la planche de Galton (`galton`), triangle de Pascal |
+| 2 · Probabilité discrète et loi binomiale (2 séances) | [7d-probabilites-2](../lessons/7d-probabilites-2-probabilite-discrete.tableau.md) | Loi binomiale pour dix essais (`binomiale`) |
+| 3 · Lois continues (2 séances) | [7d-probabilites-3](../lessons/7d-probabilites-3-probabilite-continue.tableau.md) | Loi uniforme (`uniforme`), densité de la loi exponentielle |
+| 4 · Intervalle de fluctuation et prise de décision | [7d-probabilites-4](../lessons/7d-probabilites-4-intervalle-fluctuation.tableau.md) | Fluctuation des fréquences (`echantillon`), intervalle qui rétrécit avec la taille |
+| 5 · Intervalle de confiance et estimation | [7d-probabilites-5](../lessons/7d-probabilites-5-intervalle-confiance.tableau.md) | Précision d’un sondage, estimation de π (`montecarlo`) |
+
+Les huit chapitres du programme sont couverts : 38 cours en tout.
