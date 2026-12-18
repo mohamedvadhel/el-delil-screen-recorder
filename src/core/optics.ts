@@ -267,7 +267,7 @@ const lens: AnimModel = {
 // Terre : GM = 398 600,4 km³/s², rayon 6 371 km. Orbite fixée par les altitudes du périgée et de l’apogée.
 const GM = 398600.4418;
 const EARTH = 6371;
-export function orbit(t: number, { hp = 500, ha = 35786 }: Params) {
+export function orbit(t: number, { hp = 500, ha = 35800 }: Params) {
   const rp = EARTH + Math.min(hp, ha),
     ra = EARTH + Math.max(hp, ha);
   const a = (rp + ra) / 2,
