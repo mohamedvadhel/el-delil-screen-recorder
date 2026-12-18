@@ -18,7 +18,7 @@ Ouvrir **Éditer → Simulations** et rechercher le titre indiqué. Les réglage
 | --- | --- | --- |
 | [Mouvement parabolique](captures/catalogue-sommet.png) | Tirer la pointe de la vitesse pour modifier l’angle, puis choisir **Sommet**. | La vitesse verticale est nulle en S. Les pointillés donnent les projections du sommet. |
 | [Dosage de HCl par NaOH](captures/catalogue-dosage.png) | Choisir **Équivalence** avec les réglages initiaux. | À 20 mL de base versée, le pH est égal à 7. Les graduations de la burette sont schématiques. |
-| [Cycle du ventricule gauche](captures/catalogue-coeur.png) | Suivre au ralenti les ouvertures des valves entre l’oreillette gauche (OG), le ventricule gauche (VG) et l’aorte. | Le volume diminue pendant l’éjection. Le dessin simplifié représente uniquement le cœur gauche. |
+| [Cycle du ventricule gauche](captures/catalogue-coeur.png) | Suivre au ralenti les ouvertures des valves entre l’oreillette gauche (OG), le ventricule gauche (VG) et l’aorte. | Le volume diminue pendant l’éjection, vite au début. Le remplissage est surtout précoce, puis l’oreillette apporte le dernier quart. La paroi garde le même volume de muscle et s’épaissit quand la cavité se vide. Le dessin représente uniquement le cœur gauche. |
 | [Rotation de centre O](captures/catalogue-rotation.png) | Choisir **Quart de tour** avec A de coordonnées (2, 1). | Le point A′ a pour coordonnées (−1, 2). La distance à O est conservée. |
 
 ## Point de départ pour préparer un cours

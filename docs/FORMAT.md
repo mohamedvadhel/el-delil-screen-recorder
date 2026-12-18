@@ -214,13 +214,13 @@ Une animation associe une scène à une courbe et aux mesures correspondantes. L
 | `meiose` | séparation des homologues puis des chromatides | aucun | ADN par cellule en unités C |
 | `croisement` | échiquier à un locus | `p1` 1, `p2` 1 | part des cases aa révélées sur quatre |
 | `axone` | propagation du potentiel d’action | `x` 40 mm, `v` 20 m/s | potentiel à la sonde en mV |
-| `coeur` | cycle du ventricule gauche | `fc` 75 bpm, `vtd` 120 mL, `vts` 50 mL | volume en mL |
+| `coeur` | cycle du ventricule gauche, débit d’éjection maximal au premier tiers, remplissage rapide puis lent puis contraction de l’oreillette, paroi qui s’épaissit en systole | `fc` 75 bpm, `vtd` 120 mL, `vts` 50 mL | volume en mL |
 | `complexe` | produit de z par un complexe de module r | `x` 2, `y` 1, `r` 1,5 | partie imaginaire du produit selon l’angle |
 | `asymptotes` | hyperbole translatée | `a` 1, `b` 1 | écart absolu à l’asymptote horizontale |
 | `ellipse` | demi-grand axe 5 | `b` 3 | distance au foyer gauche |
 | `uniforme` | loi uniforme sur [0, 10] | `a` 2 | probabilité de a ≤ X ≤ x en % |
 | `echantillon` | 100 épreuves de Bernoulli | `p` 0,5, `serie` 1 | fréquence de succès en % |
-| `tangente` | polynôme et tangente | `a` 0, `b` 1, `c` 0, `d` −1 | dérivée |
+| `tangente` | polynôme et tangente, repère orthonormé si la courbe tient dans la hauteur, sinon axe des ordonnées gradué | `a` 0, `b` 1, `c` 0, `d` −1 | dérivée |
 | `integrale` | aire algébrique | mêmes coefficients, `base` 0 | intégrale de base à x |
 | `suite` | récurrence affine | `a` 0,5, `b` 1, `u0` 0 | termes de rang 0 à 10 |
 | `binomiale` | dix essais indépendants | `p` 0,5 | probabilité cumulée en % |
@@ -407,7 +407,7 @@ Pour une section, déclarer le solide au préalable avec exactement les mêmes p
 **Physique avancée.** Ouvrir [De la force de Laplace aux interférences](../lessons/physique-avancee.tableau.md). Revenir au début avec la touche `0` pour manipuler les points au stylet. Les curseurs restent disponibles pendant la lecture.
 
 - `laplace` utilise un fil orienté vers la droite et un champ B(cos θ, sin θ, 0). La force est perpendiculaire au tableau. En unités SI, Fz = I × L × B × sin θ. Le courant signé varie de −4 à 4 A en tirant le point sous le fil. B va de −0,5 à 0,5 T et L de 10 à 30 cm. Le signe de B inverse la direction de référence. La courbe décrit une succession d’orientations du champ de 0 à 360°. **Masquer les forces** cache aussi cette courbe.
-- `rails` conserve les mêmes plages de courant et de champ. Ici, B positif sort du tableau et I positif monte dans la barre. Sa longueur vaut 0,2 m et sa masse 0,2 kg. Le courant est imposé, sans frottement ni effet de bord. La barre part du repos et x = I L B t²/(2m). Le dessin est schématique. Tirer verticalement la pointe du courant pour l’inverser.
+- `rails` conserve les mêmes plages de courant et de champ. Ici, B positif sort du tableau et I positif monte dans la barre. Sa longueur vaut 0,2 m et sa masse 0,2 kg. Le courant est imposé, sans frottement ni effet de bord. La barre part du repos au milieu de rails de 1 m et x = I L B t²/(2m). Le dessin est à l’échelle (une unité pour 5 cm, la même pour l’écart des rails et pour le déplacement). L’animation s’arrête quand la barre atteint une butée, à 45 cm de son départ, au plus tard après 5 s, et le repère « Bout des rails » y conduit. Tirer verticalement la pointe du courant pour l’inverser.
 - `forcee` et `resonance` utilisent une masse de 0,5 kg, un ressort de 20 N/m et une excitation de 0,4 cos(2πft) N. Le point sous le ressort règle l’amortissement visqueux h entre 1 et 4 kg/s. En régime permanent, pour ω = 2πf, l’amplitude en mètres est 0,4 / √((20 − 0,5ω²)² + (hω)²). Le retard de phase est compté positivement. Pour étudier le régime libre amorti, utiliser `ressort` à l’étape 3.
 - `forcee` montre cinq secondes à fréquence fixe de 0,2 à 2 Hz. `resonance` balaie les fréquences de 0 à 2 Hz et place la masse à son élongation maximale. Le segment 2A représente la course totale. Le maximum d’amplitude se trouve à √(40 − 2h²)/(2π) Hz dans cette plage de h. La fréquence propre reste √40/(2π) Hz.
 - `rlc` balaie de 0 à 120 Hz. Tirer le point sous le montage pour régler R de 10 à 60 Ω. L varie de 50 à 200 mH et C de 50 à 200 µF. La barre I indique l’intensité efficace. Le courant est nul en régime permanent à fréquence nulle. Son maximum vaut 6/R ampères à 1/(2π√(LC)) Hz, avec L et C en unités SI. La résistance inclut toutes les pertes ohmiques.
@@ -439,7 +439,7 @@ Pour une section, déclarer le solide au préalable avec exactement les mêmes p
 **Champs et circuits.** Ouvrir [le cours d’exemple](../lessons/electricite.tableau.md) dans Studio. À t = 0, les poignées fonctionnent à la souris et au stylet en mode Manipuler.
 
 - L’électron part vers la droite dans un champ unique, sans gravité ni collisions. Une seconde de lecture à vitesse normale représente 1 ns. Une vitesse de 1 Mm/s représente 1 million de m/s. Faire glisser la pointe de la vitesse horizontalement pour régler `v0` de 1 à 4 Mm/s. Faire glisser l’électron verticalement pour faire varier le champ de −6 à +6. Les flèches ont des échelles distinctes pour la vitesse, le champ et la force.
-- Avec `champe`, le champ positif pointe vers le haut. La force électrique sur l’électron est opposée au champ. Les projections montrent la vitesse horizontale constante et la vitesse verticale variable.
+- Avec `champe`, le champ positif pointe vers le haut, de l’armature positive (en bas) vers l’armature négative (en haut). La force électrique sur l’électron est opposée au champ. Les projections montrent la vitesse horizontale constante et la vitesse verticale variable.
 - Avec `champb`, les points indiquent un champ sortant et les croix un champ entrant. La force est perpendiculaire à la vitesse. Les projections montrent les composantes de la force. À champ nul, l’électron suit une droite dans les deux modèles.
 - Les circuits supposent une source idéale de 1 à 12 V. Faire glisser les contacts colorés horizontalement pour régler les résistances entre 50 et 300 Ω. Choisir la fermeture entre 0 et 4 s. Les flèches indiquent le sens conventionnel du courant. Chaque passage du point mobile sur le fil à droite d’une résistance représente 40 mC transférés dans cette branche. La courbe donne la charge débitée par la source. Sa pente est l’intensité totale. Changer un réglage recalcule toute l’expérience depuis t = 0.
 

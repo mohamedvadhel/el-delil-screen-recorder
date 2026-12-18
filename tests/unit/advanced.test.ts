@@ -31,6 +31,22 @@ it('sur les rails, x est quadratique et change de signe avec le champ', () => {
   expect(rails.readout(2, {}).map((r) => r[1])).toEqual([2, 1.2, 1.2, 120, 0.6]);
   expect(rails.curve.y(2, { I: 0 })).toBe(0);
 });
+it('dessine les rails à l’échelle et arrête la barre à la butée', () => {
+  const p = { I: 2, B: 0.3 };
+  const end = rails.tmax(p);
+  expect(rails.curve.y(end, p)).toBeCloseTo(0.45, 10);
+  expect(rails.checkpoint?.(p)).toEqual({ t: end, label: 'Bout des rails' });
+  expect(Math.abs(rails.curve.y(rails.tmax({ I: -4, B: 0.5 }), { I: -4, B: 0.5 }))).toBeCloseTo(0.45, 10);
+  expect(rails.tmax({ I: 0, B: 0.3 })).toBe(5);
+  // Même échelle pour l’écart des rails (20 cm) et pour le déplacement de la barre.
+  const xs = (t: number) => {
+    for (const s of rails.scene(t, p)) if (s.t === 'path' && s.color === 2 && s.pts.length === 5) return s.pts;
+    return [];
+  };
+  const width = Math.max(...xs(0).map((q) => q[1])) - Math.min(...xs(0).map((q) => q[1]));
+  const moved = (xs(end)[0]?.[0] ?? 0) - (xs(0)[0]?.[0] ?? 0);
+  expect(moved / 0.45).toBeCloseTo(width / 0.22, 6);
+});
 it('le régime permanent vérifie la dynamique de la masse et la période imposée', () => {
   const m = model('forcee');
   for (const f of [0.2, 1, 2]) {

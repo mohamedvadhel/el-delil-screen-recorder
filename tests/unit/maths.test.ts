@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { parseLesson } from '../../src/core';
 import { sciDiagnostics } from '../../src/core/sci';
-import { maths as m, term, mass, polynomial } from '../../src/core/maths';
+import { maths as m, term, mass, polynomial, calculusFrame } from '../../src/core/maths';
 
 it('calcule pente et intégrale orientée indépendamment du tracé', () => {
   expect(polynomial(2, { a: 1, b: 0, c: -1, d: 0 })).toEqual({ y: 6, slope: 11, primitive: 2 });
@@ -108,4 +108,38 @@ it('valide les cinq étapes et refuse un numéro de série fractionnaire', () =>
   expect(lesson.steps).toHaveLength(5);
   expect([...lesson.diagnostics, ...sciDiagnostics(lesson)]).toEqual([]);
   expect(sciDiagnostics(parseLesson(source.replace('serie=1', 'serie=1.5')))).not.toHaveLength(0);
+});
+it('trace la courbe dans un repère orthonormé quand elle tient dans la hauteur', () => {
+  expect(calculusFrame({}).orthonormal).toBe(true);
+  // f(x) = x² − 1 : en x = 1, la pente 2 doit se lire telle quelle sur le dessin.
+  const tangent = m.tangente.scene(1, {}).find((s) => s.t === 'path' && s.color === 3);
+  if (tangent?.t !== 'path') throw Error('Tangente absente');
+  const [[x0, y0], [x1, y1]] = tangent.pts as [[number, number], [number, number]];
+  expect((y1 - y0) / (x1 - x0)).toBeCloseTo(2, 10);
+});
+it('gradue l’axe des ordonnées quand le repère ne peut pas rester orthonormé', () => {
+  const p = { a: 2, b: 2, c: 3, d: 4 };
+  const frame = calculusFrame(p);
+  expect(frame.orthonormal).toBe(false);
+  const ticks = frame.items.filter((s) => s.t === 'label' && /^-?\d/.test(s.text) && s.p[0] === -0.55);
+  expect(ticks.length).toBeGreaterThan(2);
+  for (const t of ticks)
+    if (t.t === 'label') expect(t.p[1]).toBeCloseTo(Number(t.text.replace('{,}', '.')) * frame.k, 10);
+});
+it('étend les axes pour contenir la figure et toutes ses images', () => {
+  for (const [model, times] of [
+    [m.homothetie, [-2, -1, 0.5, 2]],
+    [m.translation, [0, 0.5, 1]],
+    [m.rotation, [0, 90, 225]]
+  ] as const)
+    for (const t of times) {
+      const p = { x: 3, y: -3, dx: 4, dy: 4 };
+      const items = model.scene(t, p);
+      const axis = items[0];
+      if (axis?.t !== 'path') throw Error('Axe absent');
+      const half = Math.max(...axis.pts.map((q) => q[0]));
+      for (const s of items)
+        if (s.t === 'path' && s.color === 2)
+          for (const q of s.pts) expect(Math.max(...q.map(Math.abs))).toBeLessThanOrEqual(half);
+    }
 });
