@@ -8,7 +8,8 @@ import type { Diagnostic } from '../../src/core/types';
 const chapters: Record<string, { titre: string; cours: number }> = {
   complexes: { titre: 'Nombres complexes', cours: 8 },
   suites: { titre: 'Suites numériques', cours: 6 },
-  fonctions: { titre: 'Généralités sur les fonctions', cours: 6 }
+  fonctions: { titre: 'Généralités sur les fonctions', cours: 6 },
+  integrales: { titre: 'Primitives et calcul intégral', cours: 5 }
 };
 
 const files = readdirSync('lessons').filter((f) => /^7d-[a-z]+-\d+-.*\.tableau\.md$/.test(f));
@@ -97,7 +98,12 @@ it('place les repères des animations sur les valeurs annoncées aux professeurs
     'Valeurs intermédiaires': -1,
     'Sécante et tangente': 2.3,
     "Point d'inflexion": 0,
-    'Courbe réciproque': 0.5
+    'Courbe réciproque': 0.5,
+    'Famille de primitives': 1,
+    'Somme de rectangles': 0.44,
+    'Aire entre deux courbes': 1 / 6,
+    'Valeur moyenne': (1 - Math.cos(3.14)) / 3.14,
+    'Rectangle partagé': 1 / 3
   };
   const seen: string[] = [];
   for (const file of files)
