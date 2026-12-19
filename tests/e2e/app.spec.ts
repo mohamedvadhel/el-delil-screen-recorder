@@ -26,7 +26,7 @@ test('bibliothèque : ajoute des cours, les garde, rouvre le dernier, supprime',
   ]);
   const select = page.locator('header select[aria-label="Cours"]');
   await expect(select).toHaveValue('dérivées');
-  await expect(select.locator('option')).toHaveCount(4);
+  await expect(select.locator('option')).toHaveCount(42); // 2 ajoutés + 2 exemples + 38 cours de 7e D
   await page.reload();
   // le dernier cours ouvert est rouvert, la bibliothèque est conservée
   await expect(page.locator('header select[aria-label="Cours"]')).toHaveValue('dérivées');
@@ -34,10 +34,10 @@ test('bibliothèque : ajoute des cours, les garde, rouvre le dernier, supprime',
 
   await page.getByRole('button', { name: 'Bibliothèque' }).click();
   const dialog = page.getByRole('dialog', { name: 'Bibliothèque' });
-  await expect(dialog.getByRole('list', { name: 'Cours de la bibliothèque' }).getByRole('listitem')).toHaveCount(4);
+  await expect(dialog.getByRole('list', { name: 'Cours de la bibliothèque' }).getByRole('listitem')).toHaveCount(42);
   await dialog.getByRole('button', { name: 'Supprimer Dérivées' }).click();
   await dialog.getByRole('button', { name: 'Confirmer la suppression de Dérivées' }).click();
-  await expect(dialog.getByRole('listitem')).toHaveCount(3);
+  await expect(dialog.getByRole('listitem')).toHaveCount(41);
   await dialog.getByRole('button', { name: /^Limites/ }).click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('.crumb')).toContainText('Limites');
@@ -80,7 +80,7 @@ test('sauvegarde puis restauration de la bibliothèque avec ses annotations', as
     });
   });
   await page.reload();
-  await expect(page.locator('header select[aria-label="Cours"]').locator('option')).toHaveCount(2);
+  await expect(page.locator('header select[aria-label="Cours"]').locator('option')).toHaveCount(40);
   await page.getByRole('button', { name: 'Bibliothèque' }).click();
   await dialog.locator('input[accept*="json"]').setInputFiles(file);
   await expect(dialog.getByRole('status')).toContainText('Sauvegarde restaurée : 1 cours');
@@ -112,4 +112,19 @@ test('application installable et utilisable hors ligne', async ({ page, context 
   await expect(page.locator('.ps')).toHaveCount(15);
   await expect(page.locator('.enonce .katex').first()).toBeVisible();
   await context.setOffline(false);
+});
+
+test('cours de 7e D fournis : le texte est lu à l’ouverture', async ({ page }) => {
+  const select = page.locator('header select[aria-label="Cours"]');
+  await select.selectOption('7d-complexes-1');
+  await expect(page.locator('.crumb')).toContainText('Nombres complexes 1');
+  await expect(page.getByRole('button', { name: 'La somme dessine un parallélogramme' })).toBeVisible();
+  await select.selectOption('7d-probabilites-5');
+  await expect(page.locator('.crumb')).toContainText('Intervalle de confiance');
+  await page.getByRole('button', { name: 'Bibliothèque' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Bibliothèque' });
+  await expect(dialog.getByRole('button', { name: /^Nombres complexes 1/ })).toContainText('programme 7e D');
+  await expect(
+    dialog.getByRole('button', { name: 'Supprimer Nombres complexes 1 · Forme algébrique et opérations' })
+  ).toHaveCount(0);
 });

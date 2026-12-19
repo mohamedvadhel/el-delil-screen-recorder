@@ -88,7 +88,7 @@ test('suggère les types de blocs et crée un cours depuis un modèle', async ({
 
   await page.getByLabel('Nouveau cours').selectOption('correction');
   await expect(page.locator('.crumb')).toContainText('Exercice 1');
-  await expect(page.locator('header select[aria-label="Cours"] option')).toHaveCount(3);
+  await expect(page.locator('header select[aria-label="Cours"] option')).toHaveCount(41); // 2 exemples + 38 cours de 7e D + le nouveau
   await expect(editor(page)).toContainText('Recopie ici l');
 });
 

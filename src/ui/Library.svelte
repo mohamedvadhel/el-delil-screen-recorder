@@ -12,6 +12,7 @@
     openLesson,
     removeLesson
   } from './library-store.svelte';
+  import { programmeLesson } from './programme';
 
   interface Props {
     /** Après la restauration d'une sauvegarde (relire les annotations affichées). */
@@ -29,8 +30,12 @@
     typeof navigator !== 'undefined' && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
 
   const lessons = $derived(allLessons());
-  const date = (t: number): string =>
-    t ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : 'exemple';
+  const date = (id: string, t: number): string =>
+    t
+      ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+      : programmeLesson(id)
+        ? 'programme 7e D'
+        : 'exemple';
 
   export async function open(): Promise<void> {
     confirmId = '';
@@ -97,7 +102,7 @@
             <span class="doc" aria-hidden="true"><BookOpen size={18} /></span>
             <span>
               <b>{l.title}</b>
-              <small>{l.chapitre ? `${l.chapitre} · ` : ''}{date(l.updatedAt)}</small>
+              <small>{l.chapitre ? `${l.chapitre} · ` : ''}{date(l.id, l.updatedAt)}</small>
             </span>
           </button>
           {#if !isBuiltin(l.id) || l.updatedAt}
