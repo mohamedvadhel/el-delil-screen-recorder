@@ -14,20 +14,20 @@ Le curseur « pousse » dit si l'on pousse le premier domino. Le curseur $d$ rè
 @animation
 modele: libre
 titre: Effet domino
-duree: 5.4
+variable: n ; 0 ; 8 ; Dominos poussés ; discret
 param: pousse ; 0 ; 1 ; 1 ; 1
 param: d ; 0.8 ; 2 ; 0.1 ; 1
 relation: c ; (abs((1.5-d)*20)-abs((1.5-d)*20-1)+1)/2
 relation: r ; 0.99*(abs(d/1.5)-abs(d/1.5-1)+1)/2
 relation: ang ; atan(r/sqrt(1-r^2))
-relation: aa ; pousse*(c*ang+(1-c)*pi/2)*(abs(t/0.6)-abs(t/0.6-1)+1)/2
-relation: ab ; pousse*c*ang*(abs(t/0.6-1)-abs(t/0.6-2)+1)/2
-relation: ac ; pousse*c*ang*(abs(t/0.6-2)-abs(t/0.6-3)+1)/2
-relation: ad ; pousse*c*ang*(abs(t/0.6-3)-abs(t/0.6-4)+1)/2
-relation: af ; pousse*c*ang*(abs(t/0.6-4)-abs(t/0.6-5)+1)/2
-relation: ag ; pousse*c*ang*(abs(t/0.6-5)-abs(t/0.6-6)+1)/2
-relation: ah ; pousse*c*ang*(abs(t/0.6-6)-abs(t/0.6-7)+1)/2
-relation: ai ; pousse*c*(pi/2)*(abs(t/0.6-7)-abs(t/0.6-8)+1)/2
+relation: aa ; pousse*(c*ang+(1-c)*pi/2)*(abs(t)-abs(t-1)+1)/2
+relation: ab ; pousse*c*ang*(abs(t-1)-abs(t-2)+1)/2
+relation: ac ; pousse*c*ang*(abs(t-2)-abs(t-3)+1)/2
+relation: ad ; pousse*c*ang*(abs(t-3)-abs(t-4)+1)/2
+relation: af ; pousse*c*ang*(abs(t-4)-abs(t-5)+1)/2
+relation: ag ; pousse*c*ang*(abs(t-5)-abs(t-6)+1)/2
+relation: ah ; pousse*c*ang*(abs(t-6)-abs(t-7)+1)/2
+relation: ai ; pousse*c*(pi/2)*(abs(t-7)-abs(t-8)+1)/2
 ligne: -0.5 ; 0 ; 7*d+2 ; 0
 ligne: 0 ; 0 ; 1.5*sin(aa) ; 1.5*cos(aa)
 ligne: d ; 0 ; d+1.5*sin(ab) ; 1.5*cos(ab)
@@ -40,7 +40,8 @@ ligne: 7*d ; 0 ; 7*d+1.5*sin(ai) ; 1.5*cos(ai)
 point: P ; 1.5*sin(aa) ; 1.5*cos(aa)
 legende: init ; -0.3 ; -0.35
 mesure: dernier ; ai*180/pi ; °
-repere: 5
+notation: \alpha_8
+repere: 8
 @fin
 > prof: Réglages de départ : tout tombe, et la mesure, l'angle du dernier domino, atteint 90° à la pause. Mettre pousse à 0 : rien ne tombe, l'initialisation manque. Remettre pousse à 1 et écarter les dominos à d = 1,5 ou plus : le premier tombe à plat sans toucher le deuxième, l'hérédité manque.
 :::

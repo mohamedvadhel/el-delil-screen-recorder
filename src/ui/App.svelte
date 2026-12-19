@@ -1009,6 +1009,10 @@
     flex-direction: column;
     gap: 1px;
   }
+  /* une entrée sur deux lignes garde sa hauteur au lieu d’être écrasée par la colonne qui défile */
+  .plan > :global(*) {
+    flex-shrink: 0;
+  }
   .plan h2 {
     margin: 0 10px 12px;
     font-size: 11px;

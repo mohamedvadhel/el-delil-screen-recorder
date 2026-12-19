@@ -40,16 +40,17 @@ Sur l'arche entière, $\mu(\pi) = \dfrac{2}{\pi} \approx 0{,}64$.
 @animation
 modele: libre
 titre: Valeur moyenne
-duree: 3.13
+variable: x ; 0.01 ; 3.14 ; Borne x
 ligne: -0.2 ; 0 ; 6.8 ; 0
 ligne: 0 ; -0.2 ; 0 ; 2.4
 ligne: 0 ; 0 ; 0.524 ; 0.518 ; 1.048 ; 1 ; 1.57 ; 1.414 ; 2.1 ; 1.732 ; 2.62 ; 1.932 ; 3.14 ; 2 ; 3.66 ; 1.932 ; 4.18 ; 1.732 ; 4.72 ; 1.414 ; 5.24 ; 1 ; 5.76 ; 0.518 ; 6.28 ; 0
-relation: x ; 0.01+t
+relation: x ; t
 relation: m ; (1-cos(x))/x
 point: M ; 2*x ; 2*sin(x)
 ligne: 0 ; 2*(m) ; 2*(x) ; 2*(m) ; 2*(x) ; 0
 mesure: moyenne ; m
-repere: 3.13
+notation: \mu(x)
+repere: 3.14
 @fin
 :::
 
@@ -100,7 +101,7 @@ Entre $6$ h et $18$ h, la température à Nouakchott est modélisée par $\theta
 La période correspond à $t \in [0 ; 12]$ :
 $$ \mu = \frac{1}{12}\int_0^{12} \left(20 + 5\sin\frac{\pi t}{12}\right)dt $$
 @pause
-$$ = \frac{1}{12}\left[20t - \frac{60}{\pi}\cos\frac{\pi t}{12}\right]_0^{12} = \frac{1}{12}\left(240 + \frac{60}{\pi} + \frac{60}{\pi}\right) = 20 + \frac{10}{\pi} $$
+$$ &= \frac{1}{12}\left[20t - \frac{60}{\pi}\cos\frac{\pi t}{12}\right]_0^{12} \\ &= \frac{1}{12}\left(240 + \frac{60}{\pi} + \frac{60}{\pi}\right) \\ &= 20 + \frac{10}{\pi} $$
 :::
 
 ::: conclusion 3

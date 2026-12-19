@@ -43,6 +43,7 @@ vecteur: O ; M
 vecteur: O ; N
 cercle: O ; sqrt(xm^2+ym^2)
 mesure: om ; sqrt(xm^2+ym^2)
+notation: |z|
 courbe: non
 @fin
 :::
@@ -139,19 +140,20 @@ A a pour affixe $z$ (fixe) et B pour affixe $z'$, de module 2, qui tourne autour
 @animation
 modele: libre
 titre: Inégalité triangulaire
-duree: 8
+variable: \theta ; 0 ; 360 ; Argument de z' ; °
 param: a ; 1 ; 3 ; 0.5 ; 2
 param: b ; 0 ; 3 ; 0.5 ; 2
 point: O ; 0 ; 0
 point: A ; a ; b
-liaison: B ; O ; 2 ; pi*t/4
+liaison: B ; O ; 2 ; pi*t/180
 point: S ; xa+xb ; ya+yb
 vecteur: O ; A
 vecteur: O ; B
 vecteur: O ; S
 segment: A ; S
 mesure: ecart ; sqrt(a^2+b^2)+2-sqrt(xs^2+ys^2)
-repere: 4*atan(b/a)/pi
+notation: |z|+|z'|-|z+z'|
+repere: 180*atan(b/a)/pi
 @fin
 :::
 

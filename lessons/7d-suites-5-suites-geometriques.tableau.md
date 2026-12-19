@@ -15,17 +15,26 @@ On passe d'un terme au suivant en **multipliant toujours par le même nombre** :
 @animation
 modele: libre
 titre: Balle qui rebondit
-duree: 8
+variable: n ; 0 ; 7 ; Numéro du rebond ; discret
 param: q ; 0.5 ; 0.9 ; 0.1 ; 0.8
 param: h ; 1 ; 3 ; 0.5 ; 2 ; m
+notation: h ; h_0
 ligne: -0.3 ; 0 ; 8.3 ; 0
 ligne: 0 ; 0 ; 0 ; 3.2
 legende: sol ; 7.8 ; -0.3
-relation: n ; ent(t+0.5)
-relation: s ; t+0.5-n
-point: B ; t ; h*q^n*4*s*(1-s)
-trace: B
-mesure: haut ; h*q^n ; m
+ligne: 0 ; h*q^0*1 ; 0.125 ; h*q^0*0.9375 ; 0.25 ; h*q^0*0.75 ; 0.375 ; h*q^0*0.4375 ; 0.5 ; h*q^0*0
+ligne: 0.5 ; h*q^1*0 ; 0.75 ; h*q^1*0.75 ; 1 ; h*q^1*1 ; 1.25 ; h*q^1*0.75 ; 1.5 ; h*q^1*0
+ligne: 1.5 ; h*q^2*0 ; 1.75 ; h*q^2*0.75 ; 2 ; h*q^2*1 ; 2.25 ; h*q^2*0.75 ; 2.5 ; h*q^2*0
+ligne: 2.5 ; h*q^3*0 ; 2.75 ; h*q^3*0.75 ; 3 ; h*q^3*1 ; 3.25 ; h*q^3*0.75 ; 3.5 ; h*q^3*0
+ligne: 3.5 ; h*q^4*0 ; 3.75 ; h*q^4*0.75 ; 4 ; h*q^4*1 ; 4.25 ; h*q^4*0.75 ; 4.5 ; h*q^4*0
+ligne: 4.5 ; h*q^5*0 ; 4.75 ; h*q^5*0.75 ; 5 ; h*q^5*1 ; 5.25 ; h*q^5*0.75 ; 5.5 ; h*q^5*0
+ligne: 5.5 ; h*q^6*0 ; 5.75 ; h*q^6*0.75 ; 6 ; h*q^6*1 ; 6.25 ; h*q^6*0.75 ; 6.5 ; h*q^6*0
+ligne: 6.5 ; h*q^7*0 ; 6.75 ; h*q^7*0.75 ; 7 ; h*q^7*1 ; 7.25 ; h*q^7*0.75 ; 7.5 ; h*q^7*0
+point: B ; t ; h*q^t
+ligne: t ; 0 ; t ; h*q^t
+mesure: haut ; h*q^t ; m
+notation: h_n
+courbe: non
 repere: 3
 @fin
 > prof: La mesure donne la hauteur du rebond en cours. Avec q = 0,8 et h = 2, la pause tombe sur le troisième rebond : 2 × 0,8³ ≈ 1,02 m. Baisser q à 0,5 : la balle s'arrête beaucoup plus vite.

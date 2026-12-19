@@ -107,16 +107,17 @@ On a utilisé $3\pi = \pi + 2\pi$. En développant, on aurait eu douze facteurs 
 :::
 
 ::: etape A2 Les puissances successives de z
-P1, P2, P3 et P4 sont les images de $z$, $z^2$, $z^3$ et $z^4$, avec $z = \rho\,e^{i\theta}$. L'angle $\theta$ augmente. Comment varient les arguments des puissances ?
-> prof: Avec ρ = 1, les quatre points restent sur le cercle unité. Au repère, θ = π/4 : P4 est en −1. La mesure est l'argument de z⁴, en degrés. Avec ρ = 1,2, les points s'éloignent : le module de zⁿ vaut ρⁿ.
+P, Q, R et S sont les images de $z$, $z^2$, $z^3$ et $z^4$, avec $z = \rho\,e^{i\theta}$. L'angle $\theta$ augmente. Comment varient les arguments des puissances ?
+> prof: Avec ρ = 1, les quatre points restent sur le cercle unité. Au repère, θ = 45° (π/4) : S est en −1. La lecture donne θ et l'argument de z⁴, en degrés. Avec ρ = 1,2, les points s'éloignent : le module de zⁿ vaut ρⁿ.
 @animation
 modele: libre
 titre: Puissances d'un complexe
-duree: 6
+variable: \theta ; 15 ; 90 ; Argument de z ; °
 param: rho ; 0.8 ; 1.2 ; 0.1 ; 1
+notation: rho ; \rho
 ligne: -2.5 ; 0 ; 2.5 ; 0
 ligne: 0 ; -2.5 ; 0 ; 2.5
-relation: th ; pi*t/12
+relation: th ; pi*t/180
 point: O ; 0 ; 0
 cercle: O ; 1
 liaison: P ; O ; rho ; th
@@ -127,9 +128,9 @@ vecteur: O ; P
 vecteur: O ; Q
 vecteur: O ; R
 vecteur: O ; S
-legende: z ; xp+0.15 ; yp+0.15
-mesure: arg ; 4*15*t ; °
-repere: 3
+mesure: arg ; 4*t ; °
+notation: \arg(z^4)
+repere: 45
 @fin
 :::
 

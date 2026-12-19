@@ -35,25 +35,25 @@ Le nombre $0$ n'a **pas d'argument** : le point $O$ ne définit aucune direction
 
 ::: etape A2 Module et argument d'un point
 Le point M tourne sur le cercle de centre O et de rayon $r$. Le module de son affixe reste égal à $r$ ; l'argument $\theta$ augmente.
-> prof: Le curseur r change le module. La mesure affichée est l'argument en degrés. Arrêter au repère (θ = 135°) et demander l'affixe de M pour r = 2 : M a pour affixe −√2 + i√2.
+> prof: Le curseur r change le module. La lecture donne l'argument θ en degrés et Re(z) = r cos θ. Arrêter au repère (θ = 135°) et demander l'affixe de M pour r = 2 : M a pour affixe −√2 + i√2.
 @animation
 modele: libre
 titre: Module et argument
-duree: 8
+variable: \theta ; 0 ; 360 ; Argument de z ; °
 param: r ; 1 ; 3 ; 0.5 ; 2
 ligne: -3.5 ; 0 ; 3.5 ; 0
 ligne: 0 ; -3.5 ; 0 ; 3.5
 point: O ; 0 ; 0
 cercle: O ; r
-liaison: M ; O ; r ; pi*t/4
-point: H ; xm ; 0
-point: K ; 0 ; ym
-segment: M ; H
-segment: M ; K
+liaison: M ; O ; r ; pi*t/180
+ligne: xm ; ym ; xm ; 0
+ligne: xm ; ym ; 0 ; ym
 vecteur: O ; M
 trace: M
-mesure: theta ; 45*t ; °
-repere: 3
+mesure: re ; xm
+notation: \mathrm{Re}(z) = r\cos\theta
+courbe: non
+repere: 135
 @fin
 :::
 

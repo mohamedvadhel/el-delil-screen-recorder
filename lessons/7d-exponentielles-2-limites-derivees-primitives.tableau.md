@@ -24,16 +24,17 @@ On trace la courbe de $\exp$ et sa tangente au point mobile $M(a ; e^a)$. Son co
 @animation
 modele: libre
 titre: Tangente à l'exponentielle
-duree: 3.5
+variable: a ; -2 ; 1.5 ; Abscisse de M
 ligne: -3.5 ; 0 ; 2 ; 0
 ligne: 0 ; -0.3 ; 0 ; 5.2
 ligne: -2.5 ; 0.0821 ; -2.13 ; 0.119 ; -1.75 ; 0.173 ; -1.38 ; 0.251 ; -1.01 ; 0.365 ; -0.636 ; 0.529 ; -0.264 ; 0.768 ; 0.109 ; 1.12 ; 0.482 ; 1.62 ; 0.855 ; 2.35 ; 1.23 ; 3.41 ; 1.6 ; 4.95
-relation: a ; -2+t
+relation: a ; t
 point: M ; a ; exp(a)
 point: T ; a-1 ; 0
 ligne: a-1 ; 0 ; a+0.4 ; 1.4*exp(a)
 mesure: pente ; exp(a)
-repere: 2
+notation: \exp'(a) = e^a
+repere: 0
 @fin
 :::
 

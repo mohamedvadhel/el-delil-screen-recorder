@@ -50,27 +50,27 @@ Changez $r$ et $u_0$ : les points restent **alignés**. La raison est le coeffic
 @animation
 modele: libre
 titre: Suite arithmétique
-duree: 8
+variable: n ; 0 ; 8 ; Rang ; discret
 param: d ; -3 ; 3 ; 0.5 ; 1
 param: r ; -1 ; 1 ; 0.25 ; 0.5
+notation: d ; u_0
 ligne: -0.5 ; 0 ; 8.5 ; 0
 ligne: 0 ; -5 ; 0 ; 5
 ligne: -0.5 ; d-0.5*r ; 8.5 ; d+8.5*r
 legende: n ; 8.2 ; -0.4
-legende: un ; 0.2 ; 4.8
-point: A ; 0 ; d
-point: B ; 1 ; d+r
-point: C ; 2 ; d+2*r
-point: D ; 3 ; d+3*r
-point: E ; 4 ; d+4*r
-point: F ; 5 ; d+5*r
-point: G ; 6 ; d+6*r
-point: H ; 7 ; d+7*r
-relation: n ; ent(t)
-point: I ; n ; d+n*r
-point: J ; n ; 0
-segment: J ; I
-mesure: u ; d+n*r
+ligne: -0.12 ; (d+0*r)-0.12 ; 0.12 ; (d+0*r)+0.12 ; 0 ; (d+0*r) ; -0.12 ; (d+0*r)+0.12 ; 0.12 ; (d+0*r)-0.12
+ligne: 0.88 ; (d+1*r)-0.12 ; 1.12 ; (d+1*r)+0.12 ; 1 ; (d+1*r) ; 0.88 ; (d+1*r)+0.12 ; 1.12 ; (d+1*r)-0.12
+ligne: 1.88 ; (d+2*r)-0.12 ; 2.12 ; (d+2*r)+0.12 ; 2 ; (d+2*r) ; 1.88 ; (d+2*r)+0.12 ; 2.12 ; (d+2*r)-0.12
+ligne: 2.88 ; (d+3*r)-0.12 ; 3.12 ; (d+3*r)+0.12 ; 3 ; (d+3*r) ; 2.88 ; (d+3*r)+0.12 ; 3.12 ; (d+3*r)-0.12
+ligne: 3.88 ; (d+4*r)-0.12 ; 4.12 ; (d+4*r)+0.12 ; 4 ; (d+4*r) ; 3.88 ; (d+4*r)+0.12 ; 4.12 ; (d+4*r)-0.12
+ligne: 4.88 ; (d+5*r)-0.12 ; 5.12 ; (d+5*r)+0.12 ; 5 ; (d+5*r) ; 4.88 ; (d+5*r)+0.12 ; 5.12 ; (d+5*r)-0.12
+ligne: 5.88 ; (d+6*r)-0.12 ; 6.12 ; (d+6*r)+0.12 ; 6 ; (d+6*r) ; 5.88 ; (d+6*r)+0.12 ; 6.12 ; (d+6*r)-0.12
+ligne: 6.88 ; (d+7*r)-0.12 ; 7.12 ; (d+7*r)+0.12 ; 7 ; (d+7*r) ; 6.88 ; (d+7*r)+0.12 ; 7.12 ; (d+7*r)-0.12
+point: M ; t ; d+t*r
+ligne: t ; 0 ; t ; d+t*r
+mesure: u ; d+t*r
+notation: u_n
+courbe: non
 repere: 5
 @fin
 Le curseur $d$ règle le premier terme $u_0$.

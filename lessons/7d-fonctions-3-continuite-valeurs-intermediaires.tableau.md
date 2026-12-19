@@ -49,18 +49,19 @@ Le point $M$ parcourt la courbe : la mesure $f(x) - k$ change de signe chaque fo
 @animation
 modele: libre
 titre: Valeurs intermédiaires
-duree: 4
+variable: x ; -2 ; 2 ; Abscisse de M
 param: k ; -2 ; 2 ; 0.5 ; 1
 ligne: -2.3 ; 0 ; 2.3 ; 0
 ligne: 0 ; -2.5 ; 0 ; 2.5
 ligne: -2.3 ; k ; 2.3 ; k
 ligne: -2 ; -2 ; -1.75 ; -0.109 ; -1.5 ; 1.12 ; -1.25 ; 1.8 ; -1 ; 2 ; -0.75 ; 1.83 ; -0.5 ; 1.38 ; -0.25 ; 0.734 ; 0 ; 0 ; 0.25 ; -0.734 ; 0.5 ; -1.38 ; 0.75 ; -1.83 ; 1 ; -2 ; 1.25 ; -1.8 ; 1.5 ; -1.12 ; 1.75 ; 0.109 ; 2 ; 2
-relation: x ; t-2
+relation: x ; t
 point: M ; x ; x^3-3*x
 point: H ; x ; k
 segment: H ; M
 mesure: diff ; x^3-3*x-k
-repere: 2
+notation: f(x)-k
+repere: 0
 @fin
 :::
 

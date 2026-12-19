@@ -11,19 +11,20 @@ A et B se déplacent de part et d’autre de la droite (UV). Que peut-on dire de
 @animation
 modele: libre
 titre: Le miroir vertical
-duree: 6
+variable: y_A ; -3 ; 3 ; Ordonnée de A
 param: d ; 1 ; 4 ; 0.25 ; 2
 point: U ; 0 ; -4
 point: V ; 0 ; 4
 segment: U ; V
-point: A ; -d ; t-3
+point: A ; -d ; t
 point: H ; 0 ; ya
 point: B ; d ; ya
 segment: A ; B
 trace: A
 mesure: ab ; xb-xa ; u
+notation: AB
 courbe: non
-repere: 3
+repere: 0
 @fin
 :::
 
@@ -33,16 +34,17 @@ Le triangle ABC est rectangle en A. Comment varie l’hypoténuse BC quand on é
 @animation
 modele: libre
 titre: Une hypoténuse variable
-duree: 5
+variable: AC ; 1 ; 6 ; Longueur AC
 param: b ; 1 ; 6 ; 0.25 ; 3
 point: A ; 0 ; 0
 point: B ; b ; 0
-point: C ; 0 ; 1+t
+point: C ; 0 ; t
 segment: A ; B
 segment: B ; C
 segment: C ; A
 mesure: bc ; sqrt(b^2+yc^2) ; u
-repere: 3
+notation: BC
+repere: 4
 @fin
 :::
 
@@ -52,10 +54,10 @@ M est sur [AB] et N sur [AC]. Le segment [MN] reste parallèle à [BC]. Si M est
 @animation
 modele: libre
 titre: Une parallèle dans le triangle
-duree: 8
+variable: k ; 0.1 ; 0.9 ; Rapport AM sur AB
 param: b ; 2 ; 8 ; 0.5 ; 6
 param: c ; 2 ; 8 ; 0.5 ; 8
-relation: k ; 0.1+t/10
+relation: k ; t
 point: A ; 0 ; 0
 point: B ; b ; 0
 point: C ; 0 ; c
@@ -66,7 +68,8 @@ segment: B ; C
 segment: C ; A
 segment: M ; N
 mesure: mn ; sqrt(xm^2+yn^2) ; u
-repere: 4
+notation: MN
+repere: 0.5
 @fin
 :::
 
@@ -76,14 +79,15 @@ A et B portent les coefficients 1 et k. De quel côté se rapproche G quand k au
 @animation
 modele: libre
 titre: Deux coefficients positifs
-duree: 6
+variable: k ; 0.5 ; 3.5 ; Coefficient de B
 param: b ; 4 ; 10 ; 0.5 ; 8
-relation: k ; 0.5+t/2
+relation: k ; t
 point: A ; 0 ; 0
 point: B ; b ; 0
 point: G ; b*k/(1+k) ; 0
 segment: A ; B
 mesure: ag ; xg ; u
+notation: AG
 repere: 1
 @fin
 :::
@@ -94,47 +98,49 @@ Dans le plan complexe, A a pour affixe z et B pour affixe iz. Quels sont l’ang
 @animation
 modele: libre
 titre: Un quart de tour direct
-duree: 8
+variable: \theta ; 0 ; 360 ; Argument de z ; °
 param: r ; 1 ; 4 ; 0.25 ; 2
 point: O ; 0 ; 0
 cercle: O ; r
-liaison: A ; O ; r ; pi*t/4
+liaison: A ; O ; r ; pi*t/180
 point: B ; -ya ; xa
 vecteur: O ; A
 vecteur: O ; B
 mesure: module ; sqrt(xb^2+yb^2)
+notation: |iz|
 courbe: non
-repere: 2
+repere: 90
 @fin
 :::
 
 ::: etape 6 Exponentielle et logarithme
 A décrit la courbe de la fonction exponentielle. B s’obtient en échangeant les coordonnées de A. Sur quelle courbe se trouve B ?
-> prof: En 7e, montrer la droite y = x. L’abscisse de A vaut t − 2. Au repère, A vaut (0, 1) et B vaut (1, 0). Suivre la trace de B et lire son ordonnée. Son abscisse reste strictement positive.
+> prof: En 7e, montrer la droite y = x. L’abscisse de A est x. Au repère, A vaut (0, 1) et B vaut (1, 0). Suivre la trace de B et lire son ordonnée. Son abscisse reste strictement positive.
 @animation
 modele: libre
 titre: Deux fonctions réciproques
-duree: 3.5
+variable: x ; -2 ; 1.5 ; Abscisse de A
 point: U ; -2 ; -2
 point: V ; 5 ; 5
 segment: U ; V
-point: A ; t-2 ; exp(t-2)
+point: A ; t ; exp(t)
 point: B ; ya ; ln(ya)
 segment: A ; B
 trace: B
 mesure: ordonnee ; yb
+notation: y_B = \ln(e^x)
 courbe: non
-repere: 2
+repere: 0
 @fin
 :::
 
 ::: etape 7 Équation différentielle
 Une grandeur vérifie y′ = −k y et y(0) = a. Comment sa courbe évolue-t-elle quand k augmente ?
-> prof: En 7e mathématiques ou sciences de la nature, fixer a à 4 et k à 0,5. À t = 2, y vaut 4/e, soit environ 1,47. Rejouer avec k égal à 1 puis à 0. Le repère reste à 2.
+> prof: En 7e mathématiques ou sciences de la nature, fixer a à 4 et k à 0,5. En x = 2, y vaut 4/e, soit environ 1,47. Rejouer avec k égal à 1 puis à 0. Le repère reste à 2.
 @animation
 modele: libre
 titre: Une décroissance exponentielle
-duree: 6
+variable: x ; 0 ; 6 ; Abscisse de M
 param: a ; 1 ; 6 ; 0.5 ; 4
 param: k ; 0 ; 1 ; 0.1 ; 0.5
 point: O ; 0 ; 0
@@ -145,6 +151,7 @@ segment: O ; Y
 point: M ; t ; a*exp(-k*t)
 trace: M
 mesure: valeur ; ym
+notation: y(x)
 repere: 2
 @fin
 :::
@@ -155,17 +162,18 @@ M parcourt une ellipse de foyers F et G. Comment varie la somme des distances MF
 @animation
 modele: libre
 titre: Deux foyers et une somme constante
-duree: 8
+variable: \theta ; 0 ; 360 ; Paramètre de M ; °
 param: b ; 1 ; 4.5 ; 0.5 ; 3
 relation: c ; sqrt(25-b^2)
 point: F ; -c ; 0
 point: G ; c ; 0
-point: M ; 5*cos(pi*t/4) ; b*sin(pi*t/4)
+point: M ; 5*cos(pi*t/180) ; b*sin(pi*t/180)
 segment: F ; M
 segment: M ; G
 trace: M
 mesure: somme ; sqrt((xm+c)^2+ym^2)+sqrt((xm-c)^2+ym^2) ; u
+notation: MF+MG
 courbe: non
-repere: 2
+repere: 90
 @fin
 :::

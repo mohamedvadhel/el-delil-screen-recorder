@@ -41,7 +41,7 @@ Soit $\lambda > 0$. $X$ suit la **loi exponentielle** de paramètre $\lambda$ si
 $$ f(x) = \lambda e^{-\lambda x} $$
 @pause
 Pour $t \ge 0$ :
-$$ P(X \le t) = \int_0^t \lambda e^{-\lambda x}\,dx = \Big[-e^{-\lambda x}\Big]_0^t = 1 - e^{-\lambda t} \qquad P(X > t) = e^{-\lambda t} $$
+$$ P(X \le t) &= \int_0^t \lambda e^{-\lambda x}\,dx = \Big[-e^{-\lambda x}\Big]_0^t = 1 - e^{-\lambda t} \\ P(X > t) &= 1 - P(X \le t) = e^{-\lambda t} $$
 @pause
 Son espérance vaut $E(X) = \dfrac{1}{\lambda}$. Elle modélise des **durées de vie** sans vieillissement : composants électroniques, désintégration d'un noyau.
 :::
@@ -54,8 +54,9 @@ Plus $\lambda$ est grand, plus la courbe part haut et plus elle descend vite : l
 @animation
 modele: libre
 titre: Loi exponentielle
-duree: 4
+variable: t ; 0 ; 4 ; Borne t
 param: l ; 0.5 ; 2 ; 0.25 ; 1
+notation: l ; \lambda
 ligne: -0.15 ; 0 ; 6.45 ; 0
 ligne: 0 ; -0.15 ; 0 ; 3.3
 relation: g ; 1.5*l
@@ -65,6 +66,7 @@ point: M ; 1.5*t ; 1.5*l*exp(-l*t)
 point: H ; 1.5*t ; 0
 segment: H ; M
 mesure: proba ; 1-exp(-l*t)
+notation: P(X \le t)
 repere: 1/l
 @fin
 :::

@@ -49,7 +49,7 @@ Quand la taille **quadruple**, l'amplitude est **divisée par deux** : elle vari
 @animation
 modele: libre
 titre: Intervalle de fluctuation
-duree: 5
+variable: n ; 25 ; 800 ; Taille de l'échantillon
 param: p ; 0.2 ; 0.8 ; 0.1 ; 0.5
 relation: s ; sqrt(p*(1-p))
 ligne: -0.2 ; 0 ; 5.3 ; 0
@@ -57,12 +57,14 @@ ligne: 0 ; 0 ; 0 ; 5
 ligne: 0 ; 5*p ; 5.3 ; 5*p
 ligne: 0 ; 5*(p+1.96*s/5) ; 1 ; 5*(p+1.96*s/7.071) ; 2 ; 5*(p+1.96*s/10) ; 3 ; 5*(p+1.96*s/14.14) ; 4 ; 5*(p+1.96*s/20) ; 5 ; 5*(p+1.96*s/28.28)
 ligne: 0 ; 5*(p-1.96*s/5) ; 1 ; 5*(p-1.96*s/7.071) ; 2 ; 5*(p-1.96*s/10) ; 3 ; 5*(p-1.96*s/14.14) ; 4 ; 5*(p-1.96*s/20) ; 5 ; 5*(p-1.96*s/28.28)
-relation: r ; 5*exp(0.34657*t)
-point: U ; t ; 5*(p+1.96*s/r)
-point: L ; t ; 5*(p-1.96*s/r)
+relation: r ; sqrt(t)
+relation: x ; ln(t/25)/ln(2)
+point: U ; x ; 5*(p+1.96*s/r)
+point: L ; x ; 5*(p-1.96*s/r)
 segment: L ; U
 mesure: amplitude ; 2*1.96*s/r
-repere: 2
+notation: \frac{3{,}92\sqrt{p(1-p)}}{\sqrt{n}}
+repere: 100
 @fin
 :::
 

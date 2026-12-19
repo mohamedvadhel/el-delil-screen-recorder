@@ -18,7 +18,7 @@ $$ \infty - \infty \qquad 0 \times \infty \qquad \frac{\infty}{\infty} \qquad \f
 - En $+\infty$ ou $-\infty$, un polynôme a la même limite que son **terme de plus haut degré**.
 - Une fonction rationnelle a la même limite que le **quotient des termes de plus haut degré** de son numérateur et de son dénominateur.
 @pause
-$$ \lim_{x \to -\infty} \frac{3x^2 - x + 1}{2x - 5} = \lim_{x \to -\infty} \frac{3x^2}{2x} = \lim_{x \to -\infty} \frac{3x}{2} = -\infty $$
+$$ \lim_{x \to -\infty} \frac{3x^2 - x + 1}{2x - 5} &= \lim_{x \to -\infty} \frac{3x^2}{2x} \\ &= \lim_{x \to -\infty} \frac{3x}{2} \\ &= -\infty $$
 :::
 
 ::: methode 1 Limite en un point où le dénominateur s'annule
@@ -72,18 +72,18 @@ Quand $x$ augmente, l'écart $\dfrac{k}{x - 1}$ tend vers $0$ : la droite est as
 @animation
 modele: libre
 titre: Asymptote oblique
-duree: 7
+variable: x ; 2 ; 9 ; Abscisse de M
 param: k ; 0.5 ; 2 ; 0.5 ; 1
 ligne: 0 ; 0 ; 9.5 ; 0
 ligne: 0 ; 0 ; 0 ; 11
 ligne: 0 ; 1 ; 9.5 ; 10.5
 ligne: 1.5 ; 2.5+k/0.5 ; 2 ; 3+k ; 2.5 ; 3.5+k/1.5 ; 3 ; 4+k/2 ; 4 ; 5+k/3 ; 5 ; 6+k/4 ; 6 ; 7+k/5 ; 7 ; 8+k/6 ; 8 ; 9+k/7 ; 9 ; 10+k/8
-relation: x ; 2+t
+relation: x ; t
 point: M ; x ; x+1+k/(x-1)
-point: N ; x ; x+1
-segment: N ; M
+ligne: x ; x+1 ; x ; x+1+k/(x-1)
 mesure: ecart ; k/(x-1)
-repere: 3
+notation: f(x)-(x+1)
+repere: 5
 @fin
 :::
 

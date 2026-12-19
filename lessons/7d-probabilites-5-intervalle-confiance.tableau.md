@@ -38,16 +38,17 @@ L'amplitude diminue vite au début, puis de plus en plus lentement : chaque gain
 @animation
 modele: libre
 titre: Précision d'un sondage
-duree: 15.75
+variable: n ; 25 ; 1600 ; Taille de l'échantillon
 ligne: -0.3 ; 0 ; 16.5 ; 0
 ligne: 0 ; -0.4 ; 0 ; 8.6
 ligne: 0.25 ; 8 ; 0.5 ; 5.66 ; 1 ; 4 ; 2 ; 2.82 ; 3 ; 2.3 ; 4 ; 2 ; 6 ; 1.632 ; 8 ; 1.414 ; 10 ; 1.264 ; 12 ; 1.154 ; 14 ; 1.07 ; 16 ; 1
-relation: x ; t+0.25
+relation: x ; t/100
 point: M ; x ; 4/sqrt(x)
 point: H ; x ; 0
 segment: H ; M
 mesure: amplitude ; 2/sqrt(100*x)
-repere: 3.75
+notation: \frac{2}{\sqrt{n}}
+repere: 400
 @fin
 :::
 

@@ -19,7 +19,15 @@ function unit(s: string) {
   if (!/^[a-zA-ZµΩ°²³/·⁻¹]{0,10}$/.test(s)) throw Error('Unité invalide');
   return s;
 }
-const samples = (duration: number) => Array.from({ length: 101 }, (_, i) => (duration * i) / 100);
+const samples = (start: number, end: number, discrete: boolean) =>
+  discrete
+    ? Array.from({ length: end - start + 1 }, (_, i) => start + i)
+    : Array.from({ length: 101 }, (_, i) => start + ((end - start) * i) / 100);
+/** Notation affichée (KaTeX, sans `$`) d'une variable, d'une mesure ou d'un curseur. */
+function notation(s: string) {
+  if (!/^[\p{L}\p{N}\\{}_^()|'′,.+\-=/ ]{1,40}$/u.test(s)) throw Error('Notation invalide');
+  return s;
+}
 export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic[]): Animation | null {
   let at = line;
   try {
@@ -43,7 +51,10 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
       checkpoint: ((p: Params) => number) | undefined,
       measure = '',
       units = '',
+      label = '',
+      moving = false,
       courbe = true;
+    let axis: { symbol: string; label: string; start: number; discrete: boolean; unit: string } | undefined;
     let trace: ((s: Params) => Pt) | undefined;
     const seen = new Set<string>();
     const define = (id: string, value: Rule['value'], positive = false) => {
@@ -70,11 +81,17 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
       const key = (match[1] ?? '').toLowerCase().replace(/[éè]/g, 'e');
       const fields = (match[2] ?? '').split(';').map((x) => x.trim());
       const [a = '', b = '', c = '', d = '', e = '', f = ''] = fields;
+      // une figure indépendante de t n'affiche pas le temps
+      if (
+        !['titre', 'variable', 'notation', 'param', 'repere', 'duree'].includes(key) &&
+        /(^|[^a-z])t([^a-z]|$)/.test(match[2] ?? '')
+      )
+        moving = true;
       function count(min: number, max = min) {
         if (fields.length < min || fields.length > max || fields.some((x) => !x))
           throw Error('Champs incorrects pour ' + key);
       }
-      if (['modele', 'titre', 'duree', 'repere', 'mesure', 'courbe', 'trace', 'espace'].includes(key)) {
+      if (['modele', 'titre', 'duree', 'variable', 'repere', 'mesure', 'courbe', 'trace', 'espace'].includes(key)) {
         if (seen.has(key)) throw Error('Directive répétée « ' + key + ' »');
         seen.add(key);
       }
@@ -185,8 +202,36 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
           break;
         case 'duree':
           count(1);
+          if (seen.has('variable')) throw Error('duree ou variable, pas les deux');
           duration = numeric(a);
           if (duration < 0.1 || duration > 120) throw Error('Durée de 0,1 à 120 secondes attendue');
+          break;
+        case 'variable': {
+          // variable: symbole ; début ; fin ; libellé ; discret ou unité — t prend les valeurs de début à fin
+          count(4, 5);
+          if (seen.has('duree')) throw Error('duree ou variable, pas les deux');
+          const start = numeric(b),
+            end = numeric(c),
+            discrete = e.toLowerCase() === 'discret',
+            symbolUnit = discrete ? '' : unit(e);
+          if (!(end > start) || (discrete && (!Number.isInteger(start) || !Number.isInteger(end) || end - start > 100)))
+            throw Error('Intervalle de la variable invalide');
+          if (!/^[\p{L}][\p{L}\p{N} ’'(),.−+–-]{0,39}$/u.test(d)) throw Error('Libellé invalide');
+          axis = { symbol: notation(a), label: d, start, discrete, unit: symbolUnit };
+          duration = end;
+          break;
+        }
+        case 'notation':
+          // notation: texte (la mesure) ou notation: nom ; texte (un paramètre déjà déclaré)
+          count(1, 2);
+          if (fields.length === 1) {
+            if (label) throw Error('Notation répétée');
+            label = notation(a);
+          } else {
+            const spec = params.find((q) => q.id === a);
+            if (!spec) throw Error('Paramètre inconnu « ' + a + ' »');
+            spec.label = notation(b);
+          }
           break;
         case 'repere': {
           count(1);
@@ -338,8 +383,11 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
       }
     }
     at = line;
-    if (!seen.has('modele') || !duration || !measure || !points.size)
-      throw Error('Il faut modele: libre, duree, au moins un point et une mesure');
+    if (!seen.has('modele') || (!axis && !duration) || !measure || !points.size)
+      throw Error('Il faut modele: libre, duree ou variable, au moins un point et une mesure');
+    const start = axis?.start ?? 0;
+    // part du parcours atteinte à l'instant t (tracés progressifs)
+    const reached = (t: number) => Math.ceil(((t - start) * 100) / (duration - start));
     function run(t: number, p: Params) {
       const scope: Params = { ...def, ...p, t };
       for (const rule of rules) {
@@ -373,12 +421,12 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
     const visible = new Set([...points].filter((id) => !hidden.has(id)));
     const physical = params.slice();
     if (spatial) params.push(...camera);
-    const grid = samples(duration);
+    const grid = samples(start, duration, axis?.discrete ?? false);
     const stopAt = checkpoint;
     const times = (p: Params) => {
       if (!stopAt) return grid;
       const stop = stopAt(p);
-      if (!Number.isFinite(stop) || stop < 0 || stop > duration) throw Error('Repère hors de la durée');
+      if (!Number.isFinite(stop) || stop < start || stop > duration) throw Error('Repère hors de la durée');
       return [...grid, stop];
     };
     const validate = (p: Params) => {
@@ -402,23 +450,23 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
     let trail3: XYZ[] = [];
     function spaceScene(t: number, p: Params, scope: Params) {
       const track: XYZ[] = [];
-      if (traceId && t > 0) {
+      if (traceId && t > start) {
         if (!last || physical.some((q) => last?.[q.id] !== p[q.id])) {
           trail3 = grid.map((time) => coords(traceId, run(time, p)));
           last = { ...p };
         }
-        track.push(...trail3.slice(0, Math.ceil((t * 100) / duration)), coords(traceId, scope));
+        track.push(...trail3.slice(0, reached(t)), coords(traceId, scope));
       }
       return construction(scope, size, visible, shapes, track);
     }
     function trajectory(t: number, p: Params, current: Params): SceneItem[] {
       const position = trace;
-      if (!position || t === 0) return [];
+      if (!position || t === start) return [];
       if (!last || params.some((q) => last?.[q.id] !== p[q.id])) {
         trail = grid.map((time) => position(run(time, p)));
         last = { ...p };
       }
-      const pts = trail.slice(0, Math.ceil((t * 100) / duration));
+      const pts = trail.slice(0, axis?.discrete ? grid.indexOf(Math.round(t)) : reached(t));
       pts.push(position(current));
       return [{ t: 'path', style: 'line', color: 3, pts }];
     }
@@ -428,11 +476,22 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
       params,
       ...(spatial ? { space: true } : { handles }),
       tmax: () => duration,
+      ...(axis
+        ? {
+            axis: {
+              symbol: axis.symbol,
+              unit: axis.unit,
+              label: axis.label,
+              ...(start ? { min: start } : {}),
+              ...(axis.discrete ? { discrete: true } : {})
+            }
+          }
+        : {}),
       definition: rows.map((r) => r.text.trim()),
       validate,
       ...(stopAt === undefined ? {} : { checkpoint: (p: Params) => ({ t: stopAt(p), label: 'Repère' }) }),
       curve: {
-        label: measure,
+        label: label || measure,
         unit: units,
         y,
         marks: () => [],
@@ -454,8 +513,12 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
         }
       },
       readout: (t, p) => [
-        ['t', t, 's'],
-        [measure, y(t, p), units]
+        ...(axis
+          ? [[axis.symbol, t, axis.unit] as [string, number, string]]
+          : moving
+            ? [['t', t, 's'] as [string, number, string]]
+            : []),
+        [label || measure, y(t, p), units]
       ]
     };
     return { model, params: def, courbe };

@@ -50,20 +50,21 @@ $N$ reste sur la courbe : $C$ est un centre de symétrie. La mesure affiche $f(x
 @animation
 modele: libre
 titre: Centre de symétrie
-duree: 4
+variable: x ; -1 ; 1 ; Abscisse de M
 param: b ; -1 ; 1 ; 0.5 ; 0
 ligne: -1.5 ; 0 ; 3.5 ; 0
 ligne: 0 ; -3 ; 0 ; 3
 ligne: -1 ; -2+b ; -0.75 ; -0.109+b ; -0.5 ; 1.12+b ; -0.25 ; 1.8+b ; 0 ; 2+b ; 0.25 ; 1.83+b ; 0.5 ; 1.38+b ; 0.75 ; 0.734+b ; 1 ; 0+b
 ligne: 1 ; 0+b ; 1.25 ; -0.734+b ; 1.5 ; -1.38+b ; 1.75 ; -1.83+b ; 2 ; -2+b ; 2.25 ; -1.8+b ; 2.5 ; -1.12+b ; 2.75 ; 0.109+b ; 3 ; 2+b
-relation: x ; -1+t/2
+relation: x ; t
 relation: y ; x^3-3*x^2+2+b
 point: C ; 1 ; b
 point: M ; x ; y
 point: N ; 2-x ; (2-x)^3-3*(2-x)^2+2+b
 segment: M ; N
 mesure: somme ; y+(2-x)^3-3*(2-x)^2+2+b
-repere: 1
+notation: f(x)+f(2-x)
+repere: -0.5
 @fin
 :::
 

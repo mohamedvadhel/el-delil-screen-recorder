@@ -30,7 +30,7 @@ Donc $z = Ce^{ax}$ et $y = Ce^{ax} + y_p$.
 
 ::: theoreme 2 Principe général
 Pour une équation linéaire avec second membre (du premier ou du second ordre), la solution générale est :
-$$ \text{solution générale} = \text{une solution particulière} + \text{solution générale de l'équation homogène} $$
+$$ \text{solution générale} &= \text{une solution particulière} \\ &\quad + \text{solution générale de l'équation homogène} $$
 @pause
 Au programme, la solution particulière est **donnée** ou se cherche sous une forme simple : constante, polynôme du même degré que le second membre, ou combinaison de $\cos$ et $\sin$.
 :::
@@ -44,7 +44,7 @@ La solution constante est $20$, et avec $\theta(0) = 90$ : $\theta(t) = 20 + 70e
 @animation
 modele: libre
 titre: Refroidissement de Newton
-duree: 8
+variable: t ; 0 ; 8 ; Temps en minutes ; min
 param: k ; 0.2 ; 1 ; 0.1 ; 0.5
 ligne: -0.3 ; 0 ; 8.5 ; 0
 ligne: 0 ; -0.3 ; 0 ; 9.5
@@ -53,6 +53,7 @@ legende: t ; 8.3 ; -0.4
 point: M ; t ; (20+70*exp(-k*t))/10
 trace: M
 mesure: theta ; 20+70*exp(-k*t) ; °C
+notation: \theta(t)
 repere: 2
 @fin
 :::
