@@ -10,9 +10,9 @@ $$ \lim_{x \to +\infty} e^x = +\infty \qquad \lim_{x \to -\infty} e^x = 0 $$
 @pause
 La droite $y = 0$ (l'axe des abscisses) est **asymptote horizontale** à la courbe de $\exp$ en $-\infty$.
 @tableau
-x: -\infty ; 0 ; 1 ; +\infty
-signe (e^x)': + ; + ; +
-variation e^x: b:0 ; m:1 ; m:e ; h:+\infty
+x: -\infty ; 0 ; +\infty
+signe (e^x)': + ; +
+variation e^x: b:0 ; m:1 ; h:+\infty
 @fin
 :::
 

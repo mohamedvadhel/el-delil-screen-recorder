@@ -114,6 +114,7 @@ repere: 1`);
     ['f(x)', 1, '']
   ]);
   expect(model.curve.label).toBe('f(x)');
+  expect(model.still).toBeUndefined();
   expect(model.scene(-2, params).some((i) => i.t === 'path')).toBe(false);
   const path = model.scene(0, params).find((i) => i.t === 'path');
   if (path?.t !== 'path') throw Error('Trace absente');
@@ -143,6 +144,7 @@ point: A ; a ; 0
 mesure: oa ; xa
 notation: OA`);
   expect(model.readout(0, params)).toEqual([['OA', 2, '']]);
+  expect(model.still).toBe(true);
 });
 
 it('accepte une variable entière pour les suites', () => {

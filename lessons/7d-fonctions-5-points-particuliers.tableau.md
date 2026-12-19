@@ -36,8 +36,9 @@ ligne: 1 ; 0 ; 1.25 ; -0.734 ; 1.5 ; -1.38 ; 1.75 ; -1.83 ; 2 ; -2 ; 2.25 ; -1.8
 relation: x ; t
 relation: y ; x^3-3*x^2+2
 relation: p ; 3*x^2-6*x
+relation: k ; 1.2/sqrt(1+p^2)
 point: M ; x ; y
-ligne: x-1 ; y-p ; x+1 ; y+p
+ligne: x-k ; y-p*k ; x+k ; y+p*k
 mesure: seconde ; 6*x-6
 notation: f''(x)
 repere: 1

@@ -38,7 +38,6 @@ ligne: 5*d ; 0 ; 5*d+1.5*sin(ag) ; 1.5*cos(ag)
 ligne: 6*d ; 0 ; 6*d+1.5*sin(ah) ; 1.5*cos(ah)
 ligne: 7*d ; 0 ; 7*d+1.5*sin(ai) ; 1.5*cos(ai)
 point: P ; 1.5*sin(aa) ; 1.5*cos(aa)
-legende: init ; -0.3 ; -0.35
 mesure: dernier ; ai*180/pi ; °
 notation: \alpha_8
 repere: 8

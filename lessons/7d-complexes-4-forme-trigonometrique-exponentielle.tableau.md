@@ -115,8 +115,8 @@ titre: Puissances d'un complexe
 variable: \theta ; 15 ; 90 ; Argument de z ; °
 param: rho ; 0.8 ; 1.2 ; 0.1 ; 1
 notation: rho ; \rho
-ligne: -2.5 ; 0 ; 2.5 ; 0
-ligne: 0 ; -2.5 ; 0 ; 2.5
+ligne: -1.4 ; 0 ; 1.4 ; 0
+ligne: 0 ; -1.4 ; 0 ; 1.4
 relation: th ; pi*t/180
 point: O ; 0 ; 0
 cercle: O ; 1

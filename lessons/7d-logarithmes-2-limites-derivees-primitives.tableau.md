@@ -15,9 +15,9 @@ Idée de la preuve en $+\infty$ : $\ln(2^n) = n\ln 2$ devient aussi grand qu'on 
 
 ::: propriete 1 Variations et tangentes remarquables
 @tableau
-x: 0 ; 1 ; e ; +\infty
-signe \ln'(x): || ; + ; ; + ; ; + ;
-variation \ln x: || b:-\infty ; m:0 ; m:1 ; h:+\infty
+x: 0 ; 1 ; +\infty
+signe \ln'(x): || ; + ; ; + ;
+variation \ln x: || b:-\infty ; m:0 ; h:+\infty
 @fin
 @pause
 La tangente en $1$ a pour équation $y = x - 1$, et la courbe est **en dessous** de cette tangente :

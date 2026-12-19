@@ -486,7 +486,9 @@ export function parseCustom(body: readonly Row[], line: number, diag: Diagnostic
               ...(axis.discrete ? { discrete: true } : {})
             }
           }
-        : {}),
+        : moving
+          ? {}
+          : { still: true }),
       definition: rows.map((r) => r.text.trim()),
       validate,
       ...(stopAt === undefined ? {} : { checkpoint: (p: Params) => ({ t: stopAt(p), label: 'Repère' }) }),
