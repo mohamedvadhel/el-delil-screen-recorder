@@ -465,7 +465,8 @@ class Player {
     };
     this.playBtn = btn('Lecture', '▶', 'toggle');
     this.speedBtn = btn('Ralenti 1×', '1×', 'slow');
-    if (!this.visual)
+    const fixed = this.visual || !!this.a.model.still;
+    if (!fixed)
       bar.append(
         btn('Retour au début', '⏮', 'reset'),
         btn('Pas en arrière', '◀', 'back'),
@@ -504,7 +505,7 @@ class Player {
     Object.assign(this.timeline, { type: 'range', min: String(this.min), step: this.discrete ? '1' : 'any' });
     this.timeline.addEventListener('input', () => this.cmd({ action: 'seek', value: this.timeline.valueAsNumber }));
     time.append(this.timeline);
-    if (!this.visual) bar.append(time);
+    if (!fixed) bar.append(time);
     for (const { label, t } of this.a.model.presets ?? []) {
       const preset = h('button', 'anim-b', label) as HTMLButtonElement;
       preset.type = 'button';

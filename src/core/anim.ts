@@ -78,6 +78,8 @@ export interface AnimModel {
   components?: (t: number, p: Params) => SceneItem[];
   energies?: CurveSpec[];
   forceReadoutStart?: number;
+  /** Figure fixe (rien ne dépend de t) : ni lecture ni barre de temps. */
+  still?: boolean;
   forceCurve?: boolean;
   relativePadding?: number;
   presets?: { label: string; t: number }[];
