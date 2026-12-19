@@ -7,11 +7,19 @@ import { askPersist, db } from '../storage/db';
 import suites from '../../lessons/suites-rattrapage-2026-ex1.tableau.md?raw';
 import guide from '../../lessons/guide-demarrage.tableau.md?raw';
 import { saveBlob } from './files';
+import { PROGRAMME_7D, loadProgramme, programmeLesson } from './programme';
 import { applyPrefs, prefs } from './prefs.svelte';
 import { DESKTOP } from '../platform';
 
-/** Cours fournis avec l'application (toujours disponibles, non supprimables). */
-export const BUILTIN: readonly LessonRow[] = [lessonRow(suites, 0), lessonRow(guide, 0)];
+/**
+ * Cours fournis avec l'application (toujours disponibles, non supprimables) : les deux exemples, puis les
+ * cours du programme de 7e D, dont le texte n'est lu qu'à leur ouverture (`source` vide jusque-là).
+ */
+export const BUILTIN: readonly LessonRow[] = [
+  lessonRow(suites, 0),
+  lessonRow(guide, 0),
+  ...PROGRAMME_7D.map(({ id, title, chapitre }) => ({ id, title, chapitre, source: '', updatedAt: 0 }))
+];
 const FIRST = BUILTIN[0] as LessonRow;
 const LAST_KEY = 'studio-tableau:dernier-cours';
 
@@ -45,6 +53,17 @@ export function openLesson(id: string): void {
   if (!row) return;
   library.current = row;
   remember(id);
+  const p = row.source ? undefined : programmeLesson(id);
+  if (p)
+    loadProgramme(p).then(
+      (source) => {
+        // un autre cours a pu être ouvert pendant la lecture
+        if (library.current.id === id && !library.current.source) library.current = { ...row, source };
+      },
+      (e: unknown) => {
+        if (library.current.id === id) library.error = `${(e as Error).message} Vérifie la connexion et réessaie.`;
+      }
+    );
 }
 
 /** Charge la bibliothèque et rouvre le dernier cours. */

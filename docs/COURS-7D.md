@@ -11,7 +11,7 @@ Chaque cours est un fichier `.tableau.md` du dossier [`lessons/`](../lessons), �
 - des exercices de cours (blocs `question`), chacun suivi de sa correction détaillée (étape 1.1, 2.1…) et d’une conclusion qui donne le résultat ;
 - des notes privées pour le professeur (`> prof:`), qui disent quoi manipuler pendant l’enregistrement.
 
-Pour enregistrer un cours, l’importer dans la bibliothèque de Studio ou coller son texte dans l’éditeur de cours. Les exercices apparaissent comme des questions dans la navigation, avec leur correction juste après.
+Les 38 cours sont fournis avec Studio : ils apparaissent dans la liste des cours et dans la bibliothèque (marqués « programme 7e D »), sans import. Seuls leurs titres sont chargés au démarrage ; le texte d’un cours est lu à son ouverture, puis gardé pour l’usage hors connexion. La liste est dans `src/ui/programme.ts` et vérifiée par `tests/unit/programme-7d.test.ts` : un nouveau fichier `lessons/7d-*` doit y être ajouté. Un cours modifié dans l’éditeur devient une copie personnelle, comme les exemples. Les exercices apparaissent comme des questions dans la navigation, avec leur correction juste après.
 
 ## Chapitre 1 · Nombres complexes (4 semaines)
 

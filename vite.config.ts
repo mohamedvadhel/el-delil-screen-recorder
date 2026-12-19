@@ -60,6 +60,39 @@ function publicFiles(dir = 'public'): string[] {
   return out;
 }
 
+/** Cours de 7e D fournis avec l'application (src/ui/programme.ts) : fichiers `lessons/7d-*.tableau.md`. */
+export const programmeFiles = (): string[] => readdirSync('lessons').filter((f) => /^7d-.*\.tableau\.md$/.test(f));
+
+/** `7d-complexes-1-forme-algebrique.tableau.md` → `7d-complexes-1` (identifiant du cours). */
+export const programmeId = (file: string): string => file.split('-').slice(0, 3).join('-');
+
+/**
+ * Copie le texte des cours de 7e D dans `cours/<identifiant>.tableau.md` (lu à l'ouverture d'un cours :
+ * le texte n'entre pas dans le JavaScript de démarrage) ; le serveur de développement les sert aussi.
+ */
+function programmeLessons(): Plugin {
+  return {
+    name: 'studio-programme',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const m = /^\/cours\/(7d-[a-z]+-\d+)\.tableau\.md$/.exec(req.url ?? '');
+        const file = m && programmeFiles().find((f) => programmeId(f) === m[1]);
+        if (!file) return next();
+        res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+        res.end(readFileSync(join('lessons', file)));
+      });
+    },
+    generateBundle() {
+      for (const f of programmeFiles())
+        this.emitFile({
+          type: 'asset',
+          fileName: `cours/${programmeId(f)}.tableau.md`,
+          source: readFileSync(join('lessons', f), 'utf8')
+        });
+    }
+  };
+}
+
 /**
  * Service worker sans dépendance : src/pwa/sw.js complété avec la liste des fichiers du build
  * et une version (empreinte de cette liste : les noms des fichiers contiennent leur empreinte).
@@ -74,7 +107,15 @@ function serviceWorker(): Plugin {
         .filter((f) => f !== '/sw.js')
         .sort();
       const unique = [...new Set(files)];
-      const version = createHash('sha256').update(unique.join('\n')).digest('hex').slice(0, 12);
+      // les cours de 7e D gardent le même nom d'une version à l'autre : leur texte entre dans l'empreinte
+      const lessons = programmeFiles()
+        .sort()
+        .map((f) => readFileSync(join('lessons', f), 'utf8'))
+        .join('\n');
+      const version = createHash('sha256')
+        .update(unique.join('\n') + lessons)
+        .digest('hex')
+        .slice(0, 12);
       const source = readFileSync('src/pwa/sw.js', 'utf8')
         .replace("'__VERSION__'", JSON.stringify(version))
         .replace('const FILES = __FILES__', `const FILES = ${JSON.stringify(unique)}`);
@@ -99,7 +140,10 @@ function cspMeta(): Plugin {
 export default defineConfig(({ mode }) => ({
   // application de bureau (Tauri) : la CSP est envoyée par Tauri (src-tauri/tauri.conf.json),
   // et les fichiers sont déjà sur le disque, sans service worker
-  plugins: mode === 'desktop' ? [katexWoff2Only(), svelte()] : [katexWoff2Only(), svelte(), cspMeta(), serviceWorker()],
+  plugins:
+    mode === 'desktop'
+      ? [katexWoff2Only(), svelte(), programmeLessons()]
+      : [katexWoff2Only(), svelte(), programmeLessons(), cspMeta(), serviceWorker()],
   build: {
     target: 'es2022',
     sourcemap: false,
