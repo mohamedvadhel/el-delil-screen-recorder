@@ -744,6 +744,10 @@ body.cam .pause-badge {
   width: 100%;
   height: auto;
 }
+/* les radicaux de KaTeX sont des SVG : leur rendre la hauteur que KaTeX leur donne */
+.anim .katex svg {
+  height: inherit;
+}
 .anim .fc1 {
   stroke: var(--ink);
   color: var(--ink);
