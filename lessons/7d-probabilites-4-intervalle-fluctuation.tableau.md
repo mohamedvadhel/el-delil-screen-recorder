@@ -63,7 +63,7 @@ point: U ; x ; 5*(p+1.96*s/r)
 point: L ; x ; 5*(p-1.96*s/r)
 segment: L ; U
 mesure: amplitude ; 2*1.96*s/r
-notation: \frac{3{,}92\sqrt{p(1-p)}}{\sqrt{n}}
+notation: 3{,}92\sqrt{p(1-p)}/\sqrt{n}
 repere: 100
 @fin
 :::

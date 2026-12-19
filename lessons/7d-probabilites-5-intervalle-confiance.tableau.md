@@ -47,7 +47,7 @@ point: M ; x ; 4/sqrt(x)
 point: H ; x ; 0
 segment: H ; M
 mesure: amplitude ; 2/sqrt(100*x)
-notation: \frac{2}{\sqrt{n}}
+notation: 2/\sqrt{n}
 repere: 400
 @fin
 :::
