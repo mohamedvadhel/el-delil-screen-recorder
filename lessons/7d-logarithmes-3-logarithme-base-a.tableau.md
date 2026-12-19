@@ -36,18 +36,19 @@ Plus la base est grande, plus la courbe est « écrasée » : $\log_a x = \dfrac
 @animation
 modele: libre
 titre: Logarithmes de base a
-duree: 10
+variable: x ; 0.25 ; 10.25 ; Abscisse de M
 param: a ; 2 ; 10 ; 1 ; 10
 ligne: -0.2 ; 0 ; 10.5 ; 0
 ligne: 0 ; -2.2 ; 0 ; 3.5
 relation: la ; ln(a)
 ligne: 0.25 ; -1.386/la ; 0.5 ; -0.6931/la ; 0.75 ; -0.2877/la ; 1 ; 0/la ; 1.5 ; 0.4055/la ; 2 ; 0.6931/la ; 3 ; 1.099/la ; 4 ; 1.386/la ; 5 ; 1.609/la ; 6 ; 1.792/la ; 7 ; 1.946/la ; 8 ; 2.079/la ; 9 ; 2.197/la ; 10 ; 2.303/la
 ligne: 0 ; 1 ; 10.5 ; 1
-point: A ; a ; 1
-relation: x ; 0.25+t
+ligne: a-0.15 ; 0.85 ; a+0.15 ; 1.15 ; a ; 1 ; a-0.15 ; 1.15 ; a+0.15 ; 0.85
+relation: x ; t
 point: M ; x ; ln(x)/la
 mesure: loga ; ln(x)/la
-repere: a-0.25
+notation: \log_a x
+repere: a
 @fin
 :::
 

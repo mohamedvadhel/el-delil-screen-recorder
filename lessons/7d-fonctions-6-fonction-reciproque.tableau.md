@@ -41,18 +41,19 @@ Le point $M(x ; f(x))$ parcourt la courbe de $f$ et $N(f(x) ; x)$ celle de $f^{-
 @animation
 modele: libre
 titre: Courbe réciproque
-duree: 5
+variable: x ; 0.2 ; 2.5 ; Abscisse de M
 ligne: -0.3 ; 0 ; 3.3 ; 0
 ligne: 0 ; -0.3 ; 0 ; 3.3
 ligne: 0 ; 0 ; 3.2 ; 3.2
 ligne: 0 ; 0 ; 0.25 ; 0.03125 ; 0.5 ; 0.125 ; 0.75 ; 0.2812 ; 1 ; 0.5 ; 1.25 ; 0.7812 ; 1.5 ; 1.125 ; 1.75 ; 1.531 ; 2 ; 2 ; 2.25 ; 2.531 ; 2.5 ; 3.125
 ligne: 0 ; 0 ; 0.03125 ; 0.25 ; 0.125 ; 0.5 ; 0.2812 ; 0.75 ; 0.5 ; 1 ; 0.7812 ; 1.25 ; 1.125 ; 1.5 ; 1.531 ; 1.75 ; 2 ; 2 ; 2.531 ; 2.25 ; 3.125 ; 2.5
-relation: x ; t/2
+relation: x ; t
 point: M ; x ; x^2/2
 point: N ; x^2/2 ; x
 segment: M ; N
 mesure: image ; x^2/2
-repere: 2
+notation: f(x)
+repere: 1
 @fin
 :::
 

@@ -84,9 +84,11 @@ describe.each(files)('%s', (file) => {
         for (const v of [p.min, p.max]) {
           const values = { ...params, [p.id]: v };
           model.validate?.(values);
-          for (const time of [0, model.tmax(values) / 2, model.tmax(values)]) {
+          // la variable va de son début (0 pour le temps) à sa fin
+          const start = model.axis?.min ?? 0;
+          for (const time of [start, (start + model.tmax(values)) / 2, model.tmax(values)]) {
             // Galton et Monte-Carlo n'ont pas encore de moyenne avant le premier tirage.
-            const drawn = time > 0 || !['galton', 'montecarlo'].includes(model.id);
+            const drawn = time > start || !['galton', 'montecarlo'].includes(model.id);
             if (drawn) expect(Number.isFinite(model.curve.y(time, values))).toBe(true);
             expect(model.scene(time, values).length).toBeGreaterThan(0);
           }
@@ -96,7 +98,7 @@ describe.each(files)('%s', (file) => {
 
 it('place les repères des animations sur les valeurs annoncées aux professeurs', () => {
   const expected: Record<string, number> = {
-    'Module et argument': 135,
+    'Module et argument': -Math.SQRT2,
     'Inégalité triangulaire': 0,
     "Puissances d'un complexe": 180,
     'Alignement et quotient réel': 0,

@@ -96,26 +96,25 @@ Faites varier $a$ : quand la suite est-elle croissante ? décroissante ? constan
 @animation
 modele: libre
 titre: Croissante et majorée
-duree: 8
+variable: n ; 0 ; 8 ; Rang ; discret
 param: a ; -2 ; 2 ; 0.5 ; 2
 ligne: -0.5 ; 0 ; 8.5 ; 0
 ligne: 0 ; -0.5 ; 0 ; 5.5
 ligne: -0.5 ; 3 ; 8.5 ; 3
 legende: n ; 8.3 ; -0.35
-legende: un ; 0.2 ; 5.3
-point: A ; 0 ; 3-a
-point: B ; 1 ; 3-a/2
-point: C ; 2 ; 3-a/3
-point: D ; 3 ; 3-a/4
-point: E ; 4 ; 3-a/5
-point: F ; 5 ; 3-a/6
-point: G ; 6 ; 3-a/7
-point: H ; 7 ; 3-a/8
-relation: n ; ent(t)
-point: I ; n ; 3-a/(n+1)
-point: J ; n ; 0
-segment: J ; I
-mesure: u ; 3-a/(n+1)
+ligne: -0.12 ; (3-a/1)-0.12 ; 0.12 ; (3-a/1)+0.12 ; 0 ; (3-a/1) ; -0.12 ; (3-a/1)+0.12 ; 0.12 ; (3-a/1)-0.12
+ligne: 0.88 ; (3-a/2)-0.12 ; 1.12 ; (3-a/2)+0.12 ; 1 ; (3-a/2) ; 0.88 ; (3-a/2)+0.12 ; 1.12 ; (3-a/2)-0.12
+ligne: 1.88 ; (3-a/3)-0.12 ; 2.12 ; (3-a/3)+0.12 ; 2 ; (3-a/3) ; 1.88 ; (3-a/3)+0.12 ; 2.12 ; (3-a/3)-0.12
+ligne: 2.88 ; (3-a/4)-0.12 ; 3.12 ; (3-a/4)+0.12 ; 3 ; (3-a/4) ; 2.88 ; (3-a/4)+0.12 ; 3.12 ; (3-a/4)-0.12
+ligne: 3.88 ; (3-a/5)-0.12 ; 4.12 ; (3-a/5)+0.12 ; 4 ; (3-a/5) ; 3.88 ; (3-a/5)+0.12 ; 4.12 ; (3-a/5)-0.12
+ligne: 4.88 ; (3-a/6)-0.12 ; 5.12 ; (3-a/6)+0.12 ; 5 ; (3-a/6) ; 4.88 ; (3-a/6)+0.12 ; 5.12 ; (3-a/6)-0.12
+ligne: 5.88 ; (3-a/7)-0.12 ; 6.12 ; (3-a/7)+0.12 ; 6 ; (3-a/7) ; 5.88 ; (3-a/7)+0.12 ; 6.12 ; (3-a/7)-0.12
+ligne: 6.88 ; (3-a/8)-0.12 ; 7.12 ; (3-a/8)+0.12 ; 7 ; (3-a/8) ; 6.88 ; (3-a/8)+0.12 ; 7.12 ; (3-a/8)-0.12
+point: M ; t ; 3-a/(t+1)
+ligne: t ; 0 ; t ; 3-a/(t+1)
+mesure: u ; 3-a/(t+1)
+notation: u_n
+courbe: non
 repere: 4
 @fin
 :::

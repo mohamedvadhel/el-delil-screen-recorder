@@ -98,3 +98,78 @@ it('reconstruit la trace de la cycloïde après un retour et une modification du
   if (path?.t !== 'path') throw Error('Trajectoire absente');
   expect(path.pts[50]?.[1]).toBeCloseTo(4);
 });
+
+it('suit une variable mathématique au lieu du temps, avec sa notation', () => {
+  const { model, params } = customAnimation(`modele: libre
+variable: x ; -2 ; 2 ; Abscisse de M
+point: M ; t ; t^2
+trace: M
+mesure: y ; t^2
+notation: f(x)
+repere: 1`);
+  expect(model.axis).toEqual({ symbol: 'x', unit: '', label: 'Abscisse de M', min: -2 });
+  expect(model.tmax(params)).toBe(2);
+  expect(model.readout(-1, params)).toEqual([
+    ['x', -1, ''],
+    ['f(x)', 1, '']
+  ]);
+  expect(model.curve.label).toBe('f(x)');
+  expect(model.scene(-2, params).some((i) => i.t === 'path')).toBe(false);
+  const path = model.scene(0, params).find((i) => i.t === 'path');
+  if (path?.t !== 'path') throw Error('Trace absente');
+  expect(path.pts[0]?.[0]).toBeCloseTo(-2);
+});
+
+it('affiche l’unité d’une variable angulaire et la notation d’un curseur', () => {
+  const { model, params } = customAnimation(`modele: libre
+variable: \\theta ; 0 ; 360 ; Angle ; °
+param: rho ; 1 ; 2 ; 0.5 ; 1
+notation: rho ; \\rho
+point: O ; 0 ; 0
+liaison: M ; O ; rho ; pi*t/180
+mesure: y ; ym
+notation: y_M`);
+  expect(model.axis).toEqual({ symbol: '\\theta', unit: '°', label: 'Angle' });
+  expect(model.readout(90, params)[0]).toEqual(['\\theta', 90, '°']);
+  expect(model.params[0]?.label).toBe('\\rho');
+  expect(model.readout(90, params)[1]?.[1]).toBeCloseTo(1);
+});
+
+it('n’affiche pas le temps pour une figure qui n’en dépend pas', () => {
+  const { model, params } = customAnimation(`modele: libre
+duree: 1
+param: a ; 0 ; 3 ; 1 ; 2
+point: A ; a ; 0
+mesure: oa ; xa
+notation: OA`);
+  expect(model.readout(0, params)).toEqual([['OA', 2, '']]);
+});
+
+it('accepte une variable entière pour les suites', () => {
+  const { model, params } = customAnimation(`modele: libre
+variable: n ; 0 ; 8 ; Rang ; discret
+point: P ; t ; 3-2/(t+1)
+mesure: u ; 3-2/(t+1)
+notation: u_n`);
+  expect(model.axis).toEqual({ symbol: 'n', unit: '', label: 'Rang', discrete: true });
+  expect(model.readout(3, params)[1]).toEqual(['u_n', 2.5, '']);
+});
+
+it.each([
+  ['duree: 2\nvariable: x ; 0 ; 1 ; Abscisse', 'pas les deux'],
+  ['variable: x ; 1 ; 1 ; Abscisse', 'Intervalle'],
+  ['variable: n ; 0 ; 2.5 ; Rang ; discret', 'Intervalle'],
+  ['variable: n ; 0 ; 300 ; Rang ; discret', 'Intervalle'],
+  ['variable: x ; 0 ; 1 ; Abscisse ; 2x', 'Unité'],
+  ['variable: $x$ ; 0 ; 1 ; Abscisse', 'Notation'],
+  ['duree: 1\nnotation: $x$', 'Notation']
+])('refuse %s', (lines, message) => {
+  const diag: { message: string }[] = [];
+  const a = parseAnimation(
+    `modele: libre\n${lines}\npoint: A ; t ; 0\nmesure: m ; t`.split('\n').map((text, i) => ({ text, line: i + 1 })),
+    1,
+    diag as never
+  );
+  expect(a).toBeNull();
+  expect(diag[0]?.message).toContain(message);
+});

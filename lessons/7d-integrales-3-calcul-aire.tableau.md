@@ -54,17 +54,17 @@ La mesure donne l'aire déjà balayée : $\mathcal{A}(x) = \displaystyle\int_0^x
 @animation
 modele: libre
 titre: Aire entre deux courbes
-duree: 4
+variable: x ; 0 ; 1 ; Abscisse du segment
 ligne: -0.4 ; 0 ; 4.6 ; 0
 ligne: 0 ; -0.4 ; 0 ; 4.6
 ligne: 0 ; 0 ; 4 ; 4
 ligne: 0 ; 0 ; 0.4 ; 0.04 ; 0.8 ; 0.16 ; 1.2 ; 0.36 ; 1.6 ; 0.64 ; 2 ; 1 ; 2.4 ; 1.44 ; 2.8 ; 1.96 ; 3.2 ; 2.56 ; 3.6 ; 3.24 ; 4 ; 4
-relation: x ; t/4
-point: P ; 4*x ; 4*x
-point: Q ; 4*x ; 4*x^2
-segment: Q ; P
+relation: x ; t
+ligne: 4*x ; 4*x ; 4*x ; 4*x^2
+point: M ; 4*x ; 4*x^2
 mesure: aire ; x^2/2-x^3/3
-repere: 4
+notation: \mathcal{A}(x)
+repere: 1
 @fin
 :::
 
@@ -129,7 +129,7 @@ Calculer l'aire du domaine compris entre les courbes de $\cos$ et de $\sin$ sur 
 ::: etape 4.1 Correction
 Sur $\left[0 ; \dfrac{\pi}{4}\right]$, $\cos x \ge \sin x$.
 @pause
-$$ \mathcal{A} = \int_0^{\pi/4} (\cos x - \sin x)\,dx = \left[\sin x + \cos x\right]_0^{\pi/4} = \frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2} - 1 $$
+$$ \mathcal{A} &= \int_0^{\pi/4} (\cos x - \sin x)\,dx \\ &= \left[\sin x + \cos x\right]_0^{\pi/4} \\ &= \frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2} - 1 $$
 :::
 
 ::: conclusion 4

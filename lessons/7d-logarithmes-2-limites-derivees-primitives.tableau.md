@@ -32,16 +32,17 @@ La courbe monte toujours, mais de plus en plus lentement : la pente tend vers $0
 @animation
 modele: libre
 titre: La courbe du logarithme
-duree: 8
+variable: x ; 0.3 ; 8.3 ; Abscisse de M
 ligne: -0.2 ; 0 ; 8.8 ; 0
 ligne: 0 ; -2.2 ; 0 ; 2.6
 ligne: 0.15 ; -1.9 ; 0.25 ; -1.39 ; 0.4 ; -0.916 ; 0.6 ; -0.511 ; 0.8 ; -0.223 ; 1 ; 0 ; 1.5 ; 0.405 ; 2 ; 0.693 ; 3 ; 1.1 ; 4 ; 1.39 ; 5 ; 1.61 ; 6 ; 1.79 ; 7 ; 1.95 ; 8.5 ; 2.14
-relation: x ; 0.3+t
+relation: x ; t
 relation: y ; ln(x)
 point: M ; x ; y
 ligne: x-0.6 ; y-0.6/x ; x+0.6 ; y+0.6/x
 mesure: pente ; 1/x
-repere: 0.7
+notation: \ln'(x) = \frac{1}{x}
+repere: 1
 @fin
 :::
 

@@ -44,7 +44,7 @@ La solution **suit les directions** du champ : elle est tangente à chaque trait
 @animation
 modele: libre
 titre: Champ de directions
-duree: 4
+variable: x ; -2 ; 2 ; Abscisse de M
 param: a ; -0.75 ; 0.75 ; 0.25 ; 0.5
 param: c ; 0.5 ; 2 ; 0.5 ; 1
 ligne: -2.2 ; 0 ; 2.2 ; 0
@@ -70,10 +70,11 @@ ligne: -0.5-dd ; 3.5-a*3.5*dd ; -0.5+dd ; 3.5+a*3.5*dd
 ligne: 0.5-dd ; 3.5-a*3.5*dd ; 0.5+dd ; 3.5+a*3.5*dd
 ligne: 1.5-dd ; 3.5-a*3.5*dd ; 1.5+dd ; 3.5+a*3.5*dd
 ligne: -2 ; c*exp(-2*a) ; -1.5 ; c*exp(-1.5*a) ; -1 ; c*exp(-1*a) ; -0.5 ; c*exp(-0.5*a) ; 0 ; c*exp(0*a) ; 0.5 ; c*exp(0.5*a) ; 1 ; c*exp(1*a) ; 1.5 ; c*exp(1.5*a) ; 2 ; c*exp(2*a)
-relation: x ; -2+t
+relation: x ; t
 point: M ; x ; c*exp(a*x)
 mesure: pente ; a*c*exp(a*x)
-repere: 2
+notation: y'(x) = a\,y(x)
+repere: 0
 @fin
 :::
 

@@ -33,18 +33,19 @@ Toutes ces courbes se déduisent les unes des autres par **translation verticale
 @animation
 modele: libre
 titre: Famille de primitives
-duree: 4
+variable: x ; -2 ; 2 ; Abscisse de M
 param: c ; -2 ; 2 ; 0.5 ; 1
 ligne: -2.3 ; 0 ; 2.3 ; 0
 ligne: 0 ; -2.3 ; 0 ; 4.5
 ligne: -2 ; 2 ; -1.5 ; 1.125 ; -1 ; 0.5 ; -0.5 ; 0.125 ; 0 ; 0 ; 0.5 ; 0.125 ; 1 ; 0.5 ; 1.5 ; 1.125 ; 2 ; 2
 ligne: -2 ; 2+c ; -1.5 ; 1.125+c ; -1 ; 0.5+c ; -0.5 ; 0.125+c ; 0 ; c ; 0.5 ; 0.125+c ; 1 ; 0.5+c ; 1.5 ; 1.125+c ; 2 ; 2+c
-relation: x ; -2+t
+relation: x ; t
 relation: y ; x^2/2+c
 point: M ; x ; y
 ligne: x-0.8 ; y-0.8*x ; x+0.8 ; y+0.8*x
 mesure: pente ; x
-repere: 3
+notation: F'(x) = f(x)
+repere: 1
 @fin
 :::
 

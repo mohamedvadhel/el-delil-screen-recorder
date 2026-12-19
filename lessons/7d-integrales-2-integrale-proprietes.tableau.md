@@ -12,14 +12,14 @@ On découpe $[0 ; 1]$ en $n$ bandes de même largeur $\dfrac{1}{n}$ et on constr
 $$ S_n = \frac{1}{n}\left[\left(\frac{1}{n}\right)^2 + \left(\frac{2}{n}\right)^2 + \dots + \left(\frac{n}{n}\right)^2\right] = \frac{(n + 1)(2n + 1)}{6n^2} $$
 @pause
 Quand $n$ augmente, $S_n$ diminue vers $\dfrac{1}{3}$ : l'aire cherchée vaut $\dfrac{1}{3}$ unité d'aire.
-> prof: Le dessin est agrandi quatre fois (le carré unité a 4 carreaux de côté). n augmente d'une unité par seconde jusqu'à 10. La pause tombe sur n = 5, où S₅ = 0,44. La formule de S_n vient de la somme des carrés démontrée par récurrence au chapitre des suites.
+> prof: Le dessin est agrandi quatre fois (le carré unité a 4 carreaux de côté). n augmente d'une unité à chaque pas, jusqu'à 10 ; le graphique montre S_n en fonction de n. La pause tombe sur n = 5, où S₅ = 0,44. La formule de S_n vient de la somme des carrés démontrée par récurrence au chapitre des suites.
 @animation
 modele: libre
 titre: Somme de rectangles
-duree: 9.9
+variable: n ; 1 ; 10 ; Nombre de rectangles ; discret
 ligne: -0.4 ; 0 ; 4.6 ; 0
 ligne: 0 ; -0.4 ; 0 ; 4.6
-relation: n ; 1+ent(t)
+relation: n ; t
 relation: va ; (abs(n-1)-abs(n-1-1)+1)/2
 relation: vb ; (abs(n-2)-abs(n-2-1)+1)/2
 relation: vc ; (abs(n-3)-abs(n-3-1)+1)/2
@@ -42,7 +42,9 @@ ligne: 36*vi/n ; 0 ; 36*vi/n ; 4*vi*(10/n)^2 ; 40*vi/n ; 4*vi*(10/n)^2 ; 40*vi/n
 ligne: 0 ; 0 ; 0.4 ; 0.04 ; 0.8 ; 0.16 ; 1.2 ; 0.36 ; 1.6 ; 0.64 ; 2 ; 1 ; 2.4 ; 1.44 ; 2.8 ; 1.96 ; 3.2 ; 2.56 ; 3.6 ; 3.24 ; 4 ; 4
 point: A ; 4 ; 4
 mesure: somme ; (n+1)*(2*n+1)/(6*n^2)
-repere: 4
+notation: S_n
+courbe: oui
+repere: 5
 @fin
 :::
 

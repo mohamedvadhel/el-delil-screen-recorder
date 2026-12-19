@@ -28,18 +28,19 @@ Pour $x < 1$, la courbe est sous la tangente ; pour $x > 1$, elle est au-dessus.
 @animation
 modele: libre
 titre: Point d'inflexion
-duree: 4
+variable: x ; -1 ; 3 ; Abscisse de M
 ligne: -1.5 ; 0 ; 3.5 ; 0
 ligne: 0 ; -3 ; 0 ; 3
 ligne: -1 ; -2 ; -0.75 ; -0.109 ; -0.5 ; 1.12 ; -0.25 ; 1.8 ; 0 ; 2 ; 0.25 ; 1.83 ; 0.5 ; 1.38 ; 0.75 ; 0.734 ; 1 ; 0
 ligne: 1 ; 0 ; 1.25 ; -0.734 ; 1.5 ; -1.38 ; 1.75 ; -1.83 ; 2 ; -2 ; 2.25 ; -1.8 ; 2.5 ; -1.12 ; 2.75 ; 0.109 ; 3 ; 2
-relation: x ; -1+t
+relation: x ; t
 relation: y ; x^3-3*x^2+2
 relation: p ; 3*x^2-6*x
 point: M ; x ; y
 ligne: x-1 ; y-p ; x+1 ; y+p
 mesure: seconde ; 6*x-6
-repere: 2
+notation: f''(x)
+repere: 1
 @fin
 :::
 
@@ -131,7 +132,7 @@ Soit $f(x) = |x^2 - 1|$. Étudier la dérivabilité de $f$ en $1$.
 ::: etape 2.1 Correction
 Pour $x$ proche de $1$ avec $x > 1$, $f(x) = x^2 - 1$ ; avec $x < 1$ (et $x > -1$), $f(x) = 1 - x^2$. Et $f(1) = 0$.
 @pause
-$$ \lim_{x \to 1^+} \frac{x^2 - 1}{x - 1} = \lim_{x \to 1^+} (x + 1) = 2 \qquad \lim_{x \to 1^-} \frac{1 - x^2}{x - 1} = \lim_{x \to 1^-} -(x + 1) = -2 $$
+$$ \lim_{x \to 1^+} \frac{x^2 - 1}{x - 1} = \lim_{x \to 1^+} (x + 1) = 2 \\ \lim_{x \to 1^-} \frac{1 - x^2}{x - 1} = \lim_{x \to 1^-} -(x + 1) = -2 $$
 :::
 
 ::: conclusion 2

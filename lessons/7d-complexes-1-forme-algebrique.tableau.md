@@ -157,6 +157,7 @@ segment: M ; H
 segment: M ; K
 vecteur: O ; M
 mesure: im ; ym
+notation: \mathrm{Im}(z)
 courbe: non
 @fin
 :::
@@ -190,6 +191,7 @@ vecteur: O ; S
 segment: A ; S
 segment: B ; S
 mesure: res ; xs
+notation: \mathrm{Re}(z+z')
 courbe: non
 @fin
 :::

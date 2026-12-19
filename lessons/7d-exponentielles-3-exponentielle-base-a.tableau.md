@@ -46,17 +46,18 @@ Pour $a > 1$, la courbe monte ; pour $a < 1$, elle descend ; pour $a = 1$, elle 
 @animation
 modele: libre
 titre: Exponentielles de base a
-duree: 4.5
+variable: x ; -2 ; 2.5 ; Abscisse de M
 param: a ; 0.5 ; 3 ; 0.5 ; 2
 ligne: -2.3 ; 0 ; 2.8 ; 0
 ligne: 0 ; -0.3 ; 0 ; 6
 relation: la ; ln(a)
 ligne: -2 ; exp(-2*la) ; -1.5 ; exp(-1.5*la) ; -1 ; exp(-1*la) ; -0.5 ; exp(-0.5*la) ; 0 ; 1 ; 0.5 ; exp(0.5*la) ; 1 ; a ; 1.5 ; exp(1.5*la) ; 2 ; exp(2*la) ; 2.5 ; exp(2.5*la)
-point: A ; 1 ; a
-relation: x ; -2+t
+ligne: 0.85 ; a-0.15 ; 1.15 ; a+0.15 ; 1 ; a ; 0.85 ; a+0.15 ; 1.15 ; a-0.15
+relation: x ; t
 point: M ; x ; exp(x*la)
 mesure: ax ; exp(x*la)
-repere: 3
+notation: a^x
+repere: 1
 @fin
 :::
 

@@ -26,17 +26,18 @@ Il existe un nombre pour lequel cette aire vaut exactement $1$ : on le note $e$.
 @animation
 modele: libre
 titre: Le logarithme comme une aire
-duree: 4.8
+variable: x ; 0.2 ; 5 ; Abscisse de M
 ligne: -0.1 ; 0 ; 5.3 ; 0
 ligne: 0 ; -0.1 ; 0 ; 5.2
 ligne: 0.2 ; 5 ; 0.25 ; 4 ; 0.33 ; 3.03 ; 0.5 ; 2 ; 0.75 ; 1.33 ; 1 ; 1 ; 1.5 ; 0.667 ; 2 ; 0.5 ; 2.5 ; 0.4 ; 3 ; 0.333 ; 3.5 ; 0.286 ; 4 ; 0.25 ; 4.5 ; 0.222 ; 5 ; 0.2
 ligne: 1 ; 0 ; 1 ; 1
-relation: x ; 0.2+t
+relation: x ; t
 point: M ; x ; 1/x
 point: H ; x ; 0
 segment: H ; M
 mesure: logx ; ln(x)
-repere: 2.51828
+notation: \ln x
+repere: 2.71828
 @fin
 :::
 

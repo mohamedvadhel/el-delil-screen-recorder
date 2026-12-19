@@ -48,25 +48,26 @@ Comme $e^x > 0$, $\exp$ est **strictement croissante** sur $\R$.
 :::
 
 ::: etape A1 Exponentielle et logarithme sont symétriques
-On trace les courbes de $\exp$ et de $\ln$ et la droite $y = x$. Le point $N(u ; e^u)$ parcourt la courbe de $\exp$, et $M(e^u ; u)$ celle de $\ln$.
+On trace les courbes de $\exp$ et de $\ln$ et la droite $y = x$. Le point $N(x ; e^x)$ parcourt la courbe de $\exp$, et $M(e^x ; x)$ celle de $\ln$.
 @pause
 Les deux courbes sont symétriques par rapport à la droite $y = x$, comme toute fonction et sa réciproque.
-> prof: La pause tombe en u = 0 : N(0 ; 1) et M(1 ; 0). La mesure donne e^u ; elle reste toujours positive.
+> prof: La pause tombe en x = 0 : N(0 ; 1) et M(1 ; 0). La lecture donne eˣ, qui reste toujours positif.
 @animation
 modele: libre
 titre: Exponentielle et logarithme
-duree: 3.6
+variable: x ; -2 ; 1.6 ; Abscisse de N
 ligne: -2.7 ; 0 ; 5.2 ; 0
 ligne: 0 ; -2.7 ; 0 ; 5.2
 ligne: -2.7 ; -2.7 ; 5 ; 5
 ligne: -2.5 ; 0.0821 ; -2.13 ; 0.119 ; -1.75 ; 0.173 ; -1.38 ; 0.251 ; -1.01 ; 0.365 ; -0.636 ; 0.529 ; -0.264 ; 0.768 ; 0.109 ; 1.12 ; 0.482 ; 1.62 ; 0.855 ; 2.35 ; 1.23 ; 3.41 ; 1.6 ; 4.95
 ligne: 0.0821 ; -2.5 ; 0.119 ; -2.13 ; 0.173 ; -1.75 ; 0.251 ; -1.38 ; 0.365 ; -1.01 ; 0.529 ; -0.636 ; 0.768 ; -0.264 ; 1.12 ; 0.109 ; 1.62 ; 0.482 ; 2.35 ; 0.855 ; 3.41 ; 1.23 ; 4.95 ; 1.6
-relation: u ; -2+t
+relation: u ; t
 point: N ; u ; exp(u)
 point: M ; exp(u) ; u
 segment: N ; M
 mesure: expu ; exp(u)
-repere: 2
+notation: e^x
+repere: 0
 @fin
 :::
 

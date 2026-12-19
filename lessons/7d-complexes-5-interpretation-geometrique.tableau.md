@@ -52,18 +52,19 @@ A et B sont fixes. C se déplace horizontalement. On mesure la partie imaginaire
 @animation
 modele: libre
 titre: Alignement et quotient réel
-duree: 10
+variable: x_C ; -3 ; 7 ; Abscisse de C
 param: c ; 1 ; 3 ; 0.5 ; 2
 param: d ; 1 ; 2 ; 0.5 ; 1
 point: A ; 0 ; 0
 point: B ; c ; d
-point: C ; t-3 ; 2
+point: C ; t ; 2
 ligne: -3.5 ; 2 ; 5.5 ; 2
 ligne: -c ; -d ; 3*c ; 3*d
 segment: A ; C
 vecteur: A ; B
 mesure: imq ; ((yc-ya)*(xb-xa)-(xc-xa)*(yb-ya))/((xb-xa)^2+(yb-ya)^2)
-repere: 3+2*c/d
+notation: \mathrm{Im}\frac{z_C-z_A}{z_B-z_A}
+repere: 2*c/d
 @fin
 :::
 

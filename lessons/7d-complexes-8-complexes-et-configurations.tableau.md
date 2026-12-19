@@ -35,20 +35,22 @@ Donc $AC = AB$ et $\left(\overrightarrow{AB}, \overrightarrow{AC}\right) = \dfra
 
 ::: etape A1 Quand le triangle devient-il équilatéral ?
 On fait tourner C autour de A : $z_C - z_A = e^{i\theta}(z_B - z_A)$, donc $AC = AB$ en permanence. L'angle $\theta$ augmente de $0$ à $\pi$. On mesure $BC$.
-> prof: Le triangle est toujours isocèle en A. Au repère, θ = π/3 : BC = AB, le triangle est équilatéral. Avancer jusqu'à θ = π/2 (t = 3) pour le triangle rectangle isocèle : BC = AB √2. Changer AB avec le curseur.
+> prof: Le triangle est toujours isocèle en A. Au repère, θ = π/3 : BC = AB, le triangle est équilatéral. Avancer jusqu'à θ = 90° (π/2) pour le triangle rectangle isocèle : BC = AB √2. Changer AB avec le curseur.
 @animation
 modele: libre
 titre: Triangle isocèle qui tourne
-duree: 6
+variable: \theta ; 10 ; 180 ; Angle BAC ; °
 param: l ; 1 ; 4 ; 0.5 ; 3
+notation: l ; AB
 point: A ; 0 ; 0
 point: B ; l ; 0
-liaison: C ; A ; l ; pi*t/6
+liaison: C ; A ; l ; pi*t/180
 segment: A ; B
 segment: A ; C
 segment: B ; C
 mesure: bc ; sqrt((xc-xb)^2+(yc-yb)^2)
-repere: 2
+notation: BC
+repere: 60
 @fin
 :::
 

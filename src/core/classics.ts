@@ -423,12 +423,9 @@ const trigo: AnimModel = {
     ];
     if (Math.abs(tan) <= TAN) {
       const T: Pt = [R, R * tan];
-      out.push(
-        path([O, T], 1, 'dash'),
-        path([[R, 0], T], 1),
-        point(T, 'T', [1, 0]),
-        label([R + 1.1, (R * tan) / 2], '\\tan\\theta')
-      );
+      out.push(path([O, T], 1, 'dash'), path([[R, 0], T], 1), label([R + 1.1, (R * tan) / 2], '\\tan\\theta'));
+      // en θ = 0, T est confondu avec M : on ne répète pas le point
+      if (Math.hypot(T[0] - M[0], T[1] - M[1]) > 0.2 * R) out.push(point(T, 'T', [1, 0]));
     }
     return out;
   },

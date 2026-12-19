@@ -55,13 +55,13 @@ On fait augmenter $c$ de $-2$ à $4$, avec $b$ fixé. Les points R et S sont les
 @animation
 modele: libre
 titre: Racines d'un trinôme
-duree: 6
+variable: c ; -2 ; 4 ; Coefficient c
 param: b ; -3 ; 3 ; 0.5 ; 2
 ligne: -4 ; 0 ; 4 ; 0
 ligne: 0 ; -2.5 ; 0 ; 2.5
 legende: Re ; 3.7 ; 0.25
 legende: Im ; 0.25 ; 2.3
-relation: c ; t-2
+relation: c ; t
 relation: delta ; b^2-4*c
 relation: re ; sqrt((abs(delta)+delta)/2)/2
 relation: im ; sqrt((abs(delta)-delta)/2)/2
@@ -69,7 +69,8 @@ point: R ; -b/2+re ; im
 point: S ; -b/2-re ; -im
 trace: R
 mesure: disc ; delta
-repere: b^2/4+2
+notation: \Delta = b^2-4c
+repere: b^2/4
 @fin
 :::
 
